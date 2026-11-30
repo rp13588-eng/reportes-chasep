@@ -25,18 +25,36 @@ ap.add_argument("--out", default=None)
 args = ap.parse_args()
 ALL = json.load(open(args.data)); D = ALL["years"]; Y = int(ALL["current"]); d = D[str(Y)]
 
-# ---------- fuentes (Poppins si existe; si no, DejaVu) ----------
+# ---------- fuentes: diseño F (Outfit números/títulos + Plus Jakarta Sans texto) ----------
+# Busca las TTF estáticas en ../fonts (tools/fonts) o $CHASEP_FONTS_DIR; si faltan, Poppins; si no, DejaVu.
 GF = "/usr/share/fonts/truetype/google-fonts/"; DV = "/usr/share/fonts/truetype/dejavu/"
-if os.path.exists(GF + "Poppins-Regular.ttf"):
-    F = {"P": GF + "Poppins-Regular.ttf", "PM": GF + "Poppins-Regular.ttf", "PS": GF + "Poppins-Medium.ttf", "PB": GF + "Poppins-Bold.ttf"}; FAM = "Poppins"
+_FD = [os.environ.get("CHASEP_FONTS_DIR", ""), os.path.join(HERE, "..", "fonts"), os.path.join(HERE, "fonts"),
+       os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/Library/Fonts"), GF]
+def _ff(n):
+    for d_ in _FD:
+        if d_ and os.path.isfile(os.path.join(d_, n)): return os.path.join(d_, n)
+    return None
+if _ff("Outfit-Regular.ttf") and _ff("PlusJakartaSans-Regular.ttf"):
+    F = {"P": _ff("PlusJakartaSans-Regular.ttf"), "PM": _ff("PlusJakartaSans-Medium.ttf"), "PS": _ff("PlusJakartaSans-SemiBold.ttf"),
+         "PB": _ff("PlusJakartaSans-Bold.ttf"), "PI": _ff("PlusJakartaSans-Italic.ttf"),
+         "NL": _ff("Outfit-Light.ttf"), "N": _ff("Outfit-Regular.ttf"), "NM": _ff("Outfit-Medium.ttf"), "NS": _ff("Outfit-SemiBold.ttf")}
+    FAM = "Outfit"
+elif os.path.exists(GF + "Poppins-Regular.ttf"):
+    F = {"P": GF + "Poppins-Regular.ttf", "PM": GF + "Poppins-Regular.ttf", "PS": GF + "Poppins-Medium.ttf", "PB": GF + "Poppins-Bold.ttf", "PI": GF + "Poppins-Regular.ttf",
+         "NL": GF + "Poppins-Regular.ttf", "N": GF + "Poppins-Regular.ttf", "NM": GF + "Poppins-Medium.ttf", "NS": GF + "Poppins-Bold.ttf"}; FAM = "Poppins"
 else:
-    F = {"P": DV + "DejaVuSans.ttf", "PM": DV + "DejaVuSans.ttf", "PS": DV + "DejaVuSans-Bold.ttf", "PB": DV + "DejaVuSans-Bold.ttf"}; FAM = "DejaVu Sans"
+    F = {"P": DV + "DejaVuSans.ttf", "PM": DV + "DejaVuSans.ttf", "PS": DV + "DejaVuSans-Bold.ttf", "PB": DV + "DejaVuSans-Bold.ttf", "PI": DV + "DejaVuSans-Oblique.ttf",
+         "NL": DV + "DejaVuSans.ttf", "N": DV + "DejaVuSans.ttf", "NM": DV + "DejaVuSans-Bold.ttf", "NS": DV + "DejaVuSans-Bold.ttf"}; FAM = "DejaVu Sans"
 for n, f in F.items(): pdfmetrics.registerFont(TTFont(n, f))
 for f in set(F.values()): font_manager.fontManager.addfont(f)
 plt.rcParams["font.family"] = FAM
 
-NAVY = "#121033"; BLUE = "#1B3F8B"; GREEN = "#0F7B6C"; INK = "#131235"; MUTED = "#5F6480"
-LINE = "#DDE2EE"; BG = "#EEF1F7"; GOOD = "#0F7B4F"; BAD = "#B42318"; GOLD = "#B07A2A"
+# ---------- paleta F "Mosaico" (sin dorado) ----------
+BG = "#E9EDF3"; PANEL = "#FFFFFF"; INK = "#0F1B33"; INK2 = "#3E4A62"; MUTED = "#5B6880"; LINE = "#D9DFE8"
+BRAND = "#1E5EFF"; BAND = "#0E2350"; HERO = "#8FB2FF"; SILVER = "#C3CBD8"; BAD = "#E2552F"
+GOODBG = "#E6EDFF"; BADBG = "#FDEBE5"; SEL = "#EEF3FF"; HIBG = "#E3F4EC"; HITX = "#1E9E6A"
+NAVY = BAND; BLUE = BRAND; GOOD = BRAND; GREEN = BRAND
+
 MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 MESL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
@@ -135,97 +153,158 @@ TMP = tempfile.mkdtemp()
 
 # gráfica anual
 W, H = landscape(letter)
-ky = H - 140; PW = 430; PH = ky - 48 - 36
+ky = H - 160; PW = 430; PH = ky - 48 - 36   # ky = base de las tarjetas KPI
+
+# ---------- gráfica anual (barras redondeadas: años previos plata, pico navy, año actual azul) ----------
+from matplotlib.patches import FancyBboxPatch
 fig, ax = plt.subplots(figsize=((PW - 16) / 72, (PH - 46) / 72), dpi=220)
 labels = [str(a[0]) for a in ann] + [f"{Y}\nal {CUTLBL}" if not FULLYEAR else str(Y)]
 vals = [a[1] / 1e6 for a in ann] + [ytd / 1e6]
-n = len(vals); colsb = ["#9AA7C7"] * (n - 1) + [BLUE]
-pk = max(range(n - 1), key=lambda i: vals[i]); colsb[pk] = NAVY
-bars = ax.bar(range(n), vals, color=colsb, width=0.62, zorder=3)
+n = len(vals); colsb = [SILVER] * (n - 1) + [BRAND]
+pk = max(range(n - 1), key=lambda i: vals[i]); colsb[pk] = BAND
 top = max(vals + [(proj or 0) / 1e6])
+BW = 0.62
+ax.set_xlim(-0.6, n - 0.4); ax.set_ylim(0, top * 1.17)
+plt.tight_layout(pad=0.4); fig.canvas.draw()
+_bb = ax.get_window_extent()
+ASP = ((top * 1.17) / _bb.height) / ((n - 0.4 + 0.6) / _bb.width)   # unidades y por unidad x (en pantalla)
+def rbar(x, y0, h, **kw):
+    r_ = min(0.14, h / ASP / 2) if h > 0 else 0
+    p = FancyBboxPatch((x - BW / 2, y0), BW, h, boxstyle=f"round,pad=0,rounding_size={r_}",
+                       mutation_aspect=ASP, zorder=3, **kw)
+    ax.add_patch(p); return p
+for i, v in enumerate(vals):
+    rbar(i, 0, v, facecolor=colsb[i], edgecolor="none")
+    if i == n - 1 and v > 0:   # base recta (sin redondeo abajo)
+        ax.add_patch(plt.Rectangle((i - BW / 2, 0), BW, min(v, 0.14 * ASP), facecolor=colsb[i], edgecolor="none", zorder=3))
+    elif v > 0:
+        ax.add_patch(plt.Rectangle((i - BW / 2, 0), BW, min(v, 0.14 * ASP), facecolor=colsb[i], edgecolor="none", zorder=3))
 if proj and not FULLYEAR and proj > ytd:
-    ax.bar([n - 1], [(proj - ytd) / 1e6], bottom=[ytd / 1e6], color="none", edgecolor=BLUE, hatch="////", linewidth=0.8, width=0.62, zorder=3)
-    ax.text(n - 1, proj / 1e6 + top * 0.015, f"proy. {proj/1e6:,.1f}", ha="center", fontsize=6.5, color=BLUE)
-for k, (b, v) in enumerate(zip(bars, vals)):
+    rbar(n - 1, ytd / 1e6, (proj - ytd) / 1e6, facecolor="none", edgecolor=BRAND, hatch="////", linewidth=0.8, linestyle=(0, (2, 1.5)))
+    ax.text(n - 1, proj / 1e6 + top * 0.015, f"proy. {proj/1e6:,.1f}", ha="center", fontsize=6.5, color=BRAND)
+for k, v in enumerate(vals):
     last = k == n - 1 and not FULLYEAR and proj
-    ax.text(b.get_x() + b.get_width() / 2, v - top * 0.028 if last else v + top * 0.015, f"{v:,.1f}", ha="center",
-            va="top" if last else "bottom", fontsize=7.5, color="white" if last else INK, fontweight="bold")
+    ax.text(k, v - top * 0.028 if last else v + top * 0.015, f"{v:,.1f}", ha="center",
+            va="top" if last else "bottom", fontsize=7.5, color="white" if last else (BRAND if k == n - 1 else INK), fontweight="medium")
 ax.set_ylim(0, top * 1.17); ax.set_ylabel("Millones de USD", fontsize=7, color=MUTED)
-ax.tick_params(labelsize=7.5, colors=MUTED, length=0); ax.grid(axis="y", color=LINE, lw=0.6, zorder=0)
+ax.tick_params(labelsize=7.5, colors=MUTED, length=0); ax.grid(axis="y", color="#EEF1F5", lw=0.5, zorder=0)
 for s in ["top", "right", "left"]: ax.spines[s].set_visible(False)
-ax.spines["bottom"].set_color(LINE); ax.set_xticks(range(n)); ax.set_xticklabels(labels)
-plt.tight_layout(pad=0.4); CH = os.path.join(TMP, "chart.png"); fig.savefig(CH, transparent=True); plt.close(fig)
+ax.spines["bottom"].set_color(INK2); ax.spines["bottom"].set_linewidth(0.6); ax.set_xticks(range(n)); ax.set_xticklabels(labels)
+CH = os.path.join(TMP, "chart.png"); fig.savefig(CH, transparent=True); plt.close(fig)
 
 c = canvas.Canvas(OUT, pagesize=(W, H))
 c.setTitle("Compras HyCite México por año"); c.setAuthor("CHASEP 13588")
 logo = ImageReader(os.path.join(HERE, "logo_chasep.png"))
+RP = 18   # radio de paneles (≈24 px)
+
+def fit(txt, font, size, maxw, minsize=9):
+    while size > minsize and pdfmetrics.stringWidth(txt, font, size) > maxw: size -= 0.5
+    return size
+
+def wrap(txt, font, size, maxw):
+    out, cur = [], ""
+    for w_ in txt.split(" "):
+        t_ = (cur + " " + w_).strip()
+        if pdfmetrics.stringWidth(t_, font, size) <= maxw or not cur: cur = t_
+        else: out.append(cur); cur = w_
+    return out + ([cur] if cur else [])
+
+def panel(x, y, w, h, fill=PANEL):
+    c.setFillColor(HexColor(fill)); c.roundRect(x, y, w, h, RP, fill=1, stroke=0)
 
 def header(sub):
-    c.setFillColor(HexColor(NAVY)); c.rect(0, H - 74, W, 74, fill=1, stroke=0)
-    c.setFillColor(white); c.roundRect(28, H - 64, 50, 52, 8, fill=1, stroke=0)
-    c.drawImage(logo, 32, H - 61, 42, 44, mask="auto", preserveAspectRatio=True)
-    c.setFont("PB", 20); c.drawString(92, H - 38, "Compras HyCite México por año")
-    c.setFont("P", 9.5); c.setFillColor(HexColor("#C9CEE3")); c.drawString(92, H - 55, sub)
-    c.setFont("PM", 8.5); c.drawRightString(W - 28, H - 38, "Fuente: HyCite Mexico Purchase Growth by Territory Director")
-    c.drawRightString(W - 28, H - 52, f"{'Corte' if OPEN else 'Cierre'}: {CUTLBL_Y} · compras en USD")
+    c.setFillColor(HexColor(BG)); c.rect(0, 0, W, H, fill=1, stroke=0)
+    c.drawImage(logo, 28, H - 66, 42, 44, mask="auto", preserveAspectRatio=True)
+    c.setFillColor(HexColor(INK)); c.setFont("NS", 22); c.drawString(80, H - 42, "Compras HyCite México por año")
+    c.setFont("P", 9.5); c.setFillColor(HexColor(MUTED)); c.drawString(80, H - 58, sub)
+    t1 = "Fuente: HyCite Mexico Purchase Growth by Territory Director"
+    t2 = f"{'Corte' if OPEN else 'Cierre'}: {CUTLBL_Y} · compras en USD"
+    bw = max(pdfmetrics.stringWidth(t1, "PM", 8), pdfmetrics.stringWidth(t2, "PS", 8.5)) + 28
+    c.setFillColor(white); c.roundRect(W - 28 - bw, H - 66, bw, 38, 14, fill=1, stroke=0)
+    c.setFillColor(HexColor(MUTED)); c.setFont("PM", 8); c.drawRightString(W - 42, H - 44, t1)
+    c.setFillColor(HexColor(INK)); c.setFont("PS", 8.5); c.drawRightString(W - 42, H - 58, t2)
 
 def footer(p):
     c.setFont("P", 7); c.setFillColor(HexColor(MUTED))
     c.drawString(28, 16, "CHASEP 13588 · MEJAB 29365 · Elaborado a partir de los reportes corporativos ReportingServices@hycite.com")
     c.drawRightString(W - 28, 16, f"Página {p} de 2")
 
-def kpi(x, y, w, h, label, value, sub, color=INK, fill="#FFFFFF", sub_color=MUTED):
-    c.setFillColor(HexColor(fill)); c.setStrokeColor(HexColor(LINE)); c.roundRect(x, y, w, h, 8, fill=1, stroke=1)
-    c.setFillColor(HexColor(MUTED if fill == "#FFFFFF" else "#C9CEE3")); c.setFont("PS", 7); c.drawString(x + 10, y + h - 15, label.upper())
-    c.setFillColor(HexColor(color)); c.setFont("PB", 17); c.drawString(x + 10, y + h - 36, value)
-    c.setFillColor(HexColor(sub_color)); c.setFont("P", 7.5); c.drawString(x + 10, y + 9, sub)
+def kpi(x, y, w, h, label, value, sub, color=INK, fill="#FFFFFF", sub_color=MUTED, hero=False):
+    panel(x, y, w, h, fill)
+    c.setFillColor(HexColor("#A9BCE6" if hero else MUTED)); c.setFont("PS", 8); c.drawString(x + 14, y + h - 19, label)
+    if hero:
+        fs = fit(value, "NL", 38, w - 28, 20); c.setFillColor(HexColor(HERO)); c.setFont("NL", fs); c.drawString(x + 13, y + 27, value)
+        c.setFillColor(HexColor("#C8D4EE")); c.setFont("P", 8.5); c.drawString(x + 14, y + 10, sub)
+    else:
+        fs = fit(value, "NM", 21, w - 28, 12); c.setFillColor(HexColor(color)); c.setFont("NM", fs); c.drawString(x + 14, y + h - 44, value)
+        c.setFillColor(HexColor(sub_color)); c.setFont("P", 7.5)
+        ls = wrap(sub, "P", 7.5, w - 28)[:2]; yy_ = y + 10 + 9.5 * (len(ls) - 1)
+        for t_ in ls: c.drawString(x + 14, yy_, t_); yy_ -= 9.5
+
+def tri(x, y, up, col, s=3.2):
+    c.setFillColor(HexColor(col)); p_ = c.beginPath()
+    if up: p_.moveTo(x, y); p_.lineTo(x + 2 * s, y); p_.lineTo(x + s, y + 1.7 * s)
+    else: p_.moveTo(x, y + 1.7 * s); p_.lineTo(x + 2 * s, y + 1.7 * s); p_.lineTo(x + s, y)
+    p_.close(); c.drawPath(p_, fill=1, stroke=0)
+
+def vchip(xr, y, txt, pos, size=7.5):
+    """chip de variación alineado a la derecha en xr (texto intacto; flecha dibujada)"""
+    tw = pdfmetrics.stringWidth(txt, "NM", size); w_ = tw + 22
+    c.setFillColor(HexColor(GOODBG if pos else BADBG)); c.roundRect(xr - w_ + 4, y - 4, w_, 14, 7, fill=1, stroke=0)
+    tri(xr - w_ + 10, y - 0.2, pos, BRAND if pos else BAD)
+    c.setFillColor(HexColor(BRAND if pos else BAD)); c.setFont("NM", size); c.drawRightString(xr - 3, y, txt)
+
+def thead(x0, x1, y, items, size=7):
+    c.setFillColor(HexColor(MUTED)); c.setFont("PB", size)
+    for x, t, r in items: (c.drawRightString if r else c.drawString)(x, y, t)
+    c.setStrokeColor(HexColor(INK)); c.setLineWidth(0.9); c.line(x0, y - 7, x1, y - 7)
+
+def rline(x0, x1, y):
+    c.setStrokeColor(HexColor(LINE)); c.setLineWidth(0.5); c.line(x0, y, x1, y)
 
 # ===== Página 1 =====
-c.setFillColor(HexColor(BG)); c.rect(0, 0, W, H, fill=1, stroke=0)
 header(f"Total nacional de compras a HyCite {F0-1} – {Y} · México · USD")
-kw = (W - 56 - 30) / 4
+kw = (W - 56 - 30) / 5; KH = 78; hw = 2 * kw + 10
 sub1 = (f"{rng} {Ms(cs)}" if nclosed else "") + (f" · {MES[cur]} parcial {Ms(nat['m26'][cur])}" if OPEN else "")
-kpi(28, ky, kw, 56, f"Compras {Y} al {CUTLBL}", M(ytd), sub1.strip(" ·"), fill=NAVY, color="#FFFFFF", sub_color="#C9CEE3")
+kpi(28, ky, hw, KH, f"Compras {Y} al {CUTLBL}", M(ytd), sub1.strip(" ·"), fill=BAND, hero=True)
+x2 = 28 + hw + 10
 if g_cl is not None:
-    kpi(28 + (kw + 10), ky, kw, 56, f"{rng} {Y} vs {Y-1}", P(g_cl), f"{Ms(cs)} vs {Ms(cs_prev)} USD (meses cerrados)", color=GOOD if g_cl >= 0 else BAD)
+    kpi(x2, ky, kw, KH, f"{rng} {Y} vs {Y-1}", P(g_cl), f"{Ms(cs)} vs {Ms(cs_prev)} USD (meses cerrados)", color=GOOD if g_cl >= 0 else BAD)
 else:
-    kpi(28 + (kw + 10), ky, kw, 56, f"{Y} vs {Y-1}", "—", "Aún no hay meses cerrados")
+    kpi(x2, ky, kw, KH, f"{Y} vs {Y-1}", "—", "Aún no hay meses cerrados")
 if FULLYEAR:
-    kpi(28 + 2 * (kw + 10), ky, kw, 56, f"Cierre {Y}", M(ytd, 1), f"{P(ytd/ytd_prev-1)} vs {Y-1} ({Ms(ytd_prev,1)})", color=BLUE)
+    kpi(x2 + (kw + 10), ky, kw, KH, f"Cierre {Y}", M(ytd, 1), f"{P(ytd/ytd_prev-1)} vs {Y-1} ({Ms(ytd_prev,1)})", color=BLUE)
 elif proj:
-    kpi(28 + 2 * (kw + 10), ky, kw, 56, f"Proyección cierre {Y}", M(proj, 1), f"{P(proj/fy_prev-1)} vs {Y-1} ({Ms(fy_prev,1)}) · estimado", color=BLUE)
+    kpi(x2 + (kw + 10), ky, kw, KH, f"Proyección cierre {Y}", M(proj, 1), f"{P(proj/fy_prev-1)} vs {Y-1} ({Ms(fy_prev,1)}) · estimado", color=BLUE)
 else:
-    kpi(28 + 2 * (kw + 10), ky, kw, 56, f"Proyección cierre {Y}", "—", "Sin datos suficientes", color=BLUE)
-kpi(28 + 3 * (kw + 10), ky, kw, 56, "Mejor año del periodo", f"{best[0]} · {M(best[1],1)}", f"{Y-1} quedó {P(fy_prev/best[1]-1)} vs el pico", color=INK)
+    kpi(x2 + (kw + 10), ky, kw, KH, f"Proyección cierre {Y}", "—", "Sin datos suficientes", color=BLUE)
+kpi(x2 + 2 * (kw + 10), ky, kw, KH, "Mejor año del periodo", f"{best[0]} · {M(best[1],1)}", f"{Y-1} quedó {P(fy_prev/best[1]-1)} vs el pico", color=INK)
 
 px, py, pw, ph = 28, 36, PW, ky - 48
-c.setFillColor(white); c.setStrokeColor(HexColor(LINE)); c.roundRect(px, py, pw, ph, 10, fill=1, stroke=1)
-c.setFillColor(HexColor(INK)); c.setFont("PS", 11); c.drawString(px + 14, py + ph - 20, "Compras anuales (millones de USD)")
+panel(px, py, pw, ph)
+c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py + ph - 24, "Compras anuales (millones de USD)")
 c.setFont("P", 7.5); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 14, py + ph - 33, "Barra oscura = año pico" + ("" if FULLYEAR else f" · {Y} sólido = real al {CUTLBL}, rayado = proyección al cierre"))
-c.drawImage(CH, px + 8, py + 8, pw - 16, ph - 46, mask="auto", preserveAspectRatio=True)
+c.drawString(px + 16, py + ph - 37, "Barra oscura = año pico" + ("" if FULLYEAR else f" · {Y} sólido = real al {CUTLBL}, rayado = proyección al cierre"))
+c.drawImage(CH, px + 8, py + 8, pw - 16, ph - 50, mask="auto", preserveAspectRatio=True)
 
 tx, tw = px + pw + 12, W - 28 - (px + pw + 12)
-c.setFillColor(white); c.roundRect(tx, py, tw, ph, 10, fill=1, stroke=1)
-c.setFillColor(HexColor(INK)); c.setFont("PS", 11); c.drawString(tx + 14, py + ph - 20, "Detalle por año")
-yy = py + ph - 44
-c.setFillColor(HexColor(BLUE)); c.rect(tx + 8, yy - 6, tw - 16, 18, fill=1, stroke=0)
-c.setFillColor(white); c.setFont("PS", 7.5)
-c.drawString(tx + 14, yy, "AÑO"); c.drawRightString(tx + 132, yy, "COMPRAS USD"); c.drawRightString(tx + 196, yy, "CREC."); c.drawRightString(tx + tw - 14, yy, "VAR. USD")
+panel(tx, py, tw, ph)
+c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(tx + 16, py + ph - 24, "Detalle por año")
+yy = py + ph - 48
+thead(tx + 12, tx + tw - 12, yy, [(tx + 16, "AÑO", 0), (tx + 132, "COMPRAS USD", 1), (tx + 196, "CREC.", 1), (tx + tw - 16, "VAR. USD", 1)])
 rows = [(str(y), money(v), g, sgn(v - b) if b else "—") for y, v, b, g in ann[-10:]]
 if FULLYEAR: rows.append((f"{Y}", money(ytd), ytd / ytd_prev - 1, sgn(ytd - ytd_prev)))
 else: rows.append((f"{Y}*", money(ytd), g_cl, sgn(cs - cs_prev) if nclosed else "—"))
-yy -= 21
+yy -= 23
 for i, (a, v, gv, dd) in enumerate(rows):
-    if i % 2 == 0: c.setFillColor(HexColor("#F5F7FB")); c.rect(tx + 8, yy - 6, tw - 16, 19, fill=1, stroke=0)
-    c.setFillColor(HexColor(INK)); c.setFont("PS" if a.startswith(str(Y)) else "PM", 8.5); c.drawString(tx + 14, yy, a)
-    c.setFont("P", 8.5); c.drawRightString(tx + 132, yy, v)
-    if gv is not None:
-        c.setFillColor(HexColor("#E1F3EA" if gv >= 0 else "#FCEAE8")); c.roundRect(tx + 150, yy - 4, 50, 14, 6, fill=1, stroke=0)
-        c.setFillColor(HexColor(GOOD if gv >= 0 else BAD)); c.setFont("PS", 7.5); c.drawRightString(tx + 196, yy, P(gv))
-    else:
-        c.setFillColor(HexColor(MUTED)); c.drawRightString(tx + 196, yy, "—")
-    c.setFillColor(HexColor(MUTED)); c.setFont("P", 7.5); c.drawRightString(tx + tw - 14, yy, dd)
+    cur_row = a.startswith(str(Y))
+    if cur_row: c.setFillColor(HexColor(SEL)); c.roundRect(tx + 10, yy - 6.5, tw - 20, 19, 7, fill=1, stroke=0)
+    c.setFillColor(HexColor(INK)); c.setFont("PB" if cur_row else "PS", 8.5); c.drawString(tx + 16, yy, a)
+    c.setFillColor(HexColor(BRAND if cur_row else INK)); c.setFont("NM" if cur_row else "N", 9); c.drawRightString(tx + 132, yy, v)
+    if gv is not None: vchip(tx + 200, yy, P(gv), gv >= 0)
+    else: c.setFillColor(HexColor(SILVER)); c.setFont("N", 9); c.drawRightString(tx + 196, yy, "—")
+    c.setFillColor(HexColor(MUTED if dd != "—" else SILVER)); c.setFont("N", 8); c.drawRightString(tx + tw - 16, yy, dd)
+    if not cur_row: rline(tx + 12, tx + tw - 12, yy - 6.5)
     yy -= 19
 notes = ["Crecimiento = el que marca el reporte de cierre de cada año", "(contra el año anterior reexpresado por HyCite)."]
 if not FULLYEAR:
@@ -239,87 +318,83 @@ if OPEN and avgp:
 elif not OPEN and not FULLYEAR and g_cl is not None:
     notes += [f"Proyección: meses cerrados + resto de {Y-1} × (1 {g_cl*100:+.2f}%)."]
 c.setFont("P", 6.6); c.setFillColor(HexColor(MUTED))
-ny = py + 14 + 9 * (len(notes) - 1)
-for t in notes: c.drawString(tx + 14, ny, t); ny -= 9
+ny = py + 16 + 9 * (len(notes) - 1)
+for t in notes: c.drawString(tx + 16, ny, t); ny -= 9
 footer(1); c.showPage()
 
 # ===== Página 2 =====
-c.setFillColor(HexColor(BG)); c.rect(0, 0, W, H, fill=1, stroke=0)
 header("Detalle mensual nacional y territorio CHASEP 13588 + MEJAB 29365")
 px, pw = 28, W - 56
 myears = sorted(monthly)[-8:]
-ph = 80 + 22 * len(myears); py = H - 86 - ph
-c.setFillColor(white); c.setStrokeColor(HexColor(LINE)); c.roundRect(px, py, pw, ph, 10, fill=1, stroke=1)
-c.setFillColor(HexColor(INK)); c.setFont("PS", 11); c.drawString(px + 14, py + ph - 20, "Compras nacionales por mes (miles de USD)")
+ph = 86 + 22 * len(myears); py = H - 84 - ph
+panel(px, py, pw, ph)
+c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py + ph - 24, "Compras nacionales por mes (miles de USD)")
 c.setFont("P", 7.5); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 14, py + ph - 33, "Verde = mejor mes del año · Rojo = peor mes" + (f" · {MES[cur]} {Y} parcial al día {cutDay}" if OPEN else ""))
-x0 = px + 14; cw = (pw - 28 - 46 - 70) / 12
-yy = py + ph - 56
-c.setFillColor(HexColor(BLUE)); c.rect(px + 8, yy - 6, pw - 16, 18, fill=1, stroke=0)
-c.setFillColor(white); c.setFont("PS", 7.5); c.drawString(x0, yy, "AÑO")
-for i, m in enumerate(MES): c.drawRightString(x0 + 46 + cw * (i + 1) - 4, yy, m.upper())
-c.drawRightString(px + pw - 14, yy, "TOTAL")
+c.drawString(px + 16, py + ph - 37, "Verde = mejor mes del año · Rojo = peor mes" + (f" · {MES[cur]} {Y} parcial al día {cutDay}" if OPEN else ""))
+x0 = px + 16; cw = (pw - 28 - 46 - 70) / 12
+yy = py + ph - 58
+thead(px + 12, px + pw - 12, yy, [(x0, "AÑO", 0)] + [(x0 + 46 + cw * (i + 1) - 4, m.upper(), 1) for i, m in enumerate(MES)] + [(px + pw - 16, "TOTAL", 1)])
 yy -= 22
 for k, y in enumerate(myears):
     mv = monthly[y]; closed = [v for v in mv[: (nclosed if y == Y else 12)] if v is not None]
     hi, lo = (max(closed), min(closed)) if len(closed) > 1 else (None, None)
-    if k % 2 == 0: c.setFillColor(HexColor("#F5F7FB")); c.rect(px + 8, yy - 7, pw - 16, 22, fill=1, stroke=0)
-    c.setFillColor(HexColor(INK)); c.setFont("PS", 8.5); c.drawString(x0, yy, str(y))
+    c.setFillColor(HexColor(INK)); c.setFont("PB", 8.5); c.drawString(x0, yy, str(y))
     for i, v in enumerate(mv):
         xr = x0 + 46 + cw * (i + 1) - 4
-        if v is None: c.setFillColor(HexColor(MUTED)); c.setFont("P", 8); c.drawRightString(xr, yy, "—"); continue
+        if v is None: c.setFillColor(HexColor(SILVER)); c.setFont("N", 8.5); c.drawRightString(xr, yy, "—"); continue
         partial = (y == Y and OPEN and i == cur)
-        if not partial and v == hi: c.setFillColor(HexColor("#E1F3EA")); c.rect(xr - cw + 8, yy - 5, cw - 4, 16, fill=1, stroke=0)
-        if not partial and v == lo: c.setFillColor(HexColor("#FCEAE8")); c.rect(xr - cw + 8, yy - 5, cw - 4, 16, fill=1, stroke=0)
-        c.setFillColor(HexColor(GOLD if partial else INK)); c.setFont("PS" if partial else "P", 8)
+        if not partial and v == hi: c.setFillColor(HexColor(HIBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
+        if not partial and v == lo: c.setFillColor(HexColor(BADBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
+        if partial: c.setFillColor(HexColor(GOODBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
+        col = BRAND if partial else (HITX if (v == hi) else (BAD if v == lo else INK))
+        c.setFillColor(HexColor(col)); c.setFont("NM" if (partial or v in (hi, lo)) else "N", 8.5)
         c.drawRightString(xr, yy, f"{v/1e3:,.0f}" + ("*" if partial else ""))
-    c.setFillColor(HexColor(INK)); c.setFont("PS", 8.5); c.drawRightString(px + pw - 14, yy, f"{totals[y]/1e3:,.0f}")
+    c.setFillColor(HexColor(BRAND if y == Y else INK)); c.setFont("NM", 9); c.drawRightString(px + pw - 16, yy, f"{totals[y]/1e3:,.0f}")
+    if k < len(myears) - 1: rline(px + 12, px + pw - 12, yy - 8)
     yy -= 22
 c.setFont("P", 6.6); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 14, py + 10, f"{F0-1} tomado del comparativo del reporte de cierre {F0}. Totales = cifra oficial del reporte de cada año (cuadra al dólar con la suma mensual).")
+c.drawString(px + 16, py + 10, f"{F0-1} tomado del comparativo del reporte de cierre {F0}. Totales = cifra oficial del reporte de cada año (cuadra al dólar con la suma mensual).")
 
 py2 = 36; ph2 = py - 12 - py2
-c.setFillColor(white); c.roundRect(px, py2, pw, ph2, 10, fill=1, stroke=1)
-c.setFillColor(HexColor(INK)); c.setFont("PS", 11); c.drawString(px + 14, py2 + ph2 - 20, "Territorio CHASEP + MEJAB por año")
+panel(px, py2, pw, ph2)
+c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py2 + ph2 - 24, "Territorio CHASEP + MEJAB por año")
 c.setFont("P", 7.5); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 232, py2 + ph2 - 20, "Cuando el reporte no trae a 29365 por separado, MEJAB va incluido dentro de 13588")
-hx = [px + 14, px + 70, px + 210, px + 330, px + 450, px + 540, px + 640, px + pw - 14]
-yy = py2 + ph2 - 42
-c.setFillColor(HexColor(BLUE)); c.rect(px + 8, yy - 6, pw - 16, 18, fill=1, stroke=0)
-c.setFillColor(white); c.setFont("PS", 7.5)
-for x, t, r in [(hx[0], "AÑO", 0), (hx[1], "PREMIER", 0), (hx[2], "COMPRAS 13588", 1), (hx[3], "COMPRAS 29365", 1), (hx[4], "TOTAL", 1), (hx[5], "CREC.", 1), (hx[6], "% NACIONAL", 1), (hx[7], "POSICIÓN NACIONAL", 1)]:
-    (c.drawRightString if r else c.drawString)(x, yy, t)
-yy -= 19
+c.drawString(px + 236, py2 + ph2 - 24, "Cuando el reporte no trae a 29365 por separado, MEJAB va incluido dentro de 13588")
+hx = [px + 16, px + 70, px + 210, px + 330, px + 450, px + 540, px + 640, px + pw - 16]
+yy = py2 + ph2 - 46
+thead(px + 12, px + pw - 12, yy, [(hx[0], "AÑO", 0), (hx[1], "PREMIER", 0), (hx[2], "COMPRAS 13588", 1), (hx[3], "COMPRAS 29365", 1), (hx[4], "TOTAL", 1), (hx[5], "CREC.", 1), (hx[6], "% NACIONAL", 1), (hx[7], "POSICIÓN NACIONAL", 1)])
+yy -= 20
 def badge(x, y, txt, col):
-    c.setFillColor(HexColor(col)); c.roundRect(x, y - 3, 30, 12, 3, fill=1, stroke=0)
-    c.setFillColor(white); c.setFont("PB", 6.5); c.drawCentredString(x + 15, y, txt)
+    c.setFillColor(HexColor(col)); c.roundRect(x, y - 3, 30, 12, 4, fill=1, stroke=0)
+    c.setFillColor(white); c.setFont("NS", 7); c.drawCentredString(x + 15, y, txt)
 for i, r in enumerate(cm):
     isY = r["y"] == Y and not FULLYEAR
-    if isY: c.setFillColor(HexColor("#E7EFFD")); c.rect(px + 8, yy - 6, pw - 16, 17, fill=1, stroke=0)
-    elif i % 2 == 0: c.setFillColor(HexColor("#F5F7FB")); c.rect(px + 8, yy - 6, pw - 16, 17, fill=1, stroke=0)
-    c.setFillColor(HexColor(INK)); c.setFont("PS" if isY else "PM", 8.5); c.drawString(hx[0], yy, f"{r['y']}" + ("*" if isY else ""))
-    badge(hx[1], yy, "13588", BLUE)
-    if r["m"] is not None: badge(hx[1] + 33, yy, "29365", GREEN)
-    c.setFillColor(HexColor(INK)); c.setFont("P", 8.5); c.drawRightString(hx[2], yy, money(r["c"]))
-    if r["m"] is None: c.setFillColor(HexColor(MUTED)); c.drawRightString(hx[3], yy, "incluido")
+    if isY: c.setFillColor(HexColor(SEL)); c.roundRect(px + 10, yy - 6, pw - 20, 17, 7, fill=1, stroke=0)
+    c.setFillColor(HexColor(INK)); c.setFont("PB" if isY else "PS", 8.5); c.drawString(hx[0], yy, f"{r['y']}" + ("*" if isY else ""))
+    badge(hx[1], yy, "13588", BAND)
+    if r["m"] is not None: badge(hx[1] + 33, yy, "29365", BRAND)
+    c.setFillColor(HexColor(INK)); c.setFont("N", 9); c.drawRightString(hx[2], yy, money(r["c"]))
+    if r["m"] is None: c.setFillColor(HexColor(MUTED)); c.setFont("P", 8.5); c.drawRightString(hx[3], yy, "incluido")
     else: c.drawRightString(hx[3], yy, money(r["m"]))
-    c.setFillColor(HexColor(INK)); c.setFont("PS", 8.5); c.drawRightString(hx[4], yy, money(r["tot"]))
-    if r["g"] is not None: c.setFillColor(HexColor(GOOD if r["g"] >= 0 else BAD)); c.drawRightString(hx[5], yy, P(r["g"]))
-    c.setFillColor(HexColor(INK)); c.setFont("P", 8.5); c.drawRightString(hx[6], yy, f"{r['share']*100:.1f}%")
+    c.setFillColor(HexColor(BRAND)); c.setFont("NM", 9); c.drawRightString(hx[4], yy, money(r["tot"]))
+    if r["g"] is not None: vchip(hx[5] + 4, yy, P(r["g"]), r["g"] >= 0)
+    c.setFillColor(HexColor(INK)); c.setFont("N", 9); c.drawRightString(hx[6], yy, f"{r['share']*100:.1f}%")
     pos = f"{r['rc']}°" + (f" / {r['rm']}°" if r["rm"] else "") + f" de {r['nT']}"
     c.drawRightString(hx[7], yy, pos)
+    if not isY and i < len(cm) - 1: rline(px + 12, px + pw - 12, yy - 6)
     yy -= 17
 c.setFont("P", 6.6); c.setFillColor(HexColor(MUTED))
 last = cm[-1]
 if last["y"] == Y and not FULLYEAR and nclosed:
     extra = f" (13588 {P(last['gc'])}" + (f" · 29365 {P(last['gm'])}" if last["gm"] is not None else "") + ")"
-    c.drawString(px + 14, py2 + 10, f"* {Y} al {CUTLBL}; crecimiento {rng} cerrados vs {Y-1} reexpresado{extra}. Posición = lugar por compras entre directores del reporte (sin 'Otros').")
+    c.drawString(px + 16, py2 + 10, f"* {Y} al {CUTLBL}; crecimiento {rng} cerrados vs {Y-1} reexpresado{extra}. Posición = lugar por compras entre directores del reporte (sin 'Otros').")
 else:
-    c.drawString(px + 14, py2 + 10, "Posición = lugar por compras entre directores del reporte (sin 'Otros').")
+    c.drawString(px + 16, py2 + 10, "Posición = lugar por compras entre directores del reporte (sin 'Otros').")
 if restat:
     txt = " · ".join(f"{y} {'+' if v >= 0 else '−'}{abs(v)/1e3:,.1f} mil" for y, v in restat)
-    c.drawString(px + 14, py2 + 20, f"Reexpresiones de HyCite (cierre propio vs base del año siguiente): {txt}. Se respeta el cierre oficial de cada año.")
+    c.drawString(px + 16, py2 + 20, f"Reexpresiones de HyCite (cierre propio vs base del año siguiente): {txt}. Se respeta el cierre oficial de cada año.")
 footer(2); c.save()
+
 
 if args.out is None: shutil.copyfile(OUT, os.path.join(OUTDIR, "ultimo.pdf"))
 shutil.rmtree(TMP, ignore_errors=True)
