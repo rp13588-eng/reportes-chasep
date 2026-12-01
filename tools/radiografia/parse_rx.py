@@ -50,6 +50,14 @@ def parse(path, corte, fuente):
     # bloques KPI
     starts = sorted((i, KPIS[str(v).strip()]) for i, v in enumerate(r1)
                     if isinstance(v, str) and str(v).strip() in KPIS)
+    # Año de los encabezados: Hycite a veces manda el reporte con el año corrido (p.ej. corte 202601
+    # con columnas 2024/2025 en lugar de 2025/2026). El año más reciente del encabezado debe ser el
+    # del corte; si no, se recorren todas las fechas y etiquetas "AAAA YTD" de ese archivo.
+    yrs_hdr = [v.year for v in r2 if isinstance(v, (dt.datetime, dt.date))] + \
+              [int(v.strip()[:4]) for v in r2 if isinstance(v, str) and re.match(r'^\d{4} YTD$', v.strip())]
+    shift = int(str(corte)[:4]) - max(yrs_hdr) if yrs_hdr else 0
+    if shift:
+        print(f'aviso: corte {corte} trae encabezados con año {max(yrs_hdr)}; se corrigen {shift:+d} año(s)', file=sys.stderr)
     blocks = []
     for n, (i, k) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(r2)
@@ -71,12 +79,12 @@ def parse(path, corte, fuente):
                 if isinstance(lab, str) and ('ACTUAL' in lab.upper() or 'MENOR' in lab.upper()):
                     s[k] = val if val not in (None, '') else ''
                 elif isinstance(lab, str) and re.match(r'^\d{4} YTD$', lab.strip()):
-                    yr = int(lab[:4])
+                    yr = int(lab.strip()[:4]) + shift
                     s.setdefault('_ytd', {}).setdefault(k, {})[yr] = val
                 elif isinstance(lab, (dt.datetime, dt.date)):
                     if val not in (None, '') and isinstance(val, (int, float)):
                         mens.append({'corte': corte, 'fuente': fuente, 'dist': s['dist'], 'kpi': k,
-                                     'mes': f'{lab.year}-{lab.month:02d}', 'valor': val})
+                                     'mes': f'{lab.year + shift}-{lab.month:02d}', 'valor': val})
         ytd = s.pop('_ytd', {})
         for k, yrs in ytd.items():
             if len(yrs) >= 2:

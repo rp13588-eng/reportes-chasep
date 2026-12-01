@@ -63,6 +63,15 @@ def load_rx():
         snaps += list(csv.DictReader(open(f, encoding='utf-8')))
     for f in sorted(glob.glob(os.path.join(DATA, '*_mensual.csv'))):
         mens += list(csv.DictReader(open(f, encoding='utf-8')))
+    # resguardo: el mes más reciente de cada corte debe ser del año del corte (Hycite a veces manda
+    # el encabezado con el año corrido; parse_rx.py ya lo corrige, esto cubre CSV viejos)
+    top = defaultdict(int)
+    for m in mens:
+        top[(m['corte'], m['fuente'])] = max(top[(m['corte'], m['fuente'])], int(m['mes'][:4]))
+    for m in mens:
+        sh = int(m['corte'][:4]) - top[(m['corte'], m['fuente'])]
+        if sh:
+            m['mes'] = f"{int(m['mes'][:4]) + sh}-{m['mes'][5:]}"
     return snaps, mens
 
 
