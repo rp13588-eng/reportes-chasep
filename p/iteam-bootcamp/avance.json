@@ -1,52 +1,52 @@
 {
- "corte": "2026-11-23",
- "corte_texto": "23 nov 2026",
- "dias_restantes": 38,
- "ritmo_sub": 7541,
+ "corte": "2026-11-30",
+ "corte_texto": "30 nov 2026",
+ "dias_restantes": 31,
+ "ritmo_sub": 9836,
  "subterritorios": [
   {
    "sub": "FORZA",
    "meta": 40000,
-   "compras_nov": 10999.01,
+   "compras_nov": 16809.28,
    "compras_dic": null,
-   "ventas": 23303.27,
+   "ventas": 35669.41,
    "calificados": 0
   },
   {
    "sub": "DAMARO",
    "meta": 40000,
-   "compras_nov": 13775.02,
+   "compras_nov": 20634.84,
    "compras_dic": null,
-   "ventas": 33672.66,
+   "ventas": 54426.78,
    "calificados": 0
   },
   {
    "sub": "HENKEM",
    "meta": 40000,
-   "compras_nov": 16529.48,
+   "compras_nov": 22074.95,
    "compras_dic": null,
-   "ventas": 44144.76,
+   "ventas": 69040.71,
    "calificados": 0
   },
   {
    "sub": "ARLISSA",
    "meta": 25000,
-   "compras_nov": 10467.49,
+   "compras_nov": 13658.12,
    "compras_dic": null,
-   "ventas": 7917.46,
+   "ventas": 12824.64,
    "calificados": 0
   }
  ],
  "top": {
   "dj": [
    "92798",
-   "89974",
-   "92817"
+   "90765",
+   "89974"
   ],
   "dist": [
    "73073",
    "87488",
-   "87586"
+   "72772"
   ],
   "sub": [
    "HENKEM",
@@ -55,6 +55,17 @@
   ]
  },
  "participantes": [
+  {
+   "id": "73073",
+   "nombre": "Mauro Daniel Perea Chavez",
+   "sub": "HENKEM",
+   "tipo": "Distribuidor",
+   "ventas": 20904.77,
+   "compras": 6935.27,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "recluta"
+  },
   {
    "id": "92798",
    "nombre": "Josue Saul Palacios Lopez",
@@ -65,6 +76,39 @@
    "recluta": false,
    "estatus": "amarillo",
    "falta": "2,956 V · 1,152 C · recluta"
+  },
+  {
+   "id": "72772",
+   "nombre": "Emmanuel Fabela & Fernanda Cervantes",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 13409.68,
+   "compras": 4112.37,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "22,590 V · 7,888 C · recluta"
+  },
+  {
+   "id": "87488",
+   "nombre": "Estefania Gonzalez & Alicia Santoyo",
+   "sub": "ARLISSA",
+   "tipo": "Distribuidor",
+   "ventas": 12824.64,
+   "compras": 4484.37,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "23,175 V · 7,516 C · recluta"
+  },
+  {
+   "id": "90765",
+   "nombre": "Analaura Escalante Garciadiego",
+   "sub": "HENKEM",
+   "tipo": "DJ",
+   "ventas": 12087.33,
+   "compras": 3573.58,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "7,913 V · 2,926 C · recluta"
   },
   {
    "id": "89974",
@@ -78,26 +122,125 @@
    "falta": "25,756 V · 9,311 C · recluta"
   },
   {
+   "id": "87586",
+   "nombre": "Maria Teresa Larios & Mario Gonzalez",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 8136.08,
+   "compras": 2670.84,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "27,864 V · 9,329 C · recluta"
+  },
+  {
+   "id": "82382",
+   "nombre": "Mariela Mayte Parra Resendiz",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 8010.57,
+   "compras": 3702.89,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "11,989 V · 2,797 C · recluta"
+  },
+  {
    "id": "92817",
    "nombre": "Aldo Barragan Blasco",
    "sub": "DAMARO",
    "tipo": "DJ",
-   "ventas": 6188.73,
-   "compras": 2300.04,
+   "ventas": 7708.39,
+   "compras": 2808.1,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "13,811 V · 4,200 C · recluta"
+   "falta": "12,292 V · 3,692 C · recluta"
+  },
+  {
+   "id": "78368",
+   "nombre": "Cesar Armando Maldonado",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 7244.27,
+   "compras": 2154.77,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "12,756 V · 4,345 C · recluta"
+  },
+  {
+   "id": "77948",
+   "nombre": "Andre Gutierrez Varela",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 6812.91,
+   "compras": 2484.36,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "13,187 V · 4,016 C · recluta"
+  },
+  {
+   "id": "76816",
+   "nombre": "Miguel Angel Serrano",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 5612.8,
+   "compras": 2079.2,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "14,387 V · 4,421 C · recluta"
   },
   {
    "id": "92897",
    "nombre": "Esteban Cruz",
    "sub": "DAMARO",
    "tipo": "DJ",
-   "ventas": 4774.3,
-   "compras": 1370.19,
+   "ventas": 5507.4,
+   "compras": 1576.69,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "15,226 V · 5,130 C · recluta"
+   "falta": "14,493 V · 4,923 C · recluta"
+  },
+  {
+   "id": "85865",
+   "nombre": "Victor Martinez & Alejandra Mejia",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 5314.96,
+   "compras": 1571.93,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "30,685 V · 10,428 C · recluta"
+  },
+  {
+   "id": "81410",
+   "nombre": "Carlos Juarez & Fabiola Delgado",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 4886.71,
+   "compras": 2148.78,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "31,113 V · 9,851 C · recluta"
+  },
+  {
+   "id": "84692",
+   "nombre": "Alejandra Rojas & Jesus Chapina",
+   "sub": "HENKEM",
+   "tipo": "Distribuidor",
+   "ventas": 4692.94,
+   "compras": 1500.99,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "31,307 V · 10,499 C · recluta"
+  },
+  {
+   "id": "92583",
+   "nombre": "Regina Verastegui Morales",
+   "sub": "HENKEM",
+   "tipo": "DJ",
+   "ventas": 4067.92,
+   "compras": 1804.96,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "15,932 V · 4,695 C · recluta"
   },
   {
    "id": "91135",
@@ -105,32 +248,32 @@
    "sub": "DAMARO",
    "tipo": "DJ",
    "ventas": 3682.02,
-   "compras": 1194.44,
+   "compras": 1087.12,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "16,318 V · 5,306 C · recluta"
+   "falta": "16,318 V · 5,413 C · recluta"
   },
   {
-   "id": "82382",
-   "nombre": "Mariela Mayte Parra Resendiz",
-   "sub": "DAMARO",
+   "id": "92689",
+   "nombre": "Braulio Meza & Karime Moreno",
+   "sub": "FORZA",
    "tipo": "DJ",
-   "ventas": 3007.95,
-   "compras": 1571.71,
+   "ventas": 3569.46,
+   "compras": 872.98,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "16,992 V · 4,928 C · recluta"
+   "falta": "32,431 V · 11,127 C · recluta"
   },
   {
-   "id": "92583",
-   "nombre": "Regina Verastegui Morales",
-   "sub": "HENKEM",
-   "tipo": "DJ",
-   "ventas": 2006.08,
-   "compras": 1007.75,
+   "id": "29522",
+   "nombre": "Yerania Soto Barajas",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 2321.04,
+   "compras": 691.6,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "17,994 V · 5,492 C · recluta"
+   "falta": "17,679 V · 5,808 C · recluta"
   },
   {
    "id": "90769",
@@ -142,6 +285,17 @@
    "recluta": false,
    "estatus": "rojo",
    "falta": "18,112 V · 5,852 C · recluta"
+  },
+  {
+   "id": "29511",
+   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 1832.75,
+   "compras": 708.03,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "34,167 V · 11,292 C · recluta"
   },
   {
    "id": "92768",
@@ -160,21 +314,10 @@
    "sub": "DAMARO",
    "tipo": "DJ",
    "ventas": 1392.89,
-   "compras": 459.32,
+   "compras": 679.11,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "18,607 V · 6,041 C · recluta"
-  },
-  {
-   "id": "92689",
-   "nombre": "Braulio Meza & Karime Moreno",
-   "sub": "FORZA",
-   "tipo": "DJ",
-   "ventas": 1171.49,
-   "compras": 278.01,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "34,829 V · 11,722 C · recluta"
+   "falta": "18,607 V · 5,821 C · recluta"
   },
   {
    "id": "92832",
@@ -219,127 +362,6 @@
    "recluta": false,
    "estatus": "rojo",
    "falta": "20,000 V · 6,500 C · recluta"
-  },
-  {
-   "id": "73073",
-   "nombre": "Mauro Daniel Perea Chavez",
-   "sub": "HENKEM",
-   "tipo": "Distribuidor",
-   "ventas": 11372.19,
-   "compras": 3963.95,
-   "recluta": false,
-   "estatus": "amarillo",
-   "falta": "8,628 V · 2,536 C · recluta"
-  },
-  {
-   "id": "87488",
-   "nombre": "Estefania Gonzalez & Alicia Santoyo",
-   "sub": "ARLISSA",
-   "tipo": "Distribuidor",
-   "ventas": 7917.46,
-   "compras": 2901.5,
-   "recluta": false,
-   "estatus": "amarillo",
-   "falta": "28,083 V · 9,098 C · recluta"
-  },
-  {
-   "id": "87586",
-   "nombre": "Maria Teresa Larios & Mario Gonzalez",
-   "sub": "FORZA",
-   "tipo": "Distribuidor",
-   "ventas": 6455.68,
-   "compras": 1969.3,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "29,544 V · 10,031 C · recluta"
-  },
-  {
-   "id": "85865",
-   "nombre": "Victor Martinez & Alejandra Mejia",
-   "sub": "FORZA",
-   "tipo": "Distribuidor",
-   "ventas": 5314.96,
-   "compras": 1571.93,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "30,685 V · 10,428 C · recluta"
-  },
-  {
-   "id": "72772",
-   "nombre": "Emmanuel Fabela & Fernanda Cervantes",
-   "sub": "FORZA",
-   "tipo": "Distribuidor",
-   "ventas": 5121.91,
-   "compras": 1656.37,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "30,878 V · 10,344 C · recluta"
-  },
-  {
-   "id": "78368",
-   "nombre": "Cesar Armando Maldonado",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 4427.34,
-   "compras": 1441.36,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "15,573 V · 5,059 C · recluta"
-  },
-  {
-   "id": "84692",
-   "nombre": "Alejandra Rojas & Jesus Chapina",
-   "sub": "HENKEM",
-   "tipo": "Distribuidor",
-   "ventas": 3478.74,
-   "compras": 1124.94,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "32,521 V · 10,875 C · recluta"
-  },
-  {
-   "id": "76816",
-   "nombre": "Miguel Angel Serrano",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 3230.22,
-   "compras": 1208.3,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "16,770 V · 5,292 C · recluta"
-  },
-  {
-   "id": "77948",
-   "nombre": "Andre Gutierrez Varela",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 2689.23,
-   "compras": 892.26,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "17,311 V · 5,608 C · recluta"
-  },
-  {
-   "id": "81410",
-   "nombre": "Carlos Juarez & Fabiola Delgado",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 2543.91,
-   "compras": 1423.58,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "33,456 V · 10,576 C · recluta"
-  },
-  {
-   "id": "29522",
-   "nombre": "Yerania Soto Barajas",
-   "sub": "FORZA",
-   "tipo": "Distribuidor",
-   "ventas": 2321.04,
-   "compras": 691.6,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "17,679 V · 5,808 C · recluta"
   }
  ]
 }
