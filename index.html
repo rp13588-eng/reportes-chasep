@@ -18,6 +18,7 @@
   --num:"Outfit",system-ui,sans-serif; --body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   font-family: var(--body);
@@ -188,7 +189,7 @@ footer {
   header.top .badges { width: 100%; }
   .filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); padding: 16px; }
   .filters .field { min-width: 0; }
-  .filters .field:first-child, .filters .field:nth-child(4), .filters .field:nth-child(5), .filters .search, .filters button { grid-column: 1 / -1; }
+  .filters .field:first-child, .filters .field:nth-child(4), .filters .field:nth-child(5), .filters .concepto, .filters .search, .filters button { grid-column: 1 / -1; }
   .kpi { padding: 16px; border-radius: 20px; }
   .kpi .value { font-size: 22px; }
   .kpi.hero { padding: 20px; }
@@ -229,7 +230,7 @@ footer {
     <div class="badges">
       <span class="badge" id="badgePeriodo">—</span>
       <span class="badge">USD</span>
-      <span class="badge">Compras</span>
+      <span class="badge" id="badgeConcepto">Compras</span>
     </div>
   </div>
 </header>
@@ -267,6 +268,13 @@ footer {
         <option value="baja">Bajas</option>
       </select>
     </div>
+    <div class="field concepto" id="fieldConcepto" hidden>
+      <label>Concepto</label>
+      <select id="fConcepto">
+        <option value="MP">Mercancía + premiums</option>
+        <option value="M">Solo mercancía</option>
+      </select>
+    </div>
     <div class="field search">
       <label>Buscar distribuidor</label>
       <input type="text" id="fBuscar" placeholder="Nombre o número de distribuidor...">
@@ -282,7 +290,7 @@ footer {
       <div class="chart-wrap"><canvas id="chartSub"></canvas></div>
     </div>
     <div class="panel card">
-      <h3>Participación CHASEP vs MEJAB</h3>
+      <h3 id="chartPremierTitle">Participación CHASEP vs MEJAB</h3>
       <div class="chart-wrap"><canvas id="chartPremier"></canvas></div>
     </div>
   </div>
@@ -309,16 +317,22 @@ footer {
   </div>
 </main>
 
-<footer id="footerNote">Fuente: corte semestral compras · CHASEP Enterprise · Territorio 13588</footer>
+<footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
 <script>
 const REPO_BASE = '.';
 let DATA = null;
+let RAW = null;     // corte tal cual viene del JSON
 let manifest = null;
 let sortState = { key: 'a', dir: 'desc' };
 
 const fmtUSD = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 const fmtPct = n => (n > 0 ? '+' : '') + Number(n).toFixed(1) + '%';
+// Variación sobre base 0 no existe: se muestra "—" (nunca 0.0%)
+const pctOrDash = (act, ant) => ant ? fmtPct((act - ant) / ant * 100) : '—';
+const isNuevo = d => !!d.nv && !d.bj;   // una baja nunca es "nuevo"
+// "Con actividad" = tuvo movimiento en el periodo (incluye notas de crédito negativas), así el total cuadra con el KPI
+const conMov = d => Math.abs(d.a) >= 0.005;
 
 // Diseño F: estética de gráficas (solo visual)
 const F = { brand: '#1E5EFF', band: '#0E2350', y25: '#C3CBD8', ink: '#0F1B33', ink2: '#3E4A62', muted: '#5B6880', line: '#D9DFE8' };
@@ -409,10 +423,25 @@ async function loadManifest() {
 
 async function loadPeriodData(path) {
   const res = await fetch(REPO_BASE + '/' + path, {cache: 'no-store'});
-  DATA = await res.json();
-  document.getElementById('badgePeriodo').textContent = DATA.periodo + ' vs ' + DATA.periodo_comparativo;
+  RAW = await res.json();
+  document.getElementById('badgePeriodo').textContent = RAW.periodo + ' vs ' + RAW.periodo_comparativo;
+  const conceptos = RAW.conceptos && RAW.dist.length && RAW.dist.every(d => d.am !== undefined && d.bm !== undefined);
+  document.getElementById('fieldConcepto').hidden = !conceptos;
+  if (!conceptos) document.getElementById('fConcepto').value = 'MP';
+  const foot = 'Fuente: ' + (RAW.fuente || 'corte de compras') + ' · CHASEP Enterprise · Territorio 13588';
+  document.getElementById('footerNote').textContent = foot;
+  setConcepto();
   populateFilterOptions();
   applyFilters();
+}
+
+// Mercancía + premiums (a/b) o solo mercancía (am/bm), si el corte lo trae
+function setConcepto() {
+  const c = document.getElementById('fConcepto').value;
+  const soloM = c === 'M' && !document.getElementById('fieldConcepto').hidden;
+  DATA = {...RAW, dist: RAW.dist.map(d => soloM ? {...d, a: d.am, b: d.bm} : d)};
+  document.getElementById('badgeConcepto').textContent = document.getElementById('fieldConcepto').hidden
+    ? 'Compras' : (soloM ? 'Solo mercancía' : 'Mercancía + premiums');
 }
 
 function populateFilterOptions() {
@@ -448,9 +477,9 @@ function getFiltered() {
 
     if (estado === 'baja') return d.bj;
     if (estado === 'vigentes') return !d.bj;
-    if (estado === 'con_actividad') return d.a > 0;
-    if (estado === 'sin_actividad') return d.a === 0 && !d.bj;
-    if (estado === 'nuevo') return d.nv;
+    if (estado === 'con_actividad') return conMov(d);
+    if (estado === 'sin_actividad') return !conMov(d) && !d.bj;
+    if (estado === 'nuevo') return isNuevo(d);
     return true;
   });
 }
@@ -458,15 +487,20 @@ function getFiltered() {
 function renderKPIs(filtered) {
   const totalAct = filtered.reduce((a, d) => a + d.a, 0);
   const totalAnt = filtered.reduce((a, d) => a + d.b, 0);
-  const varPct = totalAnt !== 0 ? ((totalAct - totalAnt) / totalAnt * 100) : 0;
-  const vigentes = filtered.filter(d => !d.bj).length;
-  const conActividad = filtered.filter(d => !d.bj && d.a > 0).length;
+  const hayBase = Math.abs(totalAnt) > 0.005;
+  const varPct = hayBase ? ((totalAct - totalAnt) / totalAnt * 100) : null;
+  // Mismo criterio que el filtro "Con actividad" (compró en el periodo, vigente o baja) y que el conteo de la tabla
+  const conActividad = filtered.filter(conMov).length;
+  const bajas = filtered.filter(d => d.bj).length;
 
   const cards = [
     {label: 'Compras periodo actual', value: fmtUSD(totalAct), sub: DATA.periodo, hero: true},
     {label: 'Mismo periodo año anterior', value: fmtUSD(totalAnt), sub: DATA.periodo_comparativo},
-    {label: 'Variación', value: fmtPct(varPct), sub: varPct >= 0 ? 'Crecimiento' : 'Caída', cls: varPct >= 0 ? 'pos' : 'neg'},
-    {label: 'Distribuidores', value: conActividad + ' / ' + vigentes, sub: 'con actividad / vigentes'},
+    hayBase
+      ? {label: 'Variación', value: fmtPct(varPct), sub: varPct >= 0 ? 'Crecimiento' : 'Caída', cls: varPct >= 0 ? 'pos' : 'neg'}
+      : {label: 'Variación', value: '—', sub: 'Sin compras el año anterior'},
+    {label: 'Distribuidores', value: conActividad + ' / ' + filtered.length,
+     sub: 'con actividad / mostrados' + (bajas ? ' · ' + bajas + (bajas === 1 ? ' baja' : ' bajas') : '')},
   ];
   document.getElementById('kpiCards').innerHTML = cards.map(c => `
     <div class="kpi${c.hero ? ' hero' : ''}">
@@ -516,14 +550,18 @@ function renderCharts(filtered) {
 
   const premierAgg = {CHASEP: 0, MEJAB: 0};
   filtered.forEach(d => { premierAgg[d.pr] = (premierAgg[d.pr] || 0) + d.a; });
+  // Premier no resuelto (no debería pasar): se muestra aparte, nunca se suma a CHASEP
+  const prLabels = Object.keys(premierAgg).filter(k => k === 'CHASEP' || k === 'MEJAB' || premierAgg[k]);
+  const prColors = prLabels.map(k => k === 'CHASEP' ? F.band : k === 'MEJAB' ? F.brand : F.y25);
+  document.getElementById('chartPremierTitle').textContent = 'Participación ' + prLabels.join(' vs ');
 
   const ctx2 = document.getElementById('chartPremier').getContext('2d');
   if (chartPremierInstance) chartPremierInstance.destroy();
   chartPremierInstance = new Chart(ctx2, {
     type: 'doughnut',
     data: {
-      labels: ['CHASEP', 'MEJAB'],
-      datasets: [{ data: [premierAgg.CHASEP || 0, premierAgg.MEJAB || 0], backgroundColor: [F.band, F.brand], borderColor: '#FFFFFF', borderWidth: 3, hoverOffset: 4 }]
+      labels: prLabels,
+      datasets: [{ data: prLabels.map(k => premierAgg[k] || 0), backgroundColor: prColors, borderColor: '#FFFFFF', borderWidth: 3, hoverOffset: 4 }]
     },
     plugins: [donutPctPlugin],
     options: {
@@ -540,7 +578,8 @@ function renderCharts(filtered) {
 function renderTable(filtered) {
   const key = sortState.key;
   const dir = sortState.dir === 'asc' ? 1 : -1;
-  const withVar = filtered.map(d => ({...d, var_pct: d.b !== 0 ? (d.a - d.b) / d.b * 100 : (d.a > 0 ? 999 : 0)}));
+  // Sin base (año anterior 0): nuevos arriba, el resto al final; nunca 0.0%
+  const withVar = filtered.map(d => ({...d, var_pct: d.b !== 0 ? (d.a - d.b) / d.b * 100 : (isNuevo(d) && conMov(d) ? 1e9 : -1e9)}));
   withVar.sort((a, b) => {
     let va = a[key], vb = b[key];
     if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
@@ -552,13 +591,16 @@ function renderTable(filtered) {
   document.getElementById('countPill').textContent = withVar.length + ' distribuidores mostrados';
 
   document.getElementById('tblBody').innerHTML = withVar.map(d => {
+    const nuevo = isNuevo(d);
     let pctClass = 'pct-pos';
-    let pctLabel = fmtPct(d.var_pct);
-    if (d.nv) { pctClass = 'pct-new'; pctLabel = 'NUEVO'; }
-    else if (d.var_pct < 0) pctClass = 'pct-neg';
+    let pctLabel = pctOrDash(d.a, d.b);
+    if (d.b === 0) {
+      if (nuevo && conMov(d)) { pctClass = 'pct-new'; pctLabel = 'NUEVO'; }
+      else pctClass = '';
+    } else if (d.var_pct < 0) pctClass = 'pct-neg';
     const tags = [
       d.ld ? '<span class="tag lider">LÍDER</span>' : '',
-      d.nv ? '<span class="tag nuevo">NUEVO</span>' : '',
+      nuevo ? '<span class="tag nuevo">NUEVO</span>' : '',
       d.bj ? '<span class="tag baja">BAJA</span>' : '',
     ].join('');
     return `<tr>
@@ -597,6 +639,7 @@ document.querySelectorAll('#tblDist thead th').forEach(th => {
 
 document.getElementById('fSub').addEventListener('change', () => { updateCompaniaOptions(); applyFilters(); });
 ['fPremier','fCompania','fEstado'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+document.getElementById('fConcepto').addEventListener('change', () => { if (RAW) { setConcepto(); applyFilters(); } });
 document.getElementById('fBuscar').addEventListener('input', applyFilters);
 document.getElementById('fPeriodo').addEventListener('change', e => loadPeriodData(e.target.value));
 document.getElementById('btnReset').addEventListener('click', () => {
@@ -606,6 +649,8 @@ document.getElementById('btnReset').addEventListener('click', () => {
   document.getElementById('fCompania').value = '';
   document.getElementById('fEstado').value = '';
   document.getElementById('fBuscar').value = '';
+  document.getElementById('fConcepto').value = 'MP';
+  if (RAW) setConcepto();
   applyFilters();
 });
 

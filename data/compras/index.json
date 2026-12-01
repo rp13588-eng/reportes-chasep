@@ -1,6 +1,13 @@
 {
   "periodos": [
     {
+      "id": "2026-11",
+      "label": "Ene - Nov 2026 (vs Ene-Nov 2025)",
+      "archivo": "data/compras/2026-11.json",
+      "generado": "2026-12-01",
+      "tipo": "compras"
+    },
+    {
       "id": "2026-S1",
       "label": "Ene - Jun 2026 (vs Ene-Jun 2025)",
       "archivo": "data/compras/2026-S1.json",
