@@ -130,18 +130,21 @@ except Exception as ex:
 # ---------- resumen WhatsApp ----------
 def linea(k):
     n, h = k["n"], k["hoy"]
+    sem = f" · semana L-V {k['hechos']}/{k['meta']}" if k["meta"] else ""
     if h and h["estado"] in DONE:
         d = ""
         if k["prev"]:
             dd = h["efectividad"] - k["prev"]["efectividad"]
             d = f" ({'▲' if dd > 0 else '▼' if dd < 0 else '='}{abs(dd)})"
         al = " ⚠️ incompleta" if h["estado"] == "incompleta" else (" 📉" if h["efectividad"] < 50 else "")
-        return f"{n['nombre']}: {h['efectividad']}%{d} · {h['ejercicios']} ejercicios · {h['minutos'] or '–'} min{al} · semana {k['hechos']}/{k['meta']}"
+        lg = "".join(f" · 🏅 {x}" for x in h.get("logros", []))
+        return f"{n['nombre']}: {h['efectividad']}%{d} · {h['ejercicios']} ejercicios · {h['minutos'] or '–'} min{al}{lg}{sem}"
     est = h["estado"] if h else "sin_reporte"
     marca = "⏳" if est == "pendiente" else ("❌" if P(corte).weekday() < 5 else "·")
-    return f"{n['nombre']}: {marca} {TIPOS[est].lower()} hoy · semana {k['hechos']}/{k['meta']}"
+    ult = f" · última sesión {k['prev']['efectividad']}% ({fmt(k['prev']['fecha'])})" if k["prev"] else ""
+    return f"{n['nombre']}: {marca} {TIPOS[est].lower()} hoy{ult}{sem}"
 
-resumen = f"🧮 Smartick · {fmt(corte)}\n" + "\n".join(linea(k) for k in K)
+resumen = f"📚 *Smartick · {fmt(corte)}*\n" + "\n".join(linea(k) for k in K)
 (OUT / "resumen.txt").write_text(resumen, encoding="utf-8")
 print(resumen)
 print("OK", pdf_path if pdf_path.exists() else "(sin PDF)")

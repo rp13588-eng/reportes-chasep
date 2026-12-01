@@ -31,7 +31,7 @@ Asunto "Sesión de <Nombre> de Matemáticas sin realizar el día DD/MM/AAAA" →
 
 ## 5. Enviar al grupo de WhatsApp "Smartick" (Alejandro + Chantal), automático sin pedir OK
 Skill whatsapp-chrome. Revisa que el reporte de hoy no esté ya enviado. Envía:
-1. Texto: el contenido de `resumen.txt` + línea "📊 Dashboard: https://rp13588-eng.github.io/reportes-chasep/p/smartick/".
+1. Texto: el contenido de `resumen.txt` (cada salto de línea = shift+Enter) + línea "📊 Dashboard: https://rp13588-eng.github.io/reportes-chasep/p/smartick/".
 2. PDF `Smartick_<fecha>.pdf`.
 3. HTML `Smartick_dashboard.html` (copia de index.html).
 Archivos en la Mac mini: /Users/alejandrosepulveda/Claude/WhatsApp/salida/.
