@@ -9,7 +9,8 @@ Regla de pareja (Alejandro, 1-dic-2026): se mide como PAREJA (36,000 V + 12,000 
 registró 2 boletos de participante (personas distintas, sin acompañantes, sin folios cancelados ni
 duplicados). Con 1 boleto de participante se mide con la meta individual aunque el nombre tenga " & ".
 Campos: pareja = se mide como pareja (regla de boletos) · boletos_part = boletos de participante
-registrados · pareja_nombre = el nombre trae " & " (solo para prellenar 2 lugares en el formulario)."""
+registrados · pareja_nombre = el nombre trae " & " (solo para prellenar 2 lugares en el formulario).
+ACOMPANANTES_CONFIRMADOS = excepciones confirmadas: boletos marcados "Participante" que cuentan como acompañante."""
 import csv, json, re, sys, unicodedata
 from collections import Counter, defaultdict
 chasep = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -22,6 +23,12 @@ def nice(s):
 def key(s):
     s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
     return re.sub(r'\s+', ' ', s).strip()
+
+# Excepciones confirmadas por Alejandro: personas registradas como "Participante" que en realidad son
+# ACOMPAÑANTES de ese ID (no cuentan para la pareja). (id, nombre normalizado) -> quién/cuándo lo confirmó.
+ACOMPANANTES_CONFIRMADOS = {
+    ('92378', 'diego velarde cadena'): 'Alejandro, 1-dic-2026: acompañante de Nicolle Velarde (folio BC-92378-ZO43Z)',
+}
 
 # --- boletos de participante registrados por ID ---
 reg = None
@@ -43,7 +50,7 @@ if len(sys.argv) > 5:
             folios.add(folio)
         for t in filter(None, det.split(';')):
             p = t.split('|') + ['', '']
-            if p[1].strip().lower().startswith('particip') and key(p[0]):
+            if p[1].strip().lower().startswith('particip') and key(p[0]) and (rid, key(p[0])) not in ACOMPANANTES_CONFIRMADOS:
                 reg[rid].add(key(p[0]))  # misma persona en otro folio = duplicado, cuenta 1
         if not det.strip():
             reg[rid].add('(sin detalle %s)' % folio)

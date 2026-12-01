@@ -378,8 +378,8 @@
    "compras": 0.0,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "36,000 V · 12,000 C · recluta",
-   "pareja": true
+   "falta": "20,000 V · 6,500 C · recluta",
+   "pareja": false
   },
   {
    "id": "90662",

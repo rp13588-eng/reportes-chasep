@@ -22,3 +22,6 @@ Página: https://rp13588-eng.github.io/reportes-chasep/p/iteam-bootcamp/ (oficin
 Cuotas (corregidas 9-nov-2026): completo 24,000 V + 8,000 C + recluta · subsidiado 20,000 V + 6,500 C + recluta · pareja 36,000 V + 12,000 C + recluta. Ranking: ventas válidas = mín(ventas, compras × 3). `ritmo_sub` = ritmo esperado de ventas para 20k; `ritmo_pareja` = ritmo para 36k.
 
 Regla de pareja (Alejandro, 1-dic-2026): pareja = registró 2 boletos de participante; con 1 boleto se mide con la meta individual aunque el nombre tenga "&". Estatus (ritmo) y "falta" usan la MISMA meta: individual 20,000 V / 6,500 C (ritmo de 20k) · pareja 36,000 V / 12,000 C (ritmo de 36k).
+
+Excepciones confirmadas (`ACOMPANANTES_CONFIRMADOS` en `build_participantes.py`): boletos registrados como "Participante" que cuentan como acompañante y no hacen pareja.
+- 92378 Nicolle Velarde: Diego Velarde Cadena (folio BC-92378-ZO43Z) es acompañante, confirmado por Alejandro el 1-dic-2026 → Nicolle se mide individual (20,000 V / 6,500 C).

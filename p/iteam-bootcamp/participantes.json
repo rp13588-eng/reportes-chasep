@@ -22,8 +22,8 @@
    "nivel": "DJ",
    "tipo": "DJ",
    "sponsor": "75887",
-   "pareja": true,
-   "boletos_part": 2,
+   "pareja": false,
+   "boletos_part": 1,
    "pareja_nombre": false,
    "anfitrion": false
   },
