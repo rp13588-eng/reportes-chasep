@@ -10,6 +10,8 @@
    "tipo": "Distribuidor",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -20,7 +22,9 @@
    "nivel": "DJ",
    "tipo": "DJ",
    "sponsor": "75887",
-   "pareja": false,
+   "pareja": true,
+   "boletos_part": 2,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -32,6 +36,8 @@
    "tipo": "Distribuidor",
    "sponsor": "75887",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -42,7 +48,9 @@
    "nivel": "N2",
    "tipo": "Distribuidor",
    "sponsor": "75887",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -54,6 +62,8 @@
    "tipo": "Distribuidor",
    "sponsor": "29511",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -65,6 +75,8 @@
    "tipo": "DJ",
    "sponsor": "78368",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -76,6 +88,8 @@
    "tipo": "Distribuidor",
    "sponsor": "29511",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -87,6 +101,8 @@
    "tipo": "Distribuidor",
    "sponsor": "79520",
    "pareja": true,
+   "boletos_part": 2,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -98,6 +114,8 @@
    "tipo": "DJ",
    "sponsor": "81410",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -109,6 +127,8 @@
    "tipo": "DJ",
    "sponsor": "81410",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -120,6 +140,8 @@
    "tipo": "Distribuidor",
    "sponsor": "29511",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -131,6 +153,8 @@
    "tipo": "DJ",
    "sponsor": "76816",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -142,6 +166,8 @@
    "tipo": "DJ",
    "sponsor": "76816",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -153,6 +179,8 @@
    "tipo": "DJ",
    "sponsor": "92897",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -163,7 +191,9 @@
    "nivel": "ROYAL",
    "tipo": "Distribuidor",
    "sponsor": "13588",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -175,6 +205,8 @@
    "tipo": "DJ",
    "sponsor": "29511",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -185,7 +217,9 @@
    "nivel": "N2",
    "tipo": "Distribuidor",
    "sponsor": "71071",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -197,6 +231,8 @@
    "tipo": "DJ",
    "sponsor": "72772",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -208,6 +244,8 @@
    "tipo": "Distribuidor",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -219,6 +257,8 @@
    "tipo": "Distribuidor",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -229,7 +269,9 @@
    "nivel": "PNL",
    "tipo": "Distribuidor",
    "sponsor": "",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": true,
    "anfitrion": true
   },
   {
@@ -241,6 +283,8 @@
    "tipo": "DJ",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -251,7 +295,9 @@
    "nivel": "DJ",
    "tipo": "DJ",
    "sponsor": "13588",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -262,7 +308,9 @@
    "nivel": "N3",
    "tipo": "Distribuidor",
    "sponsor": "13588",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -274,6 +322,8 @@
    "tipo": "DJ",
    "sponsor": "85865",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -285,6 +335,8 @@
    "tipo": "Distribuidor",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -296,6 +348,8 @@
    "tipo": "Distribuidor",
    "sponsor": "13588",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -307,6 +361,8 @@
    "tipo": "DJ",
    "sponsor": "72476",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -317,7 +373,9 @@
    "nivel": "N3",
    "tipo": "Distribuidor",
    "sponsor": "13588",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -329,6 +387,8 @@
    "tipo": "DJ",
    "sponsor": "87586",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -339,7 +399,9 @@
    "nivel": "DJ",
    "tipo": "DJ",
    "sponsor": "87586",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -351,6 +413,8 @@
    "tipo": "Distribuidor",
    "sponsor": "72476",
    "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -361,7 +425,9 @@
    "nivel": "BLUE",
    "tipo": "Distribuidor",
    "sponsor": "13588",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 0,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -372,7 +438,9 @@
    "nivel": "DJ",
    "tipo": "DJ",
    "sponsor": "70916",
-   "pareja": true,
+   "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -384,6 +452,8 @@
    "tipo": "DJ",
    "sponsor": "70916",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -395,6 +465,8 @@
    "tipo": "Distribuidor",
    "sponsor": "70916",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -406,6 +478,8 @@
    "tipo": "Distribuidor",
    "sponsor": "70916",
    "pareja": true,
+   "boletos_part": 2,
+   "pareja_nombre": true,
    "anfitrion": false
   },
   {
@@ -417,6 +491,8 @@
    "tipo": "DJ",
    "sponsor": "84692",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -428,6 +504,8 @@
    "tipo": "DJ",
    "sponsor": "84692",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   },
   {
@@ -439,6 +517,8 @@
    "tipo": "DJ",
    "sponsor": "91311",
    "pareja": false,
+   "boletos_part": 1,
+   "pareja_nombre": false,
    "anfitrion": false
   }
  ]

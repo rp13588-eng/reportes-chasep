@@ -229,7 +229,8 @@ loadReg();
 
 /* ---------- formulario ---------- */
 var n=1, base=1, cur=null;
-function incluidos(){return cur&&cur.pareja?2:1}
+function esPar(c){return !!c&&(c.pareja_nombre!=null?c.pareja_nombre:c.pareja)}
+function incluidos(){return esPar(cur)?2:1}
 function lookup(){
   var v=$('fid').value.replace(/\D/g,''); $('fid').value=v; cur=P[v]||null;
   var f=$('found'); f.className='found';
@@ -237,7 +238,7 @@ function lookup(){
     $('fnom').value=cur.nombre; $('fnom').readOnly=true;
     $('fsub').value=cur.sub; $('fsub').disabled=true;
     f.className='found ok';
-    f.innerHTML='✔ '+esc(cur.nombre)+' · '+esc(cur.sub)+' · '+(cur.tipo==='DJ'?'DJ':'Distribuidor autorizado')+(cur.pareja?' · pareja (2 lugares)':'');
+    f.innerHTML='✔ '+esc(cur.nombre)+' · '+esc(cur.sub)+' · '+(cur.tipo==='DJ'?'DJ':'Distribuidor autorizado')+(esPar(cur)?' · pareja (2 lugares; con 1 boleto se mide como individual)':'');
     var prev=REG.filter(function(r){return r.id===v&&!/cancel/i.test(r.estatus)});
     if(prev.length){f.className='found warn';f.innerHTML+='<br>⚠️ Ya hay '+prev.length+' registro(s) con este número (folio '+esc(prev.map(function(r){return r.folio}).join(', '))+'). Si quieres agregar boletos, adelante; para cambiar uno existente avisa a la oficina.'}
   }else{
@@ -258,8 +259,8 @@ function drawTickets(){
   for(var i=0;i<n;i++){
     var acomp=i>=incluidos();
     var o=old[i]||{n:'',w:'',s:''};
-    if(i===0&&!o.n&&cur&&!cur.pareja) o.n=cur.nombre;
-    if(cur&&cur.pareja&&i<2&&!o.n){var pts=cur.nombre.split(' & ');o.n=pts[i]||''}
+    if(i===0&&!o.n&&cur&&!esPar(cur)) o.n=cur.nombre;
+    if(esPar(cur)&&i<2&&!o.n){var pts=cur.nombre.split(' & ');o.n=pts[i]||''}
     h+='<div class="ticket"><span class="num">#'+(i+1)+'</span>'+
       '<span class="tag '+(acomp?'acomp':'part')+'">'+(acomp?'Acompañante':'Participante')+'</span>'+
       '<label>Nombre completo</label><input class="tn" value="'+esc(o.n)+'" autocomplete="off">'+
@@ -451,8 +452,8 @@ function renderAvance(){
     '<table><thead><tr><th>Nivel</th><th>Ventas</th><th>Compras</th><th>Recluta</th></tr></thead><tbody>'+
     '<tr><td><i class="dot s-verde"></i>Boleto completo</td><td class="n">24,000 USD</td><td class="n">8,000 USD</td><td>1</td></tr>'+
     '<tr><td><i class="dot s-azul"></i>Boleto subsidiado</td><td class="n">20,000 USD</td><td class="n">6,500 USD</td><td>1</td></tr>'+
-    '<tr><td>Pareja oficial (2 boletos)</td><td class="n">36,000 USD</td><td class="n">12,000 USD</td><td>1</td></tr></tbody></table>'+
-    '<p class="small" style="margin-top:8px">Compras = mercancía sin premiums. Recluta = código nuevo dado de alta en nov–dic con al menos 1 venta, directo o en tu organización.</p></div>';
+    '<tr><td>Pareja (registra 2 boletos de participante)</td><td class="n">36,000 USD</td><td class="n">12,000 USD</td><td>1</td></tr></tbody></table>'+
+    '<p class="small" style="margin-top:8px">Compras = mercancía sin premiums. Pareja = quien registró 2 boletos de participante; con 1 boleto se mide con la meta individual aunque el nombre lleve “&amp;”. El ritmo esperado y lo que falta usan la misma meta. Recluta = código nuevo dado de alta en nov–dic con al menos 1 venta, directo o en tu organización.</p></div>';
   if(!AV||!AV.participantes){
     var h='<div class="card"><h2>Avance de calificación</h2><p class="hint">Aquí aparecen los distribuidores conforme se registran. El primer corte se publica el lunes a las 6:00 pm con ventas, compras y estatus.</p>'+legend+'</div>';
     var any=false;
@@ -466,7 +467,7 @@ function renderAvance(){
     box.innerHTML=h+reglas; return;
   }
   var A=AV, h='';
-  h+='<div class="card"><h2>Corte al '+esc(A.corte_texto||A.corte)+'</h2><p class="hint">Faltan <b>'+esc(A.dias_restantes)+' días</b> para el cierre (31 dic). Ritmo esperado hoy: '+usd(A.ritmo_sub!=null?A.ritmo_sub:A.ritmo_24k)+' de ventas para ir en camino al subsidiado.</p>'+legend+'</div>';
+  h+='<div class="card"><h2>Corte al '+esc(A.corte_texto||A.corte)+'</h2><p class="hint">Faltan <b>'+esc(A.dias_restantes)+' días</b> para el cierre (31 dic). Ritmo esperado hoy: '+usd(A.ritmo_sub!=null?A.ritmo_sub:A.ritmo_24k)+' de ventas para ir en camino al subsidiado'+(A.ritmo_pareja!=null?' (parejas: '+usd(A.ritmo_pareja)+')':'')+'.</p>'+legend+'</div>';
   if(A.subterritorios&&A.subterritorios.length){
     h+='<div class="card"><h2>Meta mensual de compras por subterritorio</h2><p class="hint">Se mide cada mes por separado (noviembre y diciembre).</p>';
     A.subterritorios.forEach(function(s){
@@ -496,7 +497,7 @@ function renderAvance(){
     h+='<div class="subhead"><h3>'+tp[1]+'</h3><span class="pill">'+g.length+'</span></div><div class="card scroll"><table><thead><tr><th>Participante</th><th>Ventas</th><th>Compras</th><th>Recluta</th><th class="hide-m">Le falta</th></tr></thead><tbody>';
     g.forEach(function(p){
       var st=ST[p.estatus]||ST.gris, nombre=p.nombre||(P[p.id]&&P[p.id].nombre)||p.id;
-      h+='<tr><td><i class="dot '+st[0]+'" title="'+st[1]+'"></i><b>'+esc(nombre)+'</b><div class="small">'+esc(p.sub||'')+' · '+esc(p.id)+'</div><div class="small show-m">'+(p.falta?'Falta: '+esc(p.falta):'')+'</div></td>'+
+      h+='<tr><td><i class="dot '+st[0]+'" title="'+st[1]+'"></i><b>'+esc(nombre)+'</b><div class="small">'+esc(p.sub||'')+' · '+esc(p.id)+(p.pareja?' · pareja (2 boletos)':'')+'</div><div class="small show-m">'+(p.falta?'Falta: '+esc(p.falta):'')+'</div></td>'+
         '<td class="n">'+usd(p.ventas)+'</td><td class="n">'+usd(p.compras)+'</td><td>'+(p.recluta?'✔':'✖')+'</td><td class="hide-m small">'+esc(p.falta||'')+'</td></tr>';
     });
     h+='</tbody></table></div>';

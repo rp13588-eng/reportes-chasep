@@ -3,29 +3,31 @@
  "corte_texto": "30 nov 2026",
  "dias_restantes": 31,
  "ritmo_sub": 9836,
+ "ritmo_pareja": 17705,
+ "fuente": "Cierre de noviembre 2026 del portal Hycite (compras = mercancía sin premiums, USD)",
  "subterritorios": [
   {
    "sub": "FORZA",
    "meta": 40000,
-   "compras_nov": 16809.28,
+   "compras_nov": 17348.06,
    "compras_dic": null,
-   "ventas": 35669.41,
+   "ventas": 37318.87,
    "calificados": 0
   },
   {
    "sub": "DAMARO",
    "meta": 40000,
-   "compras_nov": 20634.84,
+   "compras_nov": 24339.71,
    "compras_dic": null,
-   "ventas": 54426.78,
+   "ventas": 69175.94,
    "calificados": 0
   },
   {
    "sub": "HENKEM",
    "meta": 40000,
-   "compras_nov": 22074.95,
+   "compras_nov": 22609.11,
    "compras_dic": null,
-   "ventas": 69040.71,
+   "ventas": 70483.99,
    "calificados": 0
   },
   {
@@ -40,17 +42,17 @@
  "top": {
   "dj": [
    "92798",
-   "90765",
-   "89974"
+   "92817",
+   "90765"
   ],
   "dist": [
    "73073",
-   "87488",
-   "72772"
+   "72772",
+   "87488"
   ],
   "sub": [
-   "HENKEM",
    "DAMARO",
+   "HENKEM",
    "FORZA"
   ]
  },
@@ -60,11 +62,12 @@
    "nombre": "Mauro Daniel Perea Chavez",
    "sub": "HENKEM",
    "tipo": "Distribuidor",
-   "ventas": 20904.77,
-   "compras": 6935.27,
+   "ventas": 22348.05,
+   "compras": 7469.43,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "recluta"
+   "falta": "recluta",
+   "pareja": false
   },
   {
    "id": "92798",
@@ -75,18 +78,32 @@
    "compras": 5348.3,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "2,956 V · 1,152 C · recluta"
+   "falta": "2,956 V · 1,152 C · recluta",
+   "pareja": false
   },
   {
    "id": "72772",
    "nombre": "Emmanuel Fabela & Fernanda Cervantes",
    "sub": "FORZA",
    "tipo": "Distribuidor",
-   "ventas": 13409.68,
-   "compras": 4112.37,
+   "ventas": 14326.05,
+   "compras": 4488.42,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "22,590 V · 7,888 C · recluta"
+   "falta": "5,674 V · 2,012 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "92817",
+   "nombre": "Aldo Barragan Blasco",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 14182.57,
+   "compras": 4772.7,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "5,817 V · 1,727 C · recluta",
+   "pareja": false
   },
   {
    "id": "87488",
@@ -97,7 +114,8 @@
    "compras": 4484.37,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "23,175 V · 7,516 C · recluta"
+   "falta": "7,175 V · 2,016 C · recluta",
+   "pareja": false
   },
   {
    "id": "90765",
@@ -108,7 +126,20 @@
    "compras": 3573.58,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "7,913 V · 2,926 C · recluta"
+   "falta": "7,913 V · 2,926 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "82382",
+   "nombre": "Mariela Mayte Parra Resendiz",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 10718.59,
+   "compras": 3841.89,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "9,281 V · 2,658 C · recluta",
+   "pareja": false
   },
   {
    "id": "89974",
@@ -119,7 +150,8 @@
    "compras": 2689.44,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "25,756 V · 9,311 C · recluta"
+   "falta": "9,756 V · 3,811 C · recluta",
+   "pareja": false
   },
   {
    "id": "87586",
@@ -130,29 +162,8 @@
    "compras": 2670.84,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "27,864 V · 9,329 C · recluta"
-  },
-  {
-   "id": "82382",
-   "nombre": "Mariela Mayte Parra Resendiz",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 8010.57,
-   "compras": 3702.89,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "11,989 V · 2,797 C · recluta"
-  },
-  {
-   "id": "92817",
-   "nombre": "Aldo Barragan Blasco",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 7708.39,
-   "compras": 2808.1,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "12,292 V · 3,692 C · recluta"
+   "falta": "11,864 V · 3,829 C · recluta",
+   "pareja": false
   },
   {
    "id": "78368",
@@ -163,7 +174,8 @@
    "compras": 2154.77,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "12,756 V · 4,345 C · recluta"
+   "falta": "12,756 V · 4,345 C · recluta",
+   "pareja": false
   },
   {
    "id": "77948",
@@ -174,7 +186,32 @@
    "compras": 2484.36,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "13,187 V · 4,016 C · recluta"
+   "falta": "13,187 V · 4,016 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "91135",
+   "nombre": "Daniel Carrasquedo",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 6431.14,
+   "compras": 1937.42,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "13,569 V · 4,563 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "81410",
+   "nombre": "Carlos Juarez & Fabiola Delgado",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 6100.91,
+   "compras": 2537.71,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "29,899 V · 9,462 C · recluta",
+   "pareja": true
   },
   {
    "id": "76816",
@@ -185,7 +222,8 @@
    "compras": 2079.2,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "14,387 V · 4,421 C · recluta"
+   "falta": "14,387 V · 4,421 C · recluta",
+   "pareja": false
   },
   {
    "id": "92897",
@@ -196,7 +234,8 @@
    "compras": 1576.69,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "14,493 V · 4,923 C · recluta"
+   "falta": "14,493 V · 4,923 C · recluta",
+   "pareja": false
   },
   {
    "id": "85865",
@@ -207,18 +246,8 @@
    "compras": 1571.93,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "30,685 V · 10,428 C · recluta"
-  },
-  {
-   "id": "81410",
-   "nombre": "Carlos Juarez & Fabiola Delgado",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 4886.71,
-   "compras": 2148.78,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "31,113 V · 9,851 C · recluta"
+   "falta": "14,685 V · 4,928 C · recluta",
+   "pareja": false
   },
   {
    "id": "84692",
@@ -229,7 +258,8 @@
    "compras": 1500.99,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "31,307 V · 10,499 C · recluta"
+   "falta": "31,307 V · 10,499 C · recluta",
+   "pareja": true
   },
   {
    "id": "92583",
@@ -240,18 +270,8 @@
    "compras": 1804.96,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "15,932 V · 4,695 C · recluta"
-  },
-  {
-   "id": "91135",
-   "nombre": "Daniel Carrasquedo",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 3682.02,
-   "compras": 1087.12,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "16,318 V · 5,413 C · recluta"
+   "falta": "15,932 V · 4,695 C · recluta",
+   "pareja": false
   },
   {
    "id": "92689",
@@ -262,18 +282,44 @@
    "compras": 872.98,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "32,431 V · 11,127 C · recluta"
+   "falta": "16,431 V · 5,627 C · recluta",
+   "pareja": false
   },
   {
    "id": "29522",
    "nombre": "Yerania Soto Barajas",
    "sub": "FORZA",
    "tipo": "Distribuidor",
-   "ventas": 2321.04,
-   "compras": 691.6,
+   "ventas": 3054.13,
+   "compras": 854.33,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "17,679 V · 5,808 C · recluta"
+   "falta": "16,946 V · 5,646 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "29511",
+   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 2611.66,
+   "compras": 838.09,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "17,388 V · 5,662 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "92954",
+   "nombre": "Karim Zavala Castro",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 2217.62,
+   "compras": 911.09,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "17,782 V · 5,589 C · recluta",
+   "pareja": false
   },
   {
    "id": "90769",
@@ -284,18 +330,8 @@
    "compras": 647.81,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "18,112 V · 5,852 C · recluta"
-  },
-  {
-   "id": "29511",
-   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 1832.75,
-   "compras": 708.03,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "34,167 V · 11,292 C · recluta"
+   "falta": "18,112 V · 5,852 C · recluta",
+   "pareja": false
   },
   {
    "id": "92768",
@@ -306,18 +342,8 @@
    "compras": 761.98,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "18,264 V · 5,738 C · recluta"
-  },
-  {
-   "id": "92954",
-   "nombre": "Karim Zavala Castro",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 1392.89,
-   "compras": 679.11,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "18,607 V · 5,821 C · recluta"
+   "falta": "18,264 V · 5,738 C · recluta",
+   "pareja": false
   },
   {
    "id": "92832",
@@ -328,7 +354,8 @@
    "compras": 422.11,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "34,970 V · 11,578 C · recluta"
+   "falta": "18,970 V · 6,078 C · recluta",
+   "pareja": false
   },
   {
    "id": "91311",
@@ -339,7 +366,8 @@
    "compras": 0.0,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "20,000 V · 6,500 C · recluta"
+   "falta": "20,000 V · 6,500 C · recluta",
+   "pareja": false
   },
   {
    "id": "92378",
@@ -350,7 +378,8 @@
    "compras": 0.0,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "20,000 V · 6,500 C · recluta"
+   "falta": "36,000 V · 12,000 C · recluta",
+   "pareja": true
   },
   {
    "id": "90662",
@@ -361,7 +390,8 @@
    "compras": 0.0,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "20,000 V · 6,500 C · recluta"
+   "falta": "20,000 V · 6,500 C · recluta",
+   "pareja": false
   }
  ]
 }
