@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smartick · Antonella y Luciana</title>
+<style>
+:root{--bg:#fff8f1;--card:#ffffff;--ink:#1f1640;--mut:#6b6488;--line:#efe6f7;--a:#7c3aed;--l:#f43f5e;--ok:#10b981;--warn:#f59e0b;--bad:#e11d48;--chip:#f3edff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"SF Pro Rounded",system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--a),var(--l));display:grid;place-items:center;color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 18px #7c3aed33}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:.85rem;margin-top:2px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #1f164010}
+.f{display:flex;flex-direction:column;gap:4px;font-size:.72rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 11px;border-radius:9px;font:inherit;font-size:.85rem;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer;font-weight:600}
+.seg button.on{background:#fff;box-shadow:0 1px 4px #1f164022}
+.seg button[data-v=antonella].on{color:var(--a)} .seg button[data-v=luciana].on{color:var(--l)}
+select,input[type=date]{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips label{display:flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:5px 10px;font-size:.8rem;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer;font-weight:600}
+.chips input{accent-color:var(--a);margin:0}
+.grid{display:grid;gap:12px;margin-top:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 2px 10px #1f164008}
+.card h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.kid{position:relative;overflow:hidden}
+.kid::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.kidhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.kidname{font-weight:800;font-size:1.15rem}
+.last{font-size:.8rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#faf7ff;border-radius:14px;padding:9px 10px}
+.kpi b{display:block;font-size:1.35rem;line-height:1.1}
+.kpi span{font-size:.7rem;color:var(--mut);font-weight:600}
+.kpi.bad b{color:var(--bad)} .kpi.good b{color:var(--ok)}
+.trend{font-size:.8rem;margin-top:8px;color:var(--mut)}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.al{display:flex;gap:8px;align-items:flex-start;background:#fff1f3;border:1px solid #fecdd6;color:#9f1239;border-radius:12px;padding:8px 10px;font-size:.85rem}
+.al.info{background:#f5f3ff;border-color:#e4dcff;color:#4c1d95}
+.al i{font-style:normal}
+.none{color:var(--mut);font-size:.85rem}
+svg text{font-family:inherit}
+.legend{display:flex;gap:12px;font-size:.78rem;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.cal{display:grid;gap:4px;font-size:.72rem}
+.cal .row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px}
+.cal .days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(26px,1fr);gap:4px}
+.d{height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:.7rem}
+.d.completa{background:var(--ok)} .d.prueba{background:#38bdf8} .d.incompleta{background:var(--warn)}
+.d.sin_sesion,.d.sin_reporte{background:var(--bad)} .d.wk{opacity:.45} .d.pendiente{background:#e5e1ee;color:var(--mut)} .d.na{background:transparent;color:transparent}
+.d.lowef{box-shadow:inset 0 0 0 3px #e11d48}
+.dh{text-align:center;color:var(--mut);font-weight:600}
+.temas .t{display:grid;grid-template-columns:1fr 110px 58px;gap:8px;align-items:center;font-size:.83rem;padding:5px 0;border-bottom:1px dashed var(--line)}
+.bar{height:10px;background:#f1eef8;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.pct{text-align:right;font-weight:700}
+.pct.bad{color:var(--bad)}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.s{cursor:pointer} tr.s:hover{background:#faf7ff}
+tr.det td{background:#fcfaff;font-size:.8rem;color:var(--mut)}
+.st{font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st.completa{background:#d1fae5;color:#065f46}.st.prueba{background:#e0f2fe;color:#075985}.st.incompleta{background:#fef3c7;color:#92400e}.st.sin_sesion,.st.sin_reporte{background:#ffe4e6;color:#9f1239}.st.pendiente{background:#eee;color:#555}
+.red{color:var(--bad);font-weight:800}
+.scroll{overflow-x:auto}
+.ach{display:flex;flex-wrap:wrap;gap:8px}
+.ach div{background:#fff7e6;border:1px solid #fde7b0;border-radius:14px;padding:8px 12px;font-size:.83rem}
+footer{color:var(--mut);font-size:.75rem;margin-top:18px;text-align:center}
+@media (max-width:560px){.filters{position:static}.kpis{grid-template-columns:repeat(3,1fr)}.kpi b{font-size:1.1rem}.temas .t{grid-template-columns:1fr 70px 46px}h1{font-size:1.2rem}}
+@media print{.filters{position:static;box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">∑</div>
+  <div><h1>Smartick · Antonella y Luciana</h1><div class="sub" id="sub"></div></div>
+</header>
+
+<div class="filters">
+  <div class="f">Hija<div class="seg" id="fKid"><button data-v="all" class="on">Ambas</button><button data-v="antonella">Antonella</button><button data-v="luciana">Luciana</button></div></div>
+  <div class="f">Periodo<div class="seg" id="fPer"><button data-v="7">7 días</button><button data-v="30">30 días</button><button data-v="all" class="on">Todo</button><button data-v="custom">Fechas</button></div></div>
+  <div class="f" id="fDates" style="display:none">Del / al<div style="display:flex;gap:6px"><input type="date" id="dFrom"><input type="date" id="dTo"></div></div>
+  <div class="f">Tema<select id="fTema"><option value="">Todos los temas</option></select></div>
+  <div class="f">Tipo de sesión<div class="chips" id="fTipo"></div></div>
+</div>
+
+<div class="grid g2" id="kids"></div>
+
+<div class="grid g2">
+  <div class="card"><h2>🚨 Alertas</h2><div class="alerts" id="alerts"></div></div>
+  <div class="card"><h2>📅 Calendario</h2><div class="cal" id="cal"></div>
+    <div class="legend"><span style="--c:var(--ok)">Completa</span><span style="--c:#38bdf8">Prueba de nivel</span><span style="--c:var(--warn)">Incompleta</span><span style="--c:var(--bad)">Sin sesión</span><span style="--c:#e5e1ee">Pendiente</span></div>
+    <div class="legend" style="margin-top:2px">Sábado y domingo en tono claro (fuera de meta L-V) · borde rojo = efectividad &lt; 50%</div>
+  </div>
+</div>
+
+<div class="grid"><div class="card"><h2>📈 Efectividad por sesión</h2><div id="chart"></div><div class="legend" id="chLeg"></div></div></div>
+
+<div class="grid g2" id="temasWrap"></div>
+
+<div class="grid"><div class="card"><h2>🏆 Logros y tutoriales</h2><div class="ach" id="ach"></div></div></div>
+
+<div class="grid"><div class="card"><h2>📝 Bitácora de sesiones <span class="sub" style="font-weight:400">· toca una fila para ver temas</span></h2><div class="scroll"><table id="log"></table></div></div></div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const KIDS = Object.fromEntries(D.ninas.map(n=>[n.id,n]));
+const TIPOS = {completa:"Completa",prueba:"Prueba de nivel",incompleta:"Incompleta",sin_sesion:"Sin sesión",sin_reporte:"Sin reporte",pendiente:"Pendiente"};
+const DONE = new Set(["completa","prueba","incompleta"]);
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIA=["D","L","M","M","J","V","S"];
+const DIAL=["dom","lun","mar","mié","jue","vie","sáb"];
+const P=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const F=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=s=>{const d=P(s);return DIAL[d.getDay()]+" "+d.getDate()+"-"+MES[d.getMonth()]};
+const wk=s=>{const g=P(s).getDay();return g===0||g===6};
+const addD=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return F(d)};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const minDate=D.ninas.map(n=>n.inicio).sort()[0];
+
+const st={kid:"all",per:"all",from:minDate,to:D.corte,tema:"",tipos:new Set(Object.keys(TIPOS))};
+
+// filtros
+document.getElementById("sub").textContent=`Corte: ${fmt(D.corte)} · actualizado ${D.generado} · meta: sesión de lunes a viernes`;
+const temas=[...new Set(D.sesiones.flatMap(s=>(s.temas||[]).map(t=>t.tema)))].sort((a,b)=>a.localeCompare(b,"es"));
+const selT=document.getElementById("fTema");temas.forEach(t=>selT.insertAdjacentHTML("beforeend",`<option>${esc(t)}</option>`));
+selT.onchange=()=>{st.tema=selT.value;render()};
+const fT=document.getElementById("fTipo");
+Object.entries(TIPOS).forEach(([k,v])=>fT.insertAdjacentHTML("beforeend",`<label><input type="checkbox" value="${k}" checked>${v}</label>`));
+fT.onchange=e=>{e.target.checked?st.tipos.add(e.target.value):st.tipos.delete(e.target.value);render()};
+function seg(id,fn){const el=document.getElementById(id);el.onclick=e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.v);render()}}
+seg("fKid",v=>st.kid=v);
+const dF=document.getElementById("dFrom"),dT=document.getElementById("dTo");dF.value=minDate;dT.value=D.corte;dF.min=dT.min=minDate;dF.max=dT.max=D.corte;
+seg("fPer",v=>{st.per=v;document.getElementById("fDates").style.display=v==="custom"?"":"none";
+  if(v==="all"){st.from=minDate;st.to=D.corte}else if(v==="custom"){st.from=dF.value;st.to=dT.value}else{st.from=addD(D.corte,-(+v-1));if(st.from<minDate)st.from=minDate;st.to=D.corte}});
+dF.onchange=dT.onchange=()=>{st.from=dF.value||minDate;st.to=dT.value||D.corte;if(st.from>st.to)[st.from,st.to]=[st.to,st.from];render()};
+
+function days(a,b){const r=[];for(let s=a;s<=b;s=addD(s,1))r.push(s);return r}
+function kidsSel(){return D.ninas.filter(n=>st.kid==="all"||n.id===st.kid)}
+function sessFor(id){return D.sesiones.filter(s=>s.nina===id&&s.fecha>=st.from&&s.fecha<=st.to&&st.tipos.has(s.estado)&&(!st.tema||(s.temas||[]).some(t=>t.tema===st.tema)))}
+function stat(id){
+  const n=KIDS[id],ss=sessFor(id),done=ss.filter(s=>DONE.has(s.estado));
+  const ej=done.reduce((a,s)=>a+(s.ejercicios||0),0);
+  let ef=null;
+  if(st.tema){let ok=0,t=0;done.forEach(s=>s.temas.filter(x=>x.tema===st.tema).forEach(x=>{ok+=x.ok;t+=x.total}));ef=t?Math.round(ok*100/t):null}
+  else if(ej) ef=Math.round(done.reduce((a,s)=>a+s.efectividad*s.ejercicios,0)/ej);
+  const mins=done.reduce((a,s)=>a+(s.minutos||0),0);
+  // cumplimiento L-V (sin filtro de tipo/tema)
+  const all=D.sesiones.filter(s=>s.nina===id);const by=Object.fromEntries(all.map(s=>[s.fecha,s]));
+  let meta=0,hechos=0;
+  days(st.from<n.inicio?n.inicio:st.from,st.to).forEach(d=>{if(wk(d))return;const s=by[d];if(s&&s.estado==="pendiente")return;meta++;if(s&&DONE.has(s.estado))hechos++});
+  // racha
+  let racha=0;for(let d=D.corte;d>=n.inicio;d=addD(d,-1)){const s=by[d];if(s&&s.estado==="pendiente")continue;if(s&&DONE.has(s.estado))racha++;else if(wk(d))continue;else break}
+  const efs=all.filter(s=>DONE.has(s.estado)).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  const last=efs[efs.length-1],prev=efs[efs.length-2];
+  return{n,ss,done,ej,ef,mins,meta,hechos,racha,last,prev}
+}
+function render(){
+  const ks=kidsSel(),S=ks.map(k=>stat(k.id));
+  // tarjetas
+  document.getElementById("kids").innerHTML=S.map(s=>{
+    const cum=s.meta?Math.round(s.hechos*100/s.meta):null;
+    const tr=s.last&&s.prev?s.last.efectividad-s.prev.efectividad:null;
+    return `<div class="card kid" style="--c:${s.n.color}"><div class="kidhead"><div class="av">${s.n.nombre[0]}</div><div><div class="kidname">${s.n.nombre}</div>
+    <div class="last">${s.last?`Última sesión: ${fmt(s.last.fecha)} · ${s.last.efectividad}% · ${TIPOS[s.last.estado]}`:"Sin sesiones"}</div></div></div>
+    <div class="kpis">
+      <div class="kpi ${s.ef!=null&&s.ef<50?"bad":s.ef>=65?"good":""}"><b>${s.ef??"–"}${s.ef!=null?"%":""}</b><span>Efectividad${st.tema?" del tema":" prom."}</span></div>
+      <div class="kpi"><b>${s.done.length}</b><span>Sesiones hechas</span></div>
+      <div class="kpi ${cum!=null&&cum<80?"bad":cum===100?"good":""}"><b>${s.hechos}/${s.meta}</b><span>Cumplimiento L-V${cum!=null?" · "+cum+"%":""}</span></div>
+      <div class="kpi"><b>${s.ej}</b><span>Ejercicios</span></div>
+      <div class="kpi"><b>${s.mins}</b><span>Minutos</span></div>
+      <div class="kpi ${s.racha>=3?"good":""}"><b>${s.racha}</b><span>Racha (días)</span></div>
+    </div>
+    <div class="trend">${tr==null?"":tr>0?`▲ Subió ${tr} pts vs. sesión anterior`:tr<0?`<span class="red">▼ Bajó ${-tr} pts vs. sesión anterior</span>`:"= Igual que la sesión anterior"}</div></div>`}).join("");
+  // alertas
+  const al=[];
+  ks.forEach(k=>D.sesiones.filter(s=>s.nina===k.id&&s.fecha>=st.from&&s.fecha<=st.to).sort((a,b)=>a.fecha<b.fecha?1:-1).forEach(s=>{
+    const nm=`<b style="color:${k.color}">${k.nombre}</b>`;
+    if((s.estado==="sin_sesion"||s.estado==="sin_reporte")&&!wk(s.fecha))al.push(`<div class="al"><i>❌</i><div>${nm} · ${fmt(s.fecha)}: ${s.estado==="sin_sesion"?"no hizo su sesión":"sin reporte de Smartick"}</div></div>`);
+    if(s.estado==="incompleta")al.push(`<div class="al"><i>⚠️</i><div>${nm} · ${fmt(s.fecha)}: no terminó la sesión (${s.efectividad}%)</div></div>`);
+    if(DONE.has(s.estado)&&s.efectividad<50)al.push(`<div class="al"><i>📉</i><div>${nm} · ${fmt(s.fecha)}: efectividad de ${s.efectividad}%${s.estado==="prueba"?" (prueba de nivel)":""}</div></div>`);
+    if(s.estado==="pendiente")al.push(`<div class="al info"><i>⏳</i><div>${nm} · ${fmt(s.fecha)}: todavía sin reporte de hoy</div></div>`);
+    if(s.nota&&/suman/.test(s.nota))al.push(`<div class="al info"><i>🔎</i><div>${nm} · ${fmt(s.fecha)}: ${esc(s.nota.replace(/^Sesión no terminada\. /,""))}</div></div>`);
+  }));
+  document.getElementById("alerts").innerHTML=al.length?al.join(""):`<div class="none">Sin alertas en este periodo 🎉</div>`;
+  // calendario
+  const dd=days(st.from,st.to);
+  let ch=`<div class="row"><div></div><div class="days">${dd.map(d=>`<div class="dh">${DIA[P(d).getDay()]}<br>${P(d).getDate()}</div>`).join("")}</div></div>`;
+  ks.forEach(k=>{const by=Object.fromEntries(D.sesiones.filter(s=>s.nina===k.id).map(s=>[s.fecha,s]));
+    ch+=`<div class="row"><div style="font-weight:800;color:${k.color}">${k.nombre}</div><div class="days">${dd.map(d=>{
+      if(d<k.inicio)return `<div class="d na">·</div>`;const s=by[d];const e=s?s.estado:"sin_reporte";
+      const t=s&&DONE.has(e)?s.efectividad:e==="pendiente"?"…":"✕";
+      return `<div class="d ${e} ${wk(d)?"wk":""} ${s&&DONE.has(e)&&s.efectividad<50?"lowef":""}" title="${fmt(d)} · ${TIPOS[e]}">${t}</div>`}).join("")}</div></div>`});
+  document.getElementById("cal").innerHTML=ch;
+  // gráfica
+  const W=Math.max(340,document.getElementById("chart").clientWidth||900),H=W<600?220:260,pl=30,pr=30,pt=22,pb=34,n=dd.length;
+  const x=i=>pl+(n<=1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(100-v)*(H-pt-pb)/100;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Efectividad por sesión">`;
+  [0,25,50,75,100].forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===50?"#e11d48":"#efe6f7"}" ${v===50?'stroke-dasharray="5 5"':""}/><text x="${pl-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#6b6488">${v}</text>`);
+  const lab=Math.max(1,Math.ceil(n/Math.floor(W/62)));dd.forEach((d,i)=>{if(i%lab===0)g+=`<text x="${x(i)}" y="${H-12}" font-size="11" text-anchor="middle" fill="#6b6488">${P(d).getDate()}-${MES[P(d).getMonth()]}</text>`});
+  ks.forEach(k=>{const pts=sessFor(k.id).filter(s=>DONE.has(s.estado)).sort((a,b)=>a.fecha<b.fecha?-1:1).map(s=>{let v=s.efectividad;if(st.tema){const t=s.temas.filter(z=>z.tema===st.tema);const ok=t.reduce((a,z)=>a+z.ok,0),tt=t.reduce((a,z)=>a+z.total,0);v=tt?Math.round(ok*100/tt):null}return{i:dd.indexOf(s.fecha),v,s}}).filter(p=>p.i>=0&&p.v!=null);
+    if(pts.length>1)g+=`<polyline fill="none" stroke="${k.color}" stroke-width="3" stroke-linejoin="round" points="${pts.map(p=>x(p.i)+","+y(p.v)).join(" ")}"/>`;
+    pts.forEach(p=>g+=`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="6" fill="${p.s.estado==="incompleta"?"#fff":k.color}" stroke="${k.color}" stroke-width="3"><title>${k.nombre} · ${fmt(p.s.fecha)} · ${p.v}%</title></circle><text x="${x(p.i)}" y="${y(p.v)-11}" font-size="12" font-weight="700" text-anchor="middle" fill="${k.color}">${p.v}%</text>`)});
+  g+="</svg>";document.getElementById("chart").innerHTML=g;
+  document.getElementById("chLeg").innerHTML=ks.map(k=>`<span style="--c:${k.color}">${k.nombre}</span>`).join("")+`<span style="--c:#e11d48">Línea 50%</span><span style="--c:#fff;outline:2px solid #999;border-radius:3px">Punto hueco = incompleta</span>`;
+  // temas
+  document.getElementById("temasWrap").innerHTML=S.map(s=>{const agg={};s.done.forEach(x=>x.temas.forEach(t=>{if(st.tema&&t.tema!==st.tema)return;(agg[t.tema]??={ok:0,t:0});agg[t.tema].ok+=t.ok;agg[t.tema].t+=t.total}));
+    const rows=Object.entries(agg).map(([k,v])=>({k,...v,p:Math.round(v.ok*100/v.t)})).sort((a,b)=>a.p-b.p||b.t-a.t);
+    return `<div class="card temas" style="--c:${s.n.color}"><h2><span class="tag">${s.n.nombre}</span> Temas · de más débil a más fuerte</h2>${rows.length?rows.map(r=>`<div class="t"><div>${esc(r.k)}${r.p<50?" <span class='red'>●</span>":""}</div><div class="bar"><i style="width:${Math.max(r.p,3)}%;background:${r.p<50?"var(--bad)":r.p<70?"var(--warn)":"var(--ok)"}"></i></div><div class="pct ${r.p<50?"bad":""}">${r.ok}/${r.t}<br><small>${r.p}%</small></div></div>`).join(""):`<div class="none">Sin datos en este filtro</div>`}</div>`}).join("");
+  // logros
+  const ach=[];ks.forEach(k=>sessFor(k.id).forEach(s=>{(s.logros||[]).forEach(l=>ach.push(`<div>🏅 <b style="color:${k.color}">${k.nombre}</b> · ${esc(l)} <span class="sub">${fmt(s.fecha)}</span></div>`));(s.tutoriales||[]).forEach(l=>ach.push(`<div>📘 <b style="color:${k.color}">${k.nombre}</b> · Tutorial: ${esc(l)} <span class="sub">${fmt(s.fecha)}</span></div>`))}));
+  document.getElementById("ach").innerHTML=ach.length?ach.join(""):`<div class="none">Sin logros en este periodo</div>`;
+  // bitácora
+  const rows=ks.flatMap(k=>sessFor(k.id)).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:a.nina<b.nina?-1:1);
+  let h=`<tr><th>Fecha</th><th>Hija</th><th>Tipo</th><th>Horario</th><th>Min</th><th>Velocidad</th><th>Ejerc.</th><th>Efect.</th></tr>`;
+  rows.forEach((s,i)=>{const k=KIDS[s.nina],dn=DONE.has(s.estado);
+    h+=`<tr class="s" data-i="${i}"><td>${fmt(s.fecha)}</td><td><span class="tag" style="--c:${k.color}">${k.nombre}</span></td><td><span class="st ${s.estado}">${TIPOS[s.estado]}</span>${s.rendimiento?` <small>${s.rendimiento}</small>`:""}</td><td>${dn?esc(s.inicio)+(s.fin?"–"+esc(s.fin):""):"–"}</td><td>${s.minutos??"–"}</td><td>${dn?esc(s.velocidad):"–"}</td><td>${dn?s.ejercicios:"–"}</td><td class="${dn&&s.efectividad<50?"red":""}">${dn?s.efectividad+"%":"–"}</td></tr>
+    <tr class="det" data-d="${i}" style="display:none"><td colspan="8">${dn?s.temas.map(t=>`${esc(t.tema)}: <b>${t.ok}/${t.total}</b>`).join(" · "):""}${s.tutoriales?.length?"<br>📘 "+s.tutoriales.map(esc).join(", "):""}${s.logros?.length?"<br>🏅 "+s.logros.map(esc).join(", "):""}${s.nota?"<br>🔎 "+esc(s.nota):""}</td></tr>`});
+  const tb=document.getElementById("log");tb.innerHTML=rows.length?h:`<tr><td class="none">Sin sesiones con estos filtros</td></tr>`;
+  tb.onclick=e=>{const r=e.target.closest("tr.s");if(!r)return;const d=tb.querySelector(`[data-d="${r.dataset.i}"]`);d.style.display=d.style.display==="none"?"":"none"};
+}
+document.getElementById("foot").textContent=`Fuente: reportes diarios de Smartick (${D.fuente}). Efectividad promedio ponderada por ejercicios. Se actualiza todas las noches a las 9:30 pm.`;
+render();
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+</script>
+</body>
+</html>
