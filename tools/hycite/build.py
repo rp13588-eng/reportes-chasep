@@ -66,6 +66,9 @@ def apply(path):
         else:
             t['a'][m] = round(r['m25']); t['b'][m] = round(r['m26'])
             (t['d10'] if day <= 10 else t['d20'])[m] = round(r['m26'])
+            if m > 0:
+                # el mes anterior queda cerrado con el YTD oficial (cubre el caso en que no llegó el reporte del día 1)
+                t['b'][m - 1] = round(r['y26'] - sum(t['b'][:m - 1]) - r['m26'])
     for (mi, n25, n26, y25, y26) in rep['tot']:
         d['nat']['m25'][mi] = n25; d['nat']['m26'][mi] = n26
     last = max(rep['tot'], key=lambda x: x[0])
