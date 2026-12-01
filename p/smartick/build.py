@@ -99,12 +99,12 @@ def card(k):
 
 rep = f"""<!doctype html><html lang='es'><head><meta charset='utf-8'><style>
 @page{{size:A4;margin:14mm}}body{{font-family:-apple-system,system-ui,'Segoe UI',sans-serif;color:#1f1640;margin:0}}
-.hd{{display:flex;align-items:center;gap:12px;margin-bottom:14px}}.lg{{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#f43f5e);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}}
+.hd{{display:flex;align-items:center;gap:12px;margin-bottom:14px}}.lg{{width:44px;height:44px;border-radius:12px;background:#1f1640;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}}
 h1{{font-size:20px;margin:0}}.sub{{color:#6b6488;font-size:12px}}.g{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
-.card{{border:1px solid #efe6f7;border-top:6px solid var(--c);border-radius:16px;padding:14px;font-size:12px}}h2{{margin:0 0 6px;color:var(--c);font-size:18px}}
+.card{{border:1px solid #efe7dc;border-top:6px solid var(--c);border-radius:16px;padding:14px;font-size:12px}}h2{{margin:0 0 6px;color:var(--c);font-size:18px}}
 .big{{font-size:40px;font-weight:800;color:var(--c);line-height:1}}.big.bad{{color:#e11d48}}.meta{{color:#6b6488;margin:4px 0}}.delta .up{{color:#059669;font-weight:700}}.delta .dn{{color:#e11d48;font-weight:700}}
-table{{width:100%;border-collapse:collapse;margin:8px 0}}td{{padding:3px 0;border-bottom:1px dashed #efe6f7}}td:last-child{{text-align:right;font-weight:700}}td.bad{{color:#e11d48}}
-.row{{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}}.row div{{background:#faf7ff;border-radius:10px;padding:6px 8px}}.row b{{display:block;font-size:16px}}.row span{{font-size:10px;color:#6b6488}}
+table{{width:100%;border-collapse:collapse;margin:8px 0}}td{{padding:3px 0;border-bottom:1px dashed #efe7dc}}td:last-child{{text-align:right;font-weight:700}}td.bad{{color:#e11d48}}
+.row{{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}}.row div{{background:#fbf6ef;border-radius:10px;padding:6px 8px}}.row b{{display:block;font-size:16px}}.row span{{font-size:10px;color:#6b6488}}
 p{{margin:4px 0}}.ach{{background:#fff7e6;border-radius:10px;padding:5px 8px;margin-top:4px}}.ft{{margin-top:14px;color:#6b6488;font-size:10px}}
 </style></head><body><div class='hd'><div class='lg'>∑</div><div><h1>Reporte Smartick · {fmt(corte)} {P(corte).year}</h1><div class='sub'>Antonella y Luciana · meta: sesión de lunes a viernes</div></div></div>
 <div class='g'>{''.join(card(k) for k in K)}</div>
