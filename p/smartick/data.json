@@ -1,6 +1,6 @@
 {
- "generado": "2026-11-30 21:36",
- "corte": "2026-11-30",
+ "generado": "2026-12-02 21:42",
+ "corte": "2026-12-02",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -172,6 +172,57 @@
    ],
    "nota": "",
    "msg": 47413
+  },
+  {
+   "fecha": "2026-12-01",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "19:04",
+   "fin": "19:25",
+   "minutos": 21,
+   "velocidad": "Lenta",
+   "efectividad": 60,
+   "ejercicios": 57,
+   "temas": [
+    {
+     "tema": "Conversión de medidas",
+     "ok": 23,
+     "total": 33
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Descomponer y completar sumas y restas",
+     "ok": 6,
+     "total": 16
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 1
+    },
+    {
+     "tema": "Problemas con apoyo visual",
+     "ok": 4,
+     "total": 6
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a2345b804425b43"
+  },
+  {
+   "fecha": "2026-12-02",
+   "nina": "luciana",
+   "estado": "pendiente",
+   "nota": "",
+   "msg": null
   },
   {
    "fecha": "2026-11-26",
@@ -363,6 +414,52 @@
    "nota": "",
    "msg": null,
    "gmail": "1a22f41c41e2cfd0"
+  },
+  {
+   "fecha": "2026-12-01",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "18:59",
+   "fin": "19:20",
+   "minutos": 21,
+   "velocidad": "Lenta",
+   "efectividad": 57,
+   "ejercicios": 49,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 12,
+     "total": 13
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 14,
+     "total": 29
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 2,
+     "total": 5
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 0,
+     "total": 2
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Vio el ¿Sabías que...? «Tres en raya». Transformaciones geométricas incluyó prueba de nivel.",
+   "msg": null,
+   "gmail": "1a234565ab1cef44"
+  },
+  {
+   "fecha": "2026-12-02",
+   "nina": "antonella",
+   "estado": "pendiente",
+   "nota": "",
+   "msg": null
   }
  ],
  "procesados_gmail": [
@@ -374,6 +471,8 @@
   "1a2283b8d64532fd",
   "1a228473309aeceb",
   "1a22ed6e43a7a933",
-  "1a22f41c41e2cfd0"
+  "1a22f41c41e2cfd0",
+  "1a2345b804425b43",
+  "1a234565ab1cef44"
  ]
 }
