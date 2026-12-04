@@ -17,12 +17,20 @@ from ajustar import recortar
 
 ANCHO = 1000
 
+# Contraste (Alejandro, 3-dic-2026): textos grises claros más fuertes para que se lean
+# en el celular. Solo oscurece variables de color de texto; no toca el diseño.
+CONTRASTE = """
+:root{--muted:#3E4A62!important;--ink3:#3E4A62!important;--ink2:#2A3550!important;
+--warn:#4A5568!important;--plata:#4A4D50!important;--mut:#4A4466!important;}
+"""
+
 
 async def capturar(url, png, espera):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": ANCHO, "height": 900}, device_scale_factor=2)
         await pg.goto(url, wait_until="networkidle")
+        await pg.add_style_tag(content=CONTRASTE)
         await pg.wait_for_timeout(int(espera * 1000))
         await pg.screenshot(path=png, full_page=True)
         await b.close()
