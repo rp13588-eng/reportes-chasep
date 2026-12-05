@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-03 21:38",
- "corte": "2026-12-03",
+ "generado": "2026-12-04 21:42",
+ "corte": "2026-12-04",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -490,10 +490,49 @@
    ],
    "logros": [],
    "msg": 48418,
-   "nota": "Smartick reporta 44 ejercicios, pero los temas suman 32 (12 fueron de calentamiento, no evaluados)."
+   "nota": "Smartick reporta 44 ejercicios, pero los temas suman 32 (12 fueron de calentamiento, no evaluados).",
+   "gmail": "1a23edbda49b66e6"
   },
   {
    "fecha": "2026-12-03",
+   "nina": "luciana",
+   "estado": "incompleta",
+   "rendimiento": "",
+   "inicio": "7:54",
+   "fin": "",
+   "minutos": null,
+   "velocidad": "Lenta",
+   "efectividad": 79,
+   "ejercicios": 34,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 15,
+     "total": 15
+    },
+    {
+     "tema": "Descomponer y completar sumas y restas",
+     "ok": 0,
+     "total": 4
+    }
+   ],
+   "tutoriales": [],
+   "logros": [
+    "20 aciertos seguidos en la sesión"
+   ],
+   "nota": "Sesión no terminada. Smartick reporta 34 ejercicios, pero los temas suman 19 (15 fueron de calentamiento, no evaluados).",
+   "msg": null,
+   "gmail": "1a2415dd21cd94d1"
+  },
+  {
+   "fecha": "2026-12-04",
+   "nina": "antonella",
+   "estado": "pendiente",
+   "msg": null,
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-04",
    "nina": "luciana",
    "estado": "pendiente",
    "msg": null,
@@ -511,6 +550,8 @@
   "1a22ed6e43a7a933",
   "1a22f41c41e2cfd0",
   "1a2345b804425b43",
-  "1a234565ab1cef44"
+  "1a234565ab1cef44",
+  "1a23edbda49b66e6",
+  "1a2415dd21cd94d1"
  ]
 }
