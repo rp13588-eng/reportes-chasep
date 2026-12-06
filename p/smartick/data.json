@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-04 21:42",
- "corte": "2026-12-04",
+ "generado": "2026-12-05 21:42",
+ "corte": "2026-12-05",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -527,12 +527,65 @@
   {
    "fecha": "2026-12-04",
    "nina": "antonella",
-   "estado": "pendiente",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
    "msg": null,
-   "nota": ""
+   "gmail": "1a246844b3136541"
   },
   {
    "fecha": "2026-12-04",
+   "nina": "luciana",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "msg": null,
+   "gmail": "1a246844b3136541"
+  },
+  {
+   "fecha": "2026-12-05",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "13:58",
+   "fin": "14:32",
+   "minutos": 34,
+   "velocidad": "Correcta",
+   "efectividad": 61,
+   "ejercicios": 28,
+   "temas": [
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 4,
+     "total": 5
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 10,
+     "total": 19
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 2,
+     "total": 2
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "msg": null,
+   "nota": "Vio el ¿Sabías que...? «Matemáticas por la calle».",
+   "gmail": "1a247e886586ac9e"
+  },
+  {
+   "fecha": "2026-12-05",
    "nina": "luciana",
    "estado": "pendiente",
    "msg": null,
@@ -552,6 +605,8 @@
   "1a2345b804425b43",
   "1a234565ab1cef44",
   "1a23edbda49b66e6",
-  "1a2415dd21cd94d1"
+  "1a2415dd21cd94d1",
+  "1a246844b3136541",
+  "1a247e886586ac9e"
  ]
 }
