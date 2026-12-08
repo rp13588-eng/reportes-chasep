@@ -49,11 +49,14 @@ for n, f in F.items(): pdfmetrics.registerFont(TTFont(n, f))
 for f in set(F.values()): font_manager.fontManager.addfont(f)
 plt.rcParams["font.family"] = FAM
 
-# ---------- paleta F "Mosaico" (sin dorado) ----------
-BG = "#E9EDF3"; PANEL = "#FFFFFF"; INK = "#0F1B33"; INK2 = "#3E4A62"; MUTED = "#5B6880"; LINE = "#D9DFE8"
+# ---------- paleta F "Mosaico": azul CHASEP, marino, blanco y plateado (sin dorado, ámbar ni verde) ----------
+# Texto secundario: #3E4A62 o más oscuro sobre fondos claros. Lo negativo: solo el rojo-naranja BAD y su fondo.
+BG = "#E9EDF3"; PANEL = "#FFFFFF"; INK = "#0F1B33"; INK2 = "#3E4A62"; MUTED = INK2; LINE = "#D9DFE8"
 BRAND = "#1E5EFF"; BAND = "#0E2350"; HERO = "#8FB2FF"; SILVER = "#C3CBD8"; BAD = "#E2552F"
-GOODBG = "#E6EDFF"; BADBG = "#FDEBE5"; SEL = "#EEF3FF"; HIBG = "#E3F4EC"; HITX = "#1E9E6A"
-NAVY = BAND; BLUE = BRAND; GOOD = BRAND; GREEN = BRAND
+GOODBG = "#E6EDFF"; BADBG = "#FDEBE5"; SEL = "#EEF3FF"
+HIBG = GOODBG; HITX = BRAND          # mejor mes: azul (igual que las variaciones positivas)
+PARBG = LINE; PARTX = INK2           # mes parcial: plata, para no confundirlo con el mejor mes
+NAVY = BAND; BLUE = BRAND; GOOD = BRAND
 
 MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
 MESL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -113,7 +116,9 @@ for y in yrs_all:
 totals = {F0 - 1: D[str(F0)]["nat"]["y"][0]}
 for y in yrs_all: totals[y] = D[str(y)]["nat"]["y"][1]
 
-# ---------- CHASEP / MEJAB ----------
+# ---------- CHASEP Global = fila 13588 (CHASEP) + fila 29365 (MEJAB) ----------
+# Mientras el reporte no trae la 29365 aparte, la 13588 ya incluye a MEJAB: esos años la 13588 ES CHASEP Global.
+# Por eso la serie comparable por año es "tot" (13588 + 29365 cuando existe) y no la 13588 sola.
 def rank(y, tid):
     T = sorted([t for t in D[str(y)]["T"] if t["id"] != "OTROS"], key=lambda t: -t["y"][1])
     for i, t in enumerate(T, 1):
@@ -137,6 +142,13 @@ for y in yrs_all:
     rc, nT = rank(y, "13588"); rm = rank(y, "29365")[0] if tm else None
     cm.append(dict(y=y, c=c_, m=m_, tot=tot, g=g, gc=gc, gm=gm, share=tot / D[str(y)]["nat"]["y"][1], rc=rc, rm=rm, nT=nT))
 cm = cm[-8:]
+_sin = [r["y"] for r in cm if r["m"] is None]; _con = [r["y"] for r in cm if r["m"] is not None]
+if _sin and _con and max(_sin) < min(_con):
+    NOTA_RED = f"Hasta {max(_sin)} la fila 13588 incluía a MEJAB (era CHASEP Global). Desde {min(_con)}: CHASEP = fila 13588 · MEJAB = fila 29365."
+elif _con and not _sin:
+    NOTA_RED = "CHASEP = fila 13588 · MEJAB = fila 29365 · CHASEP Global = las dos filas."
+else:
+    NOTA_RED = "Donde dice «incluido en 13588», la fila 13588 incluía a MEJAB (era CHASEP Global)."
 
 restat = []
 for y in yrs_all[:-1]:
@@ -302,8 +314,8 @@ for i, (a, v, gv, dd) in enumerate(rows):
     c.setFillColor(HexColor(INK)); c.setFont("PB" if cur_row else "PS", 8.5); c.drawString(tx + 16, yy, a)
     c.setFillColor(HexColor(BRAND if cur_row else INK)); c.setFont("NM" if cur_row else "N", 9); c.drawRightString(tx + 132, yy, v)
     if gv is not None: vchip(tx + 200, yy, P(gv), gv >= 0)
-    else: c.setFillColor(HexColor(SILVER)); c.setFont("N", 9); c.drawRightString(tx + 196, yy, "—")
-    c.setFillColor(HexColor(MUTED if dd != "—" else SILVER)); c.setFont("N", 8); c.drawRightString(tx + tw - 16, yy, dd)
+    else: c.setFillColor(HexColor(MUTED)); c.setFont("N", 9); c.drawRightString(tx + 196, yy, "—")
+    c.setFillColor(HexColor(MUTED)); c.setFont("N", 8); c.drawRightString(tx + tw - 16, yy, dd)
     if not cur_row: rline(tx + 12, tx + tw - 12, yy - 6.5)
     yy -= 19
 notes = ["Crecimiento = el que marca el reporte de cierre de cada año", "(contra el año anterior reexpresado por HyCite)."]
@@ -323,14 +335,14 @@ for t in notes: c.drawString(tx + 16, ny, t); ny -= 9
 footer(1); c.showPage()
 
 # ===== Página 2 =====
-header("Detalle mensual nacional y territorio CHASEP 13588 + MEJAB 29365")
+header("Detalle mensual nacional y CHASEP Global (filas 13588 + 29365)")
 px, pw = 28, W - 56
 myears = sorted(monthly)[-8:]
 ph = 86 + 22 * len(myears); py = H - 84 - ph
 panel(px, py, pw, ph)
 c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py + ph - 24, "Compras nacionales por mes (miles de USD)")
 c.setFont("P", 7.5); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 16, py + ph - 37, "Verde = mejor mes del año · Rojo = peor mes" + (f" · {MES[cur]} {Y} parcial al día {cutDay}" if OPEN else ""))
+c.drawString(px + 16, py + ph - 37, "Azul = mejor mes del año · Rojo = peor mes" + (f" · Plata* = {MES[cur]} {Y} parcial al día {cutDay}" if OPEN else ""))
 x0 = px + 16; cw = (pw - 28 - 46 - 70) / 12
 yy = py + ph - 58
 thead(px + 12, px + pw - 12, yy, [(x0, "AÑO", 0)] + [(x0 + 46 + cw * (i + 1) - 4, m.upper(), 1) for i, m in enumerate(MES)] + [(px + pw - 16, "TOTAL", 1)])
@@ -341,12 +353,12 @@ for k, y in enumerate(myears):
     c.setFillColor(HexColor(INK)); c.setFont("PB", 8.5); c.drawString(x0, yy, str(y))
     for i, v in enumerate(mv):
         xr = x0 + 46 + cw * (i + 1) - 4
-        if v is None: c.setFillColor(HexColor(SILVER)); c.setFont("N", 8.5); c.drawRightString(xr, yy, "—"); continue
+        if v is None: c.setFillColor(HexColor(MUTED)); c.setFont("N", 8.5); c.drawRightString(xr, yy, "—"); continue
         partial = (y == Y and OPEN and i == cur)
         if not partial and v == hi: c.setFillColor(HexColor(HIBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
         if not partial and v == lo: c.setFillColor(HexColor(BADBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
-        if partial: c.setFillColor(HexColor(GOODBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
-        col = BRAND if partial else (HITX if (v == hi) else (BAD if v == lo else INK))
+        if partial: c.setFillColor(HexColor(PARBG)); c.roundRect(xr - cw + 8, yy - 5, cw, 16, 6, fill=1, stroke=0)
+        col = PARTX if partial else (HITX if (v == hi) else (BAD if v == lo else INK))
         c.setFillColor(HexColor(col)); c.setFont("NM" if (partial or v in (hi, lo)) else "N", 8.5)
         c.drawRightString(xr, yy, f"{v/1e3:,.0f}" + ("*" if partial else ""))
     c.setFillColor(HexColor(BRAND if y == Y else INK)); c.setFont("NM", 9); c.drawRightString(px + pw - 16, yy, f"{totals[y]/1e3:,.0f}")
@@ -357,12 +369,14 @@ c.drawString(px + 16, py + 10, f"{F0-1} tomado del comparativo del reporte de ci
 
 py2 = 36; ph2 = py - 12 - py2
 panel(px, py2, pw, ph2)
-c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py2 + ph2 - 24, "Territorio CHASEP + MEJAB por año")
-c.setFont("P", 7.5); c.setFillColor(HexColor(MUTED))
-c.drawString(px + 236, py2 + ph2 - 24, "Cuando el reporte no trae a 29365 por separado, MEJAB va incluido dentro de 13588")
+TIT_RED = "CHASEP Global por año"
+c.setFillColor(HexColor(INK)); c.setFont("PB", 12); c.drawString(px + 16, py2 + ph2 - 24, TIT_RED)
+nx_ = px + 16 + pdfmetrics.stringWidth(TIT_RED, "PB", 12) + 18
+c.setFont("P", fit(NOTA_RED, "P", 7.5, px + pw - 16 - nx_, 6)); c.setFillColor(HexColor(MUTED))
+c.drawString(nx_, py2 + ph2 - 24, NOTA_RED)
 hx = [px + 16, px + 70, px + 210, px + 330, px + 450, px + 540, px + 640, px + pw - 16]
 yy = py2 + ph2 - 46
-thead(px + 12, px + pw - 12, yy, [(hx[0], "AÑO", 0), (hx[1], "PREMIER", 0), (hx[2], "COMPRAS 13588", 1), (hx[3], "COMPRAS 29365", 1), (hx[4], "TOTAL", 1), (hx[5], "CREC.", 1), (hx[6], "% NACIONAL", 1), (hx[7], "POSICIÓN NACIONAL", 1)])
+thead(px + 12, px + pw - 12, yy, [(hx[0], "AÑO", 0), (hx[1], "FILAS", 0), (hx[2], "FILA 13588", 1), (hx[3], "FILA 29365 · MEJAB", 1), (hx[4], "CHASEP GLOBAL", 1), (hx[5], "CREC.", 1), (hx[6], "% NACIONAL", 1), (hx[7], "POSICIÓN NACIONAL", 1)])
 yy -= 20
 def badge(x, y, txt, col):
     c.setFillColor(HexColor(col)); c.roundRect(x, y - 3, 30, 12, 4, fill=1, stroke=0)
@@ -374,7 +388,7 @@ for i, r in enumerate(cm):
     badge(hx[1], yy, "13588", BAND)
     if r["m"] is not None: badge(hx[1] + 33, yy, "29365", BRAND)
     c.setFillColor(HexColor(INK)); c.setFont("N", 9); c.drawRightString(hx[2], yy, money(r["c"]))
-    if r["m"] is None: c.setFillColor(HexColor(MUTED)); c.setFont("P", 8.5); c.drawRightString(hx[3], yy, "incluido")
+    if r["m"] is None: c.setFillColor(HexColor(MUTED)); c.setFont("P", 8.5); c.drawRightString(hx[3], yy, "incluido en 13588")
     else: c.drawRightString(hx[3], yy, money(r["m"]))
     c.setFillColor(HexColor(BRAND)); c.setFont("NM", 9); c.drawRightString(hx[4], yy, money(r["tot"]))
     if r["g"] is not None: vchip(hx[5] + 4, yy, P(r["g"]), r["g"] >= 0)
@@ -386,8 +400,8 @@ for i, r in enumerate(cm):
 c.setFont("P", 6.6); c.setFillColor(HexColor(MUTED))
 last = cm[-1]
 if last["y"] == Y and not FULLYEAR and nclosed:
-    extra = f" (13588 {P(last['gc'])}" + (f" · 29365 {P(last['gm'])}" if last["gm"] is not None else "") + ")"
-    c.drawString(px + 16, py2 + 10, f"* {Y} al {CUTLBL}; crecimiento {rng} cerrados vs {Y-1} reexpresado{extra}. Posición = lugar por compras entre directores del reporte (sin 'Otros').")
+    extra = (f" (CHASEP 13588 {P(last['gc'])} · MEJAB 29365 {P(last['gm'])})" if last["gm"] is not None else f" (fila 13588 {P(last['gc'])})")
+    c.drawString(px + 16, py2 + 10, f"* {Y} al {CUTLBL}; crecimiento de CHASEP Global {rng} cerrados vs {Y-1} reexpresado{extra}. Posición = lugar por compras entre directores del reporte (sin 'Otros').")
 else:
     c.drawString(px + 16, py2 + 10, "Posición = lugar por compras entre directores del reporte (sin 'Otros').")
 if restat:
