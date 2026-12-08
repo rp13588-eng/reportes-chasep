@@ -15,6 +15,9 @@ Entrada alternativa SIN Excel: el JSON del portal (hycite-reportes/data/latest.j
   am/bm = solo mercancía. Clasifica con distribuidores{s,c,pr,est,p} del mismo JSON (estructura oficial).
   python3 -I tools/compras/build.py --reclasificar <latest.json> <id>  re-clasifica un corte ya publicado
   (solo filas "SIN CLASIFICAR" y premier): no cambia montos.
+Estructura oficial para el dashboard (sucursal, nivel, sponsor, compañía, subterritorio de cada distribuidor):
+  python3 -I tools/compras/build.py --estructura        escribe data/compras/estructura.json desde la hoja
+  "DISTRUBUCIONES CHASEP & MEJAB" (solo librería estándar + curl; no necesita pandas ni Excel).
 Premier: nunca CHASEP por omisión. Si el distribuidor no está en la estructura se sube por la cadena de
 patrocinadores (p) hasta 29365 (MEJAB) o 13588 (CHASEP); si no se puede, queda "SIN CLASIFICAR" y se avisa.
 
@@ -132,6 +135,52 @@ def escribir_corte(data, pid, per, per_cmp, fecha, label=None):
         idx["periodos"].insert(0, entrada)
     json.dump(idx, open(idx_p, "w"), ensure_ascii=False, indent=2)
     return out
+
+
+CAMPOS_ESTRUCTURA = ("n", "s", "pr", "c", "nv", "suc", "sp", "est", "fb")
+
+
+def estructura_json(e, fecha):
+    """estructura.construir() -> contenido de data/compras/estructura.json. Solo los campos de la hoja oficial
+    que usa el dashboard (nombre, subterritorio, premier, compañía, nivel, sucursal, sponsor, estado, fecha de baja)."""
+    orden = lambda i: (0, int(i)) if str(i).isdigit() else (1, str(i))
+    dist = {i: {k: (e["distribuidores"][i].get(k) or "") for k in CAMPOS_ESTRUCTURA}
+            for i in sorted(e["distribuidores"], key=orden)}
+    return {"generado": fecha, "revisado": fecha, "hoja": "DISTRUBUCIONES CHASEP & MEJAB", "fuente": e.get("fuente", ""),
+            "activos": sum(1 for d in dist.values() if d["est"] == "activo"),
+            "bajas": sum(1 for d in dist.values() if d["est"] != "activo"),
+            "distribuidores": dist,
+            "companias": {c: {"nombre": v.get("nombre", ""), "s": v.get("s", "")} for c, v in sorted(e.get("companias", {}).items())},
+            "subterritorios": e.get("subterritorios", {}), "avisos": e.get("avisos", [])}
+
+
+def escribir_estructura(e, fecha, root=None):
+    """Escribe data/compras/estructura.json. Hoja sin activos = ERROR y no se toca el archivo anterior.
+    `generado` solo cambia cuando cambió la hoja; `revisado` es la fecha de esta corrida."""
+    data = estructura_json(e, fecha)
+    if not data["activos"]:
+        sys.exit("ERROR: la hoja DISTRUBUCIONES CHASEP & MEJAB vino sin distribuidores activos; no escribí la estructura.")
+    out = os.path.join(root or ROOT, "data", "compras", "estructura.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    if os.path.exists(out):
+        try:
+            previo = json.load(open(out, encoding="utf-8"))
+            sin_fechas = lambda j: {k: v for k, v in j.items() if k not in ("generado", "revisado")}
+            if sin_fechas(previo) == sin_fechas(data):
+                data["generado"] = previo.get("generado", fecha)
+        except Exception:
+            pass   # archivo anterior ilegible: se reemplaza
+    json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return out
+
+
+def main_estructura(fecha):
+    e = estructura.construir()
+    out = escribir_estructura(e, fecha)
+    j = json.load(open(out, encoding="utf-8"))
+    print(json.dumps({"ok": True, "activos": j["activos"], "bajas": j["bajas"], "generado": j["generado"],
+                      "revisado": j["revisado"], "avisos": j["avisos"][:5], "archivo": os.path.relpath(out, ROOT)},
+                     ensure_ascii=False))
 
 
 def resumen_premier(salida):
@@ -287,6 +336,8 @@ def main():
     if "--fecha" in sys.argv:
         fecha = sys.argv[sys.argv.index("--fecha") + 1]
         args = [a for a in args if a != fecha]
+    if "--estructura" in sys.argv:
+        return main_estructura(fecha)
     for modo, fn in (("--portal", main_portal), ("--reclasificar", main_reclasificar)):
         if modo in sys.argv:
             ruta = sys.argv[sys.argv.index(modo) + 1]

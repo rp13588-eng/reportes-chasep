@@ -31,3 +31,22 @@ Re-clasificar un corte ya publicado (solo filas "SIN CLASIFICAR"; montos intacto
 ```
 python3 -I tools/compras/build.py --reclasificar /ruta/hycite-reportes/data/latest.json 2026-S1
 ```
+
+## Estructura oficial para el dashboard (sucursal, nivel, sponsor)
+```
+python3 -I tools/compras/build.py --estructura
+```
+- Escribe `data/compras/estructura.json` desde la hoja "DISTRUBUCIONES CHASEP & MEJAB" (pestañas CHASEP, MEJAB y BAJAS):
+  por distribuidor `n` nombre, `s` subterritorio, `pr` red, `c` compañía (líder), `nv` nivel, `suc` sucursal, `sp` sponsor,
+  `est` activo/baja, `fb` fecha de baja. Solo esos campos; ninguna otra columna de la hoja se publica.
+- Solo usa la librería estándar y `curl` (no necesita pandas ni el Excel): corre igual en la Mac.
+- `generado` = último día en que cambió la hoja; `revisado` = última corrida. Hoja sin activos = ERROR y no se escribe nada.
+- El dashboard lee de ahí sucursal y nivel. Las bajas que ya no están en la hoja toman la estructura del corte del portal
+  (`hycite-reportes/data/latest.json`). Las bajas de la pestaña BAJAS no tienen sucursal: salen como "SIN SUCURSAL".
+
+## Dashboard (raíz del repo)
+- `index.html` + `assets/compras/core.js` (redes, filtros combinables, sumas y grupos; sin DOM).
+- Redes: CHASEP Global = todo; CHASEP = todo menos la red MEJAB (incluye Healthy); MEJAB = MEJAB + Cyclico + Jonphilip.
+- Contrato con la tarea del lunes: `<select id="fPeriodo">` con `value` = `data/compras/<id>.json`, y la página abre
+  en la vista general del primer corte de `index.json` (lo usan el script de PDF de la tarea y `captura.py`).
+- Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.

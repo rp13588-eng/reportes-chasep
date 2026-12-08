@@ -1,0 +1,1791 @@
+{
+ "generado": "2026-12-07",
+ "revisado": "2026-12-07",
+ "hoja": "DISTRUBUCIONES CHASEP & MEJAB",
+ "fuente": "https://docs.google.com/spreadsheets/d/1Z0X2oGDuehvK660O_l5Y9CwYYbbWQmEIY-fi3GOQE6I",
+ "activos": 122,
+ "bajas": 18,
+ "distribuidores": {
+  "13588": {
+   "n": "ALEJANDRO SEPULVEDA & CHANTAL GRANADOS",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "13588",
+   "nv": "PNL",
+   "suc": "BOULEVARES",
+   "sp": "",
+   "est": "activo",
+   "fb": ""
+  },
+  "13629": {
+   "n": "JESUS FIGUEROA MEJIA",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "13629",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "27005": {
+   "n": "CAROLINA VANESSA GARCIA GUARDADO",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "27005",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "72476",
+   "est": "activo",
+   "fb": ""
+  },
+  "28663": {
+   "n": "JORGE EMILIO FLORES ILLANES",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "BLUE",
+   "suc": "SANTA FE",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "29365": {
+   "n": "ABDUL ADRIAN MEJIA CALDERON",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "PNL",
+   "suc": "GUSTAVO BAZ",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "29511": {
+   "n": "RODRIGO CARRASQUEDO & DANY ADARVE",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "29511",
+   "nv": "ROYAL",
+   "suc": "ECHEGARAY",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "29522": {
+   "n": "YERANIA SOTO BARAJAS",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "29522",
+   "nv": "N4",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "70916": {
+   "n": "EMILIO ANTONIO CASIMIRO & KARLA CEBALLOS",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "70916",
+   "nv": "BLUE",
+   "suc": "BOSQUES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "71071": {
+   "n": "LAURA GABRIELA AVILA GALINDO",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "71071",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "71812": {
+   "n": "ALBERTO PANTALEON",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "71812",
+   "nv": "N2",
+   "suc": "",
+   "sp": "75887",
+   "est": "baja",
+   "fb": "BOULEVARES"
+  },
+  "72476": {
+   "n": "ERICK DANIEL GOMEZ MORALES",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "72476",
+   "nv": "N2",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "72772": {
+   "n": "EMMANUEL FABELA  & FERNANDA CERVANTES",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "72772",
+   "nv": "N2",
+   "suc": "BOULEVARES",
+   "sp": "71071",
+   "est": "activo",
+   "fb": ""
+  },
+  "72793": {
+   "n": "HUGO GONZALO SALVADOR LEON CORTES",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "72793",
+   "nv": "N3",
+   "suc": "GUSTAVO BAZ",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "72822": {
+   "n": "JORGE LUIS ANGELES MARTINEZ",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "72822",
+   "nv": "N3",
+   "suc": "",
+   "sp": "70916",
+   "est": "baja",
+   "fb": "27/jul/26"
+  },
+  "73073": {
+   "n": "MAURO DANIEL PEREA CHAVEZ",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "73073",
+   "nv": "N3",
+   "suc": "BOSQUES",
+   "sp": "70916",
+   "est": "activo",
+   "fb": ""
+  },
+  "74003": {
+   "n": "DAMIAN URIEL MONROY HIPOLITO",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "74003",
+   "nv": "N1",
+   "suc": "GUSTAVO BAZ",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "75484": {
+   "n": "MARCO ANTONIO VINCK SANCHEZ",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "75484",
+   "nv": "ROYAL",
+   "suc": "SANTA FE",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "75887": {
+   "n": "ARMANDO RIVAS ROJAS",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "75887",
+   "nv": "BLUE",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "76428": {
+   "n": "LAURA ANDREA ADARVE",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76428",
+   "nv": "N3",
+   "suc": "",
+   "sp": "29511",
+   "est": "baja",
+   "fb": "COACALCO"
+  },
+  "76816": {
+   "n": "MIGUEL ANGEL SERRANO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76816",
+   "nv": "N3",
+   "suc": "ECHEGARAY",
+   "sp": "29511",
+   "est": "activo",
+   "fb": ""
+  },
+  "77948": {
+   "n": "ANDRE GUTIERREZ VARELA",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "77948",
+   "nv": "N3",
+   "suc": "ECHEGARAY",
+   "sp": "29511",
+   "est": "activo",
+   "fb": ""
+  },
+  "78368": {
+   "n": "CESAR ARMANDO MALDONADO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "78368",
+   "nv": "N2",
+   "suc": "COACALCO",
+   "sp": "29511",
+   "est": "activo",
+   "fb": ""
+  },
+  "81410": {
+   "n": "CARLOS JUAREZ & FABIOLA DELGADO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "81410",
+   "nv": "N1",
+   "suc": "ECHEGARAY",
+   "sp": "79520",
+   "est": "activo",
+   "fb": ""
+  },
+  "81783": {
+   "n": "ROBERTO ZAMUDIO CAMPA",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "81783",
+   "nv": "N3",
+   "suc": "",
+   "sp": "71812",
+   "est": "baja",
+   "fb": "BOULEVARES"
+  },
+  "82382": {
+   "n": "MARIELA MAYTE PARRA RESENDIZ",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "78368",
+   "nv": "DJ",
+   "suc": "COACALCO",
+   "sp": "78368",
+   "est": "activo",
+   "fb": ""
+  },
+  "82607": {
+   "n": "NICOLAS ALVAREZ CANUDAS",
+   "s": "HLC",
+   "pr": "CHASEP",
+   "c": "82607",
+   "nv": "ROYAL",
+   "suc": "PEDREGAL",
+   "sp": "75484",
+   "est": "activo",
+   "fb": ""
+  },
+  "83783": {
+   "n": "JONATHAN DAVID ALEJANDRO CERVANTES RICO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "BLUE",
+   "suc": "GUSTAVO BAZ",
+   "sp": "72793",
+   "est": "activo",
+   "fb": ""
+  },
+  "83787": {
+   "n": "EMILIANO OLIVERA MARTIN DEL CAMPO",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "BLUE",
+   "suc": "PEDREGAL",
+   "sp": "82607",
+   "est": "activo",
+   "fb": ""
+  },
+  "84692": {
+   "n": "ALEJANDRA ROJAS & JESUS CHAPINA",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "84692",
+   "nv": "N2",
+   "suc": "BOSQUES",
+   "sp": "70916",
+   "est": "activo",
+   "fb": ""
+  },
+  "85300": {
+   "n": "MAXIMO SALVATORE OLVERA",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "85300",
+   "nv": "ROYAL",
+   "suc": "PEDREGAL",
+   "sp": "82607",
+   "est": "activo",
+   "fb": ""
+  },
+  "85695": {
+   "n": "FATIMA AMAIRANY FLANDEZ CRUZ",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "85695",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "75887",
+   "est": "activo",
+   "fb": ""
+  },
+  "85825": {
+   "n": "LUCIA ARIAS DOMINGUEZ",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "85825",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "28663",
+   "est": "activo",
+   "fb": ""
+  },
+  "85865": {
+   "n": "VICTOR MARTINEZ & ALEJANDRA MEJIA",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "85865",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "86205": {
+   "n": "ALEJANDRO ALCALA AGUIRRE",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "75484",
+   "est": "activo",
+   "fb": ""
+  },
+  "86449": {
+   "n": "IÑAKI ZUGARRAMURDI CARRILLO DE ALBORNOZ",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "86449",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "28663",
+   "est": "activo",
+   "fb": ""
+  },
+  "87250": {
+   "n": "PABLO EMILIANO SOLIS ORONA",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "87250",
+   "nv": "N2",
+   "suc": "",
+   "sp": "83787",
+   "est": "baja",
+   "fb": "PEDREGAL"
+  },
+  "87488": {
+   "n": "ESTEFANIA GONZALEZ & ALICIA SANTOYO",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "87488",
+   "nv": "N2",
+   "suc": "BOULEVARES",
+   "sp": "75887",
+   "est": "activo",
+   "fb": ""
+  },
+  "87586": {
+   "n": "MARIA TERESA LARIOS & MARIO GONZALEZ",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "87586",
+   "nv": "N3",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "87698": {
+   "n": "OMAR ARIAS REZA",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "87698",
+   "nv": "N3",
+   "suc": "GUSTAVO BAZ",
+   "sp": "83783",
+   "est": "activo",
+   "fb": ""
+  },
+  "87710": {
+   "n": "DANIKA SABAG VALENZUELA",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "87710",
+   "nv": "N2",
+   "suc": "SANTA FE",
+   "sp": "85825",
+   "est": "activo",
+   "fb": ""
+  },
+  "88069": {
+   "n": "SANTINO LUCIANO GARCIA OLVERA",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "N1",
+   "suc": "PEDREGAL",
+   "sp": "85300",
+   "est": "activo",
+   "fb": ""
+  },
+  "88095": {
+   "n": "AXEL IVAN MONTERO LEON",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "88095",
+   "nv": "N3",
+   "suc": "",
+   "sp": "81410",
+   "est": "baja",
+   "fb": "ECHEGARAY"
+  },
+  "88111": {
+   "n": "IKER BREHM MONDRAGON",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "88111",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "85825",
+   "est": "activo",
+   "fb": ""
+  },
+  "88167": {
+   "n": "JORGE REYES NAVARRO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "N1",
+   "suc": "GUSTAVO BAZ",
+   "sp": "83783",
+   "est": "activo",
+   "fb": ""
+  },
+  "88181": {
+   "n": "RENATO SOLARES LOPEZ",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "88181",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "86205",
+   "est": "activo",
+   "fb": ""
+  },
+  "88209": {
+   "n": "SAUL JASSO REYES",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "88209",
+   "nv": "N3",
+   "suc": "GUSTAVO BAZ",
+   "sp": "74003",
+   "est": "activo",
+   "fb": ""
+  },
+  "88454": {
+   "n": "EUGENIO AVILA RODRIGUEZ",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "29365",
+   "est": "baja",
+   "fb": ""
+  },
+  "88537": {
+   "n": "ALEJANDRO DANIEL ZARAZUA VILLANUEVA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "BLUE",
+   "suc": "SANTA FE",
+   "sp": "85300",
+   "est": "activo",
+   "fb": ""
+  },
+  "88553": {
+   "n": "SOFIA LEYVA CARAPIO",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88553",
+   "nv": "N3",
+   "suc": "PEDREGAL",
+   "sp": "88069",
+   "est": "activo",
+   "fb": ""
+  },
+  "88693": {
+   "n": "JESSICA ROXANA CERVANTES RICO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "83783",
+   "est": "activo",
+   "fb": ""
+  },
+  "88905": {
+   "n": "IKER LAGUNA PEREZ",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "86449",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "86449",
+   "est": "baja",
+   "fb": ""
+  },
+  "89445": {
+   "n": "SALVADOR VELAZQUEZ AVILA",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "88069",
+   "est": "activo",
+   "fb": ""
+  },
+  "89447": {
+   "n": "XIMENA MEJIA ARECHIGA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "88537",
+   "est": "activo",
+   "fb": ""
+  },
+  "89508": {
+   "n": "JOSE MANUEL GARCIA OLVERA",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "N3",
+   "suc": "COACALCO",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "89582": {
+   "n": "EMILIO GUTIERREZ ROMERO",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "72793",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "72793",
+   "est": "activo",
+   "fb": ""
+  },
+  "89727": {
+   "n": "LUIS OÑATE DE LA RIVA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "N3",
+   "suc": "SANTA FE",
+   "sp": "88537",
+   "est": "activo",
+   "fb": ""
+  },
+  "89770": {
+   "n": "ANGEL RODRIGO LOPEZ GARDUÑO",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "N3",
+   "suc": "COACALCO",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "89814": {
+   "n": "ALEJANDRO SEGURA PEÑAROJA",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "86449",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "86449",
+   "est": "activo",
+   "fb": ""
+  },
+  "89974": {
+   "n": "MARIA LAURA GONZALEZ & JESUS ROBERTO",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "70916",
+   "nv": "DJ",
+   "suc": "BOSQUES",
+   "sp": "70916",
+   "est": "activo",
+   "fb": ""
+  },
+  "90103": {
+   "n": "DANIELA SANCIPRIAN LOPEZ",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "89447",
+   "est": "activo",
+   "fb": ""
+  },
+  "90347": {
+   "n": "MARCIA IVETTE APARICIO MEDINA",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "13588",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "90406": {
+   "n": "CONSTANZA RODRIGUEZ MACEDO",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "87710",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "87710",
+   "est": "activo",
+   "fb": ""
+  },
+  "90429": {
+   "n": "PABLO ZOLEZZI SANCHEZ",
+   "s": "HLC",
+   "pr": "CHASEP",
+   "c": "82607",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "82607",
+   "est": "activo",
+   "fb": ""
+  },
+  "90545": {
+   "n": "JUAN MIGUEL PALMA BERNAL",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "87586",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "87586",
+   "est": "activo",
+   "fb": ""
+  },
+  "90591": {
+   "n": "RICARDO MORENO ILIZALITURRI",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "72476",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "72476",
+   "est": "activo",
+   "fb": ""
+  },
+  "90592": {
+   "n": "ROBERTO CALDERON RUIZ",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90103",
+   "est": "activo",
+   "fb": ""
+  },
+  "90662": {
+   "n": "PAULINA ESTRADA HERNANDEZ",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "72772",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "72772",
+   "est": "activo",
+   "fb": ""
+  },
+  "90703": {
+   "n": "MARIANNE ALVAREZ MOLINA",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "28663",
+   "est": "activo",
+   "fb": ""
+  },
+  "90765": {
+   "n": "ANALAURA ESCALANTE GARCIADIEGO",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "70916",
+   "nv": "DJ",
+   "suc": "BOSQUES",
+   "sp": "70916",
+   "est": "activo",
+   "fb": ""
+  },
+  "90768": {
+   "n": "ERIKA IVETH GALINDO GUTIERREZ",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "74003",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "74003",
+   "est": "activo",
+   "fb": ""
+  },
+  "90769": {
+   "n": "JAVIER EMILIO AGUILAR GARCIA",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "85865",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "85865",
+   "est": "activo",
+   "fb": ""
+  },
+  "90827": {
+   "n": "PABLO PARTIDA NAVA",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90108",
+   "est": "activo",
+   "fb": ""
+  },
+  "90829": {
+   "n": "SAMUEL DIAZ PINEDA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "89727",
+   "est": "activo",
+   "fb": ""
+  },
+  "90903": {
+   "n": "DIEGO ROJAS CAMARENA",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "86449",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "86449",
+   "est": "activo",
+   "fb": ""
+  },
+  "91012": {
+   "n": "EATHAN FONROUGE MENDOZA",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "71812",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "71812",
+   "est": "baja",
+   "fb": "BOULEVARES"
+  },
+  "91026": {
+   "n": "MIKEL CHAVEZ VELAZQUEZ",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "89445",
+   "est": "activo",
+   "fb": ""
+  },
+  "91028": {
+   "n": "EMILIANO SANCHEZ MULEIRO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "87698",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "87698",
+   "est": "activo",
+   "fb": ""
+  },
+  "91029": {
+   "n": "MICHELLE VILLASEÑOR SALDAÑA",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "87710",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "87710",
+   "est": "baja",
+   "fb": "SANTA FE"
+  },
+  "91135": {
+   "n": "LAURA PATRICIA REVUELTA (DANIEL CARRASQUEDO)",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "29511",
+   "nv": "DJ",
+   "suc": "COACALCO",
+   "sp": "29511",
+   "est": "activo",
+   "fb": ""
+  },
+  "91138": {
+   "n": "YAHIR ADRIAN SOLIS GUERRERO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "83783",
+   "est": "activo",
+   "fb": ""
+  },
+  "91151": {
+   "n": "DAPHNE MONROY HIPOLITO",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "74003",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "74003",
+   "est": "activo",
+   "fb": ""
+  },
+  "91218": {
+   "n": "JAIDER SEBASTIAN CASTRO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76428",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "76428",
+   "est": "baja",
+   "fb": "ECHEGARAY"
+  },
+  "91224": {
+   "n": "SILVANA FLORES MARISCAL",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "86205",
+   "est": "activo",
+   "fb": ""
+  },
+  "91311": {
+   "n": "GIANCARLO CORATELLA DE AJURIA",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "84692",
+   "nv": "DJ",
+   "suc": "BOSQUES",
+   "sp": "84692",
+   "est": "activo",
+   "fb": ""
+  },
+  "91390": {
+   "n": "DANIEL ECHEVERRIA MANCILLA",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "83787",
+   "est": "baja",
+   "fb": "PEDREGAL"
+  },
+  "91506": {
+   "n": "MARIEL GARCIA CAMACHO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "88693",
+   "est": "activo",
+   "fb": ""
+  },
+  "91559": {
+   "n": "JOSE MARIA GARRIDO GUDIÑO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "91584",
+   "est": "baja",
+   "fb": ""
+  },
+  "91584": {
+   "n": "ENRIQUE FLORES GARCIA",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "N3",
+   "suc": "GUSTAVO BAZ",
+   "sp": "88167",
+   "est": "activo",
+   "fb": ""
+  },
+  "91698": {
+   "n": "JESUS ANTONIO OCHOA SANCHEZ",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "88167",
+   "est": "activo",
+   "fb": ""
+  },
+  "91753": {
+   "n": "VANIA GUTIERREZ VARELA",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "77948",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "77948",
+   "est": "baja",
+   "fb": "3/ago/26"
+  },
+  "91884": {
+   "n": "JUAN CARLOS ANDREU",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91390",
+   "est": "activo",
+   "fb": ""
+  },
+  "91893": {
+   "n": "GENY OCEGUERA ROJAS",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "72772",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "90662",
+   "est": "baja",
+   "fb": "BOULEVARES"
+  },
+  "91954": {
+   "n": "DIEGO AGUIRRE LUGO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "78368",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "82382",
+   "est": "baja",
+   "fb": "3/ago/26"
+  },
+  "91962": {
+   "n": "JORGE ALEJANDRO FLORES MENDEZ",
+   "s": "CYCLICO",
+   "pr": "MEJAB",
+   "c": "86449",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "89814",
+   "est": "activo",
+   "fb": ""
+  },
+  "91996": {
+   "n": "SANDRA JESSICA TREJO GONZALEZ",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "88095",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "88095",
+   "est": "baja",
+   "fb": "4/ago/26"
+  },
+  "92023": {
+   "n": "JOSE EDUARDO GALINDO GUTIERREZ",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "74003",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "90768",
+   "est": "activo",
+   "fb": ""
+  },
+  "92203": {
+   "n": "SEBASTIAN TREVILLA BRAVO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "83783",
+   "est": "activo",
+   "fb": ""
+  },
+  "92205": {
+   "n": "DARIO RIVERA SABIDO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "91584",
+   "est": "activo",
+   "fb": ""
+  },
+  "92304": {
+   "n": "SEBASTIAN SALDAÑA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90829",
+   "est": "activo",
+   "fb": ""
+  },
+  "92318": {
+   "n": "JOSE ANTONIO TERRAZAS",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76816",
+   "nv": "DJ",
+   "suc": "",
+   "sp": "76816",
+   "est": "baja",
+   "fb": "ECHEGARAY"
+  },
+  "92368": {
+   "n": "GIOVANNY CARRILLO CORTES",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "88069",
+   "est": "activo",
+   "fb": ""
+  },
+  "92371": {
+   "n": "RODRIGO MORERO ALONSO",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91884",
+   "est": "activo",
+   "fb": ""
+  },
+  "92378": {
+   "n": "NICOLLE VELARDE",
+   "s": "ARLISSA",
+   "pr": "CHASEP",
+   "c": "75887",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "75887",
+   "est": "activo",
+   "fb": ""
+  },
+  "92506": {
+   "n": "JORGE ANGULO DE ALBA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "88537",
+   "est": "activo",
+   "fb": ""
+  },
+  "92532": {
+   "n": "PATRICIO DE LA GARZA TALAVERA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "89447",
+   "est": "activo",
+   "fb": ""
+  },
+  "92566": {
+   "n": "DANIEL BASALDUA DESENTIS",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91224",
+   "est": "activo",
+   "fb": ""
+  },
+  "92568": {
+   "n": "HUGO FABIAN TORRUCO MORALES",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "88069",
+   "est": "activo",
+   "fb": ""
+  },
+  "92583": {
+   "n": "REGINA VERASTEGUI MORALES",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "84692",
+   "nv": "DJ",
+   "suc": "BOSQUES",
+   "sp": "84692",
+   "est": "activo",
+   "fb": ""
+  },
+  "92587": {
+   "n": "SEBASTIAN FERNANDEZ CANTUA",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90103",
+   "est": "activo",
+   "fb": ""
+  },
+  "92605": {
+   "n": "CARLOS IVAN GUERRERO ALVARADO",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "88209",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "88209",
+   "est": "activo",
+   "fb": ""
+  },
+  "92619": {
+   "n": "DIEGO EMILIO FLORES JIMENEZ",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90829",
+   "est": "activo",
+   "fb": ""
+  },
+  "92629": {
+   "n": "XIMENA ANELY CARRILLO CORTES",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "92368",
+   "est": "activo",
+   "fb": ""
+  },
+  "92661": {
+   "n": "ANGEL EDUARDO MORENO ROMANO",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90592",
+   "est": "activo",
+   "fb": ""
+  },
+  "92689": {
+   "n": "BRAULIO MEZA & KARIME MORENO",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "87586",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "87586",
+   "est": "activo",
+   "fb": ""
+  },
+  "92712": {
+   "n": "PABLO VELAZQUEZ AVILA",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "89445",
+   "est": "activo",
+   "fb": ""
+  },
+  "92768": {
+   "n": "FRIDA REUS MUÑOZ",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "81410",
+   "nv": "DJ",
+   "suc": "ECHEGARAY",
+   "sp": "81410",
+   "est": "activo",
+   "fb": ""
+  },
+  "92777": {
+   "n": "ANA PAOLA COSSIO CORTES",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91884",
+   "est": "activo",
+   "fb": ""
+  },
+  "92798": {
+   "n": "JOSUE SAUL PALACIOS LOPEZ",
+   "s": "HENKEM",
+   "pr": "CHASEP",
+   "c": "84692",
+   "nv": "DJ",
+   "suc": "BOSQUES",
+   "sp": "91311",
+   "est": "activo",
+   "fb": ""
+  },
+  "92817": {
+   "n": "ALDO BARRAGAN BLASCO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "81410",
+   "nv": "DJ",
+   "suc": "ECHEGARAY",
+   "sp": "81410",
+   "est": "activo",
+   "fb": ""
+  },
+  "92832": {
+   "n": "DEYSA MUÑIZ & JUAN MONROY",
+   "s": "FORZA",
+   "pr": "CHASEP",
+   "c": "13588",
+   "nv": "DJ",
+   "suc": "BOULEVARES",
+   "sp": "13588",
+   "est": "activo",
+   "fb": ""
+  },
+  "92851": {
+   "n": "SANTIAGO ZARAZUA BAIG",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "88537",
+   "est": "activo",
+   "fb": ""
+  },
+  "92886": {
+   "n": "CRUZ MAGALY SARAHI CORNEJO SALAZAR",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "88167",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "91698",
+   "est": "activo",
+   "fb": ""
+  },
+  "92897": {
+   "n": "BLANCA ROSA CONTRERAS (ESTEBAN CRUZ)",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76816",
+   "nv": "DJ",
+   "suc": "ECHEGARAY",
+   "sp": "76816",
+   "est": "activo",
+   "fb": ""
+  },
+  "92954": {
+   "n": "KARIM ZAVALA CASTRO",
+   "s": "DAMARO",
+   "pr": "CHASEP",
+   "c": "76816",
+   "nv": "DJ",
+   "suc": "ECHEGARAY",
+   "sp": "92897",
+   "est": "activo",
+   "fb": ""
+  },
+  "93000": {
+   "n": "DORA ALI RIVERA GUERRERO",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "91506",
+   "est": "activo",
+   "fb": ""
+  },
+  "93040": {
+   "n": "ANGEL AGUIRRE FLORES",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "88209",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "88209",
+   "est": "activo",
+   "fb": ""
+  },
+  "93088": {
+   "n": "LEX EDREI VICTORIA VICTORIA",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "DJ",
+   "suc": "COACALCO",
+   "sp": "89770",
+   "est": "activo",
+   "fb": ""
+  },
+  "93098": {
+   "n": "XIMENA GARNICA AVILES",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "29365",
+   "nv": "DJ",
+   "suc": "COACALCO",
+   "sp": "29365",
+   "est": "activo",
+   "fb": ""
+  },
+  "93139": {
+   "n": "PABLO GIL ARCH SEVILLA",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90827",
+   "est": "activo",
+   "fb": ""
+  },
+  "93140": {
+   "n": "MARCOS DAVID TORRES RODRIGUEZ",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "88181",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "88181",
+   "est": "activo",
+   "fb": ""
+  },
+  "93143": {
+   "n": "ANA MARIA VILLASEÑOR SUAREZ",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91224",
+   "est": "activo",
+   "fb": ""
+  },
+  "93145": {
+   "n": "FRANCISCO ABLANEDO GUAJARDO",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "92851",
+   "est": "activo",
+   "fb": ""
+  },
+  "93146": {
+   "n": "ILIANA SOMOZA GONZÁLEZ",
+   "s": "JONPHILIP",
+   "pr": "MEJAB",
+   "c": "83783",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "91506",
+   "est": "activo",
+   "fb": ""
+  },
+  "93151": {
+   "n": "JORGE EMILIO SANCHEZ GONZALEZ",
+   "s": "HL IMPACT",
+   "pr": "CHASEP",
+   "c": "88069",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "88069",
+   "est": "activo",
+   "fb": ""
+  },
+  "93152": {
+   "n": "SOFIA MONTIEL ALCAZAR",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "92777",
+   "est": "activo",
+   "fb": ""
+  },
+  "93191": {
+   "n": "EMILIO BARCENAS RAMOS",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "91224",
+   "est": "activo",
+   "fb": ""
+  },
+  "93203": {
+   "n": "TOMAS MURCIA RECIO",
+   "s": "HEALTHY",
+   "pr": "CHASEP",
+   "c": "86205",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90827",
+   "est": "activo",
+   "fb": ""
+  },
+  "93212": {
+   "n": "BRUNO GARCIA SALGADO CARBAJAL",
+   "s": "HL VENTURE",
+   "pr": "CHASEP",
+   "c": "83787",
+   "nv": "DJ",
+   "suc": "PEDREGAL",
+   "sp": "92371",
+   "est": "activo",
+   "fb": ""
+  },
+  "93231": {
+   "n": "JOSE MANUEL VAZQUEZ RENDON",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "89447",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "92587",
+   "est": "activo",
+   "fb": ""
+  },
+  "93233": {
+   "n": "DANIEL LOPEZ SANCHEZ RODRIGUEZ",
+   "s": "HL AVANTRA",
+   "pr": "CHASEP",
+   "c": "88537",
+   "nv": "DJ",
+   "suc": "SANTA FE",
+   "sp": "90829",
+   "est": "activo",
+   "fb": ""
+  }
+ },
+ "companias": {
+  "13588": {
+   "nombre": "ALEJANDRO SEPULVEDA & CHANTAL GRANADOS",
+   "s": "FORZA"
+  },
+  "13629": {
+   "nombre": "JESUS FIGUEROA MEJIA",
+   "s": "FORZA"
+  },
+  "27005": {
+   "nombre": "CAROLINA VANESSA GARCIA GUARDADO",
+   "s": "FORZA"
+  },
+  "29365": {
+   "nombre": "ABDUL ADRIAN MEJIA CALDERON",
+   "s": "MEJAB"
+  },
+  "29511": {
+   "nombre": "RODRIGO CARRASQUEDO & DANY ADARVE",
+   "s": "DAMARO"
+  },
+  "29522": {
+   "nombre": "YERANIA SOTO BARAJAS",
+   "s": "FORZA"
+  },
+  "70916": {
+   "nombre": "EMILIO ANTONIO CASIMIRO & KARLA CEBALLOS",
+   "s": "HENKEM"
+  },
+  "71071": {
+   "nombre": "LAURA GABRIELA AVILA GALINDO",
+   "s": "FORZA"
+  },
+  "72476": {
+   "nombre": "ERICK DANIEL GOMEZ MORALES",
+   "s": "FORZA"
+  },
+  "72772": {
+   "nombre": "EMMANUEL FABELA  & FERNANDA CERVANTES",
+   "s": "FORZA"
+  },
+  "72793": {
+   "nombre": "HUGO GONZALO SALVADOR LEON CORTES",
+   "s": "MEJAB"
+  },
+  "73073": {
+   "nombre": "MAURO DANIEL PEREA CHAVEZ",
+   "s": "HENKEM"
+  },
+  "74003": {
+   "nombre": "DAMIAN URIEL MONROY HIPOLITO",
+   "s": "MEJAB"
+  },
+  "75484": {
+   "nombre": "MARCO ANTONIO VINCK SANCHEZ",
+   "s": "HEALTHY"
+  },
+  "75887": {
+   "nombre": "ARMANDO RIVAS ROJAS",
+   "s": "ARLISSA"
+  },
+  "76816": {
+   "nombre": "MIGUEL ANGEL SERRANO",
+   "s": "DAMARO"
+  },
+  "77948": {
+   "nombre": "ANDRE GUTIERREZ VARELA",
+   "s": "DAMARO"
+  },
+  "78368": {
+   "nombre": "CESAR ARMANDO MALDONADO",
+   "s": "DAMARO"
+  },
+  "81410": {
+   "nombre": "CARLOS JUAREZ & FABIOLA DELGADO",
+   "s": "DAMARO"
+  },
+  "82607": {
+   "nombre": "NICOLAS ALVAREZ CANUDAS",
+   "s": "HLC"
+  },
+  "83783": {
+   "nombre": "JONATHAN DAVID ALEJANDRO CERVANTES RICO",
+   "s": "JONPHILIP"
+  },
+  "83787": {
+   "nombre": "EMILIANO OLIVERA MARTIN DEL CAMPO",
+   "s": "HL VENTURE"
+  },
+  "84692": {
+   "nombre": "ALEJANDRA ROJAS & JESUS CHAPINA",
+   "s": "HENKEM"
+  },
+  "85300": {
+   "nombre": "MAXIMO SALVATORE OLVERA",
+   "s": "HL IMPACT"
+  },
+  "85695": {
+   "nombre": "FATIMA AMAIRANY FLANDEZ CRUZ",
+   "s": "ARLISSA"
+  },
+  "85825": {
+   "nombre": "LUCIA ARIAS DOMINGUEZ",
+   "s": "CYCLICO"
+  },
+  "85865": {
+   "nombre": "VICTOR MARTINEZ & ALEJANDRA MEJIA",
+   "s": "FORZA"
+  },
+  "86205": {
+   "nombre": "ALEJANDRO ALCALA AGUIRRE",
+   "s": "HEALTHY"
+  },
+  "86449": {
+   "nombre": "IÑAKI ZUGARRAMURDI CARRILLO DE ALBORNOZ",
+   "s": "CYCLICO"
+  },
+  "87488": {
+   "nombre": "ESTEFANIA GONZALEZ & ALICIA SANTOYO",
+   "s": "ARLISSA"
+  },
+  "87586": {
+   "nombre": "MARIA TERESA LARIOS & MARIO GONZALEZ",
+   "s": "FORZA"
+  },
+  "87698": {
+   "nombre": "OMAR ARIAS REZA",
+   "s": "JONPHILIP"
+  },
+  "87710": {
+   "nombre": "DANIKA SABAG VALENZUELA",
+   "s": "CYCLICO"
+  },
+  "88069": {
+   "nombre": "SANTINO LUCIANO GARCIA OLVERA",
+   "s": "HL IMPACT"
+  },
+  "88111": {
+   "nombre": "IKER BREHM MONDRAGON",
+   "s": "CYCLICO"
+  },
+  "88167": {
+   "nombre": "JORGE REYES NAVARRO",
+   "s": "JONPHILIP"
+  },
+  "88181": {
+   "nombre": "RENATO SOLARES LOPEZ",
+   "s": "HEALTHY"
+  },
+  "88209": {
+   "nombre": "SAUL JASSO REYES",
+   "s": "MEJAB"
+  },
+  "88537": {
+   "nombre": "ALEJANDRO DANIEL ZARAZUA VILLANUEVA",
+   "s": "HL AVANTRA"
+  },
+  "88553": {
+   "nombre": "SOFIA LEYVA CARAPIO",
+   "s": "HL IMPACT"
+  },
+  "89447": {
+   "nombre": "XIMENA MEJIA ARECHIGA",
+   "s": "HL AVANTRA"
+  }
+ },
+ "subterritorios": {
+  "ARLISSA": {
+   "premier": "CHASEP",
+   "lider": "75887",
+   "lider_nombre": "ARMANDO RIVAS ROJAS",
+   "nivel": "BLUE"
+  },
+  "DAMARO": {
+   "premier": "CHASEP",
+   "lider": "29511",
+   "lider_nombre": "RODRIGO CARRASQUEDO & DANY ADARVE",
+   "nivel": "ROYAL"
+  },
+  "FORZA": {
+   "premier": "CHASEP",
+   "lider": "13588",
+   "lider_nombre": "ALEJANDRO SEPULVEDA & CHANTAL GRANADOS",
+   "nivel": "PNL"
+  },
+  "HEALTHY": {
+   "premier": "CHASEP",
+   "lider": "75484",
+   "lider_nombre": "MARCO ANTONIO VINCK SANCHEZ",
+   "nivel": "ROYAL"
+  },
+  "HENKEM": {
+   "premier": "CHASEP",
+   "lider": "70916",
+   "lider_nombre": "EMILIO ANTONIO CASIMIRO & KARLA CEBALLOS",
+   "nivel": "BLUE"
+  },
+  "HL AVANTRA": {
+   "premier": "CHASEP",
+   "lider": "88537",
+   "lider_nombre": "ALEJANDRO DANIEL ZARAZUA VILLANUEVA",
+   "nivel": "BLUE"
+  },
+  "HL IMPACT": {
+   "premier": "CHASEP",
+   "lider": "85300",
+   "lider_nombre": "MAXIMO SALVATORE OLVERA",
+   "nivel": "ROYAL"
+  },
+  "HL VENTURE": {
+   "premier": "CHASEP",
+   "lider": "83787",
+   "lider_nombre": "EMILIANO OLIVERA MARTIN DEL CAMPO",
+   "nivel": "BLUE"
+  },
+  "HLC": {
+   "premier": "CHASEP",
+   "lider": "82607",
+   "lider_nombre": "NICOLAS ALVAREZ CANUDAS",
+   "nivel": "ROYAL"
+  },
+  "MEJAB": {
+   "premier": "MEJAB",
+   "lider": "29365",
+   "lider_nombre": "ABDUL ADRIAN MEJIA CALDERON",
+   "nivel": "PNL"
+  },
+  "CYCLICO": {
+   "premier": "MEJAB",
+   "lider": "28663",
+   "lider_nombre": "JORGE EMILIO FLORES ILLANES",
+   "nivel": "BLUE"
+  },
+  "JONPHILIP": {
+   "premier": "MEJAB",
+   "lider": "83783",
+   "lider_nombre": "JONATHAN DAVID ALEJANDRO CERVANTES RICO",
+   "nivel": "BLUE"
+  }
+ },
+ "avisos": []
+}
