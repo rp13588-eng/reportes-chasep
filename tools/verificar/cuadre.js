@@ -3,7 +3,9 @@
 //   Tablero = lo que calcula el dashboard de Compras (assets/compras/core.js + data/compras/estructura.json)
 //   Portal  = filas crudas del corte del portal Hycite, con la red que trae el propio portal
 //   HyCite  = tools/hycite/data.json (13588 = CHASEP sin MEJAB, 29365 = MEJAB), en dólares enteros
-// Además compara cada corte publicado (data/compras/<id>.json) contra el acumulado de HyCite.
+// Además compara cada corte publicado (data/compras/<id>.json) contra el acumulado de HyCite. Un corte semanal
+// (id AAAA-MM-DD) va a medio mes y HyCite no lo trae: se compara contra el año a la fecha crudo del portal si el
+// corte del portal es el de esa misma fecha; los semanales de fechas anteriores ya se compararon al publicarse.
 //
 // Regla: si una fuente no trae un mes, AVISA y no bloquea. Tablero y portal deben dar lo mismo (±$1).
 // Contra HyCite: hasta $1 es redondeo; de $1 a $5 avisa con las cifras y no bloquea; más de $5 es rojo.
@@ -124,14 +126,32 @@ if (!portal || !portal.compras) {
 const indice = leer(path.join(RAIZ, 'data/compras/index.json'));
 if (indice && indice.periodos) {
   out.push('### Cortes publicados (data/compras) contra el acumulado de HyCite', '',
-    '| Corte | Red | Tablero | HyCite | Diferencia máx. | Resultado |', '|---|---|---:|---:|---:|---|');
+    '| Corte | Red | Tablero | HyCite (o portal, en los semanales) | Diferencia máx. | Resultado |', '|---|---|---:|---:|---:|---|');
   for (const p of indice.periodos) {
     const m = /^(\d{4})-(?:(\d{2})|S([12]))$/.exec(p.id);
+    const semanal = /^\d{4}-\d{2}-\d{2}$/.test(p.id);
     const corte = leer(path.join(RAIZ, p.archivo));
     if (!corte || !corte.dist) { aviso(`No pude leer el corte ${p.id}.`); continue; }
     const n = m ? (m[2] ? Number(m[2]) : Number(m[3]) * 6) : 0;   // meses acumulados desde enero
     for (const [red, idH, nombre] of REDES) {
       const t = Core.totales(Core.filtrar(Core.enriquecer(corte.dist, hoja, portal), { red }));
+      if (semanal) {
+        const Y = portal && portal.fecha_corte === p.id && portal.compras && portal.compras.YTD;
+        if (!Y || !Y.filas) {
+          out.push(`| ${p.id} (${corte.periodo}) | ${nombre} | ${usd(t.a)} (${usd(t.b)}) | — | — | semanal de otra fecha: no se compara |`);
+          continue;
+        }
+        let pa = 0, pb = 0;
+        for (const f of Y.filas) {
+          const d = (portal.distribuidores || {})[String(f[0])];
+          if (d && d.pr === red) { pa += f[1] + f[2]; pb += f[4] + f[5]; }
+        }
+        const [estado, dif] = comparar([[t.a, pa, TOL_PORTAL], [t.b, pb, TOL_PORTAL]]);
+        if (estado === 'DESCUADRE') descuadres.push(`Corte ${p.id} · ${nombre}: tablero ${usd(t.a)} / portal ${usd(pa)} (año anterior ${usd(t.b)} / ${usd(pb)})`);
+        out.push(`| ${p.id} (${corte.periodo}) | ${nombre} | ${usd(t.a)} (${usd(t.b)}) | portal ${usd(pa)} (${usd(pb)}) | $${dif.toFixed(2)} | ${estado} |`);
+        datos.cortes.push({ id: p.id, red, tablero: [t.a, t.b], portal: [pa, pb], estado, dif });
+        continue;
+      }
       const h = m ? filaHycite(m[1], idH) : null;
       let ha = null, hb = null;
       if (!m) aviso(`Corte ${p.id}: no sé qué meses abarca, no lo comparo con HyCite.`);

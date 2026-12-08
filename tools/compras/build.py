@@ -15,6 +15,11 @@ Entrada alternativa SIN Excel: el JSON del portal (hycite-reportes/data/latest.j
   am/bm = solo mercancía. Clasifica con distribuidores{s,c,pr,est,p} del mismo JSON (estructura oficial).
   python3 -I tools/compras/build.py --reclasificar <latest.json> <id>  re-clasifica un corte ya publicado
   (solo filas "SIN CLASIFICAR" y premier): no cambia montos.
+Corte de la semana, sin Excel y sin correo (la usa la tarea programada del lunes):
+  python3 -I tools/compras/build.py --corte-portal [<base>] [--hoy AAAA-MM-DD]
+  Lee lo que publicó el portal (<base>/latest.json y <base>/historial/; por omisión hycite-reportes en GitHub Pages)
+  y arma los cortes que falten: el semanal de esta semana (id = fecha del corte) y los cierres del último mes
+  (id = AAAA-MM). Imprime {"ok", "nuevos": [...], "ultimo_portal", "motivo"}; sin corte nuevo no escribe nada.
 Estructura oficial para el dashboard (sucursal, nivel, sponsor, compañía, subterritorio de cada distribuidor):
   python3 -I tools/compras/build.py --estructura        escribe data/compras/estructura.json desde la hoja
   "DISTRUBUCIONES CHASEP & MEJAB" (solo librería estándar + curl; no necesita pandas ni Excel).
@@ -120,11 +125,12 @@ def clasificar_portal(i, P, nombres=None):
     return "SIN CLASIFICAR", "SIN CLASIFICAR", pr_cad or "SIN CLASIFICAR", est == "baja", False, est
 
 
-def escribir_corte(data, pid, per, per_cmp, fecha, label=None):
-    os.makedirs(os.path.join(ROOT, "data", "compras"), exist_ok=True)
-    out = os.path.join(ROOT, "data", "compras", pid + ".json")
+def escribir_corte(data, pid, per, per_cmp, fecha, label=None, raiz=None):
+    raiz = raiz or ROOT
+    os.makedirs(os.path.join(raiz, "data", "compras"), exist_ok=True)
+    out = os.path.join(raiz, "data", "compras", pid + ".json")
     json.dump(data, open(out, "w"), ensure_ascii=False, indent=1)
-    idx_p = os.path.join(ROOT, "data", "compras", "index.json")
+    idx_p = os.path.join(raiz, "data", "compras", "index.json")
     idx = json.load(open(idx_p)) if os.path.exists(idx_p) else {"periodos": []}
     previo = next((p for p in idx["periodos"] if p.get("id") == pid), None)
     entrada = {"id": pid, "label": label or f"{per} (vs {per_cmp})", "archivo": f"data/compras/{pid}.json",
@@ -191,21 +197,39 @@ def resumen_premier(salida):
     return {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in sorted(r.items())}
 
 
-def main_portal(ruta, pid, fecha):
-    P = cargar_portal(ruta)
+def periodo_portal(P):
+    """-> (año, mes, cierre, día). El cierre de mes trae compras.YTD.periodo = AAAAMM; el corte semanal trae
+    "CURRENT" y su mes es el de fecha_corte (el portal compara contra el mismo tramo, al mismo día, del año anterior)."""
+    periodo = str(((P.get("compras") or {}).get("YTD") or {}).get("periodo") or "")
+    fc = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", str(P.get("fecha_corte") or ""))
+    cierre = P.get("tipo_corte") == "cierre"
+    if re.match(r"^\d{6}$", periodo):
+        return int(periodo[:4]), int(periodo[4:]), cierre, int(fc.group(3)) if fc else None
+    if periodo == "CURRENT" and fc and not cierre:
+        return int(fc.group(1)), int(fc.group(2)), False, int(fc.group(3))
+    sys.exit(f"ERROR: no pude saber el periodo del corte del portal (compras.YTD.periodo = {periodo!r}, "
+             f"fecha_corte = {P.get('fecha_corte')!r}, tipo_corte = {P.get('tipo_corte')!r}).")
+
+
+def id_corte(P):
+    """Id del corte de Compras: AAAA-MM (el mes que cierra) si es cierre; la fecha del corte si es semanal."""
+    y, m, cierre, _ = periodo_portal(P)
+    return f"{y}-{m:02d}" if cierre else str(P["fecha_corte"])
+
+
+def armar_portal(P, pid, fecha):
+    """Corte de Compras (año a la fecha) desde un corte del portal. No escribe nada.
+    -> (data con el formato de data/compras/<id>.json, etiqueta para index.json, resumen para la tarea)."""
     C = P.get("compras") or {}
     Y = C.get("YTD")
     if not Y or not Y.get("filas") or not P.get("distribuidores"):
         sys.exit("ERROR: el JSON no trae compras.YTD.filas o distribuidores. Formato no reconocido.")
-    periodo = str(Y.get("periodo") or "")
-    if not re.match(r"^\d{6}$", periodo):
-        sys.exit(f"ERROR: compras.YTD.periodo no es AAAAMM: {periodo!r}")
-    y, m = int(periodo[:4]), int(periodo[4:])
+    y, m, cierre, dia = periodo_portal(P)
     tramo = MESES[0] if m == 1 else f"{MESES[0]}-{MESES[m-1]}"
-    per, per_cmp = f"{tramo} {y}", f"{tramo} {y-1}"
+    cola = "" if cierre else f" (al {dia} {MESES[m-1]})"
+    per, per_cmp = f"{tramo} {y}{cola}", f"{tramo} {y-1}{cola}"
     avisos = []
-    if P.get("tipo_corte") != "cierre":
-        per += f" (al {P.get('fecha_corte', '')})"
+    if not cierre:
         avisos.append(f"Corte '{P.get('tipo_corte')}' (no es cierre de mes): el último mes va parcial.")
     # validaciones: filas = totales del portal; meses cerrados + mes en curso = año a la fecha
     tot = Y.get("totales") or {}
@@ -243,7 +267,7 @@ def main_portal(ruta, pid, fecha):
     if abs(ta - sa) > 0.05 or abs(tb - sb) > 0.05:
         sys.exit(f"ERROR: el corte ({ta}, {tb}) no cuadra con el portal ({sa}, {sb})")
     fc = P.get("fecha_corte", "")
-    corte = (f"cierre de {MESES_L[m-1].lower()} {y}, extraído el {fc}" if P.get("tipo_corte") == "cierre"
+    corte = (f"cierre de {MESES_L[m-1].lower()} {y}, extraído el {fc}" if cierre
              else f"corte {P.get('tipo_corte', '')} al {fc}")
     nota = (f"Fuente: portal Hycite, compras propias de cada distribuidor (año a la fecha {per} vs {per_cmp}), "
             f"{corte}. Clasificación: estructura oficial DISTRUBUCIONES CHASEP & MEJAB "
@@ -256,13 +280,107 @@ def main_portal(ruta, pid, fecha):
             "nota": nota, "dist": salida}
     T = MESES[0].capitalize() if m == 1 else f"{MESES[0].capitalize()} - {MESES[m-1].capitalize()}"
     T2 = T.replace(" - ", "-")
-    label = f"{T} {y} (vs {T2} {y-1})" + ("" if P.get("tipo_corte") == "cierre" else f" · al {fc}")
-    out = escribir_corte(data, pid, per, per_cmp, fecha, label)
-    print(json.dumps({"ok": True, "fuente": "portal", "distribuidores": len(salida), "total_actual": ta,
-                      "total_anterior": tb, "variacion_pct": round((ta / tb - 1) * 100, 1) if tb else None,
-                      "solo_mercancia": [round(sum(d["am"] for d in salida), 2), round(sum(d["bm"] for d in salida), 2)],
-                      "por_premier": resumen_premier(salida), "sin_clasificar": sin, "premier_sin_resolver": sin_pr,
-                      "avisos": avisos, "archivo": os.path.relpath(out, ROOT)}, ensure_ascii=False))
+    label = f"{T} {y} (vs {T2} {y-1})" + ("" if cierre else f" · al {dia} {MESES[m-1]}")
+    res = {"id": pid, "fecha_corte": fc, "tipo_corte": P.get("tipo_corte", ""), "periodo": per,
+           "periodo_comparativo": per_cmp, "label": label, "distribuidores": len(salida), "total_actual": ta,
+           "total_anterior": tb, "variacion_pct": round((ta / tb - 1) * 100, 1) if tb else None,
+           "solo_mercancia": [round(sum(d["am"] for d in salida), 2), round(sum(d["bm"] for d in salida), 2)],
+           "por_premier": resumen_premier(salida), "sin_clasificar": sin, "premier_sin_resolver": sin_pr,
+           "avisos": avisos, "archivo": f"data/compras/{pid}.json"}
+    return data, label, res
+
+
+def main_portal(ruta, pid, fecha):
+    data, label, res = armar_portal(cargar_portal(ruta), pid, fecha)
+    escribir_corte(data, pid, data["periodo"], data["periodo_comparativo"], fecha, label)
+    print(json.dumps({"ok": True, "fuente": "portal", **res}, ensure_ascii=False))
+
+
+PORTAL_BASE = "https://rp13588-eng.github.io/hycite-reportes/data"
+DIAS_SEMANAL, DIAS_CIERRE = 6, 31
+
+
+def hoy_cdmx(utc=None):
+    """Fecha de hoy en CDMX (UTC-6 todo el año), aunque la máquina esté en UTC."""
+    utc = utc or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    return (utc - datetime.timedelta(hours=6)).date().isoformat()
+
+
+def elegir_cortes(cortes, publicados, hoy):
+    """De los cortes del portal [{fecha, tipo, id}], los que toca publicar hoy, del más viejo al más nuevo:
+    el semanal más reciente de esta semana (hoy y los 6 días anteriores) y los cierres de mes del último mes.
+    Nunca uno ya publicado ni uno con fecha futura."""
+    h = datetime.date.fromisoformat(hoy)
+
+    def edad(c):
+        return (h - datetime.date.fromisoformat(c["fecha"])).days
+
+    cierres = [c for c in cortes if c["tipo"] == "cierre" and 0 <= edad(c) <= DIAS_CIERRE]
+    semanales = sorted((c for c in cortes if c["tipo"] != "cierre" and 0 <= edad(c) <= DIAS_SEMANAL),
+                       key=lambda c: c["fecha"])
+    elegidos, vistos = [], set(publicados)
+    for c in sorted(cierres + semanales[-1:], key=lambda c: c["fecha"]):
+        if c["id"] not in vistos:
+            vistos.add(c["id"]); elegidos.append(c)
+    return elegidos
+
+
+def leer_portal(base, rel):
+    """Un archivo de hycite-reportes/data: `base` puede ser la URL publicada o una carpeta local."""
+    ruta = base.rstrip("/") + "/" + rel
+    try:
+        return cargar_portal(ruta)
+    except Exception as e:
+        raise OSError(f"no pude leer {ruta}: {type(e).__name__}") from e
+
+
+def corte_portal(base=None, hoy=None, raiz=None):
+    """Lo que corre la tarea del lunes: mira qué cortes publicó el portal (CHASEP interno o el cierre de mes),
+    arma los que falten en data/compras/ y los agrega a index.json (el más nuevo queda primero).
+    Si no hay corte nuevo no escribe nada y lo dice en `motivo`. Si un corte no cuadra, no se escribe ninguno."""
+    base, hoy, raiz = base or os.environ.get("COMPRAS_PORTAL_BASE") or PORTAL_BASE, hoy or hoy_cdmx(), raiz or ROOT
+    try:
+        ultimo = leer_portal(base, "latest.json")
+    except OSError as e:
+        sys.exit(f"ERROR: el corte del portal no respondió ({e}). No se publicó nada.")
+    try:
+        indice = leer_portal(base, "historial/index.json")
+    except OSError:
+        indice = []
+    fechas = {str(x.get("fecha")): str(x.get("tipo") or "") for x in indice if isinstance(x, dict) and x.get("fecha")}
+    fechas[str(ultimo.get("fecha_corte"))] = str(ultimo.get("tipo_corte") or "")
+    h = datetime.date.fromisoformat(hoy)
+    cortes, cuerpos = [], {}
+    for f, t in fechas.items():
+        try:
+            edad = (h - datetime.date.fromisoformat(f)).days
+        except ValueError:
+            continue
+        if not 0 <= edad <= DIAS_CIERRE:
+            continue
+        try:
+            P = ultimo if f == ultimo.get("fecha_corte") else leer_portal(base, f"historial/{f}.json")
+        except OSError as e:
+            sys.exit(f"ERROR: {e}. No se publicó nada.")
+        cortes.append({"fecha": f, "tipo": str(P.get("tipo_corte") or t), "id": id_corte(P)})
+        cuerpos[f] = P
+    idx_p = os.path.join(raiz, "data", "compras", "index.json")
+    publicados = {p.get("id") for p in (json.load(open(idx_p))["periodos"] if os.path.exists(idx_p) else [])}
+    armados = [armar_portal(cuerpos[c["fecha"]], c["id"], c["fecha"]) for c in elegir_cortes(cortes, publicados, hoy)]
+    for data, label, res in armados:      # solo se escribe si todos cuadraron
+        escribir_corte(data, res["id"], data["periodo"], data["periodo_comparativo"], data["generado"], label, raiz)
+    r = {"ok": True, "fuente": "portal", "hoy": hoy,
+         "ultimo_portal": {"fecha": ultimo.get("fecha_corte"), "tipo": ultimo.get("tipo_corte")},
+         "nuevos": [res for _, _, res in armados]}
+    if not armados:
+        fu = str(ultimo.get("fecha_corte"))
+        r["motivo"] = (f"El corte del portal del {fu} ya está publicado en Compras." if id_corte(ultimo) in publicados
+                       else f"Esta semana no hay corte nuevo del portal: el último es del {fu}.")
+    return r
+
+
+def main_corte_portal(base, hoy):
+    print(json.dumps(corte_portal(base, hoy), ensure_ascii=False))
 
 
 def main_reclasificar(ruta, pid, fecha):
@@ -338,6 +456,14 @@ def main():
         args = [a for a in args if a != fecha]
     if "--estructura" in sys.argv:
         return main_estructura(fecha)
+    if "--corte-portal" in sys.argv:
+        hoy = None
+        if "--hoy" in sys.argv:
+            hoy = sys.argv[sys.argv.index("--hoy") + 1]
+            args = [a for a in args if a != hoy]
+        if len(args) > 1:
+            sys.exit(__doc__)
+        return main_corte_portal(args[0] if args else None, hoy)
     for modo, fn in (("--portal", main_portal), ("--reclasificar", main_reclasificar)):
         if modo in sys.argv:
             ruta = sys.argv[sys.argv.index(modo) + 1]

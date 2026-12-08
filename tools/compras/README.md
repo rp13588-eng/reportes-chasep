@@ -26,6 +26,27 @@ python3 -I tools/compras/build.py --portal /ruta/hycite-reportes/data/latest.jso
 - Clasifica con `distribuidores{s,c,pr,est,p}` del mismo JSON (estructura oficial cruzada con la hoja). Bajas sin compras en
   ningún año se omiten. Valida que la suma de filas = totales del portal (±1 USD) y que meses cerrados + mes en curso = YTD.
 - Imprime totales, variación y el reparto por premier (CHASEP / MEJAB).
+- Acepta cierres de mes (`compras.YTD.periodo` = AAAAMM) y cortes semanales (`"CURRENT"`: el mes sale de `fecha_corte`
+  y el periodo dice hasta qué día llega en los dos años, p. ej. "ene-dic 2026 (al 7 dic)" vs "ene-dic 2025 (al 7 dic)").
+
+## Corte de la semana (lo que corre la tarea del lunes 17:52; sin correo ni Excel)
+```
+python3 -I tools/compras/build.py --corte-portal            # hoy = fecha de CDMX
+python3 -I tools/compras/build.py --corte-portal <base> --hoy 2026-12-14    # <base> = URL o carpeta con latest.json e historial/
+```
+- Fuente: lo que ya publicó la tarea "CHASEP interno" (lunes 9:28) o el cierre de mes en
+  `https://rp13588-eng.github.io/hycite-reportes/data/` (`latest.json`, `historial/index.json`, `historial/<fecha>.json`).
+  No abre el portal ni pide sesión: usa la misma entrada de Alejandro de la mañana.
+- Publica lo que falte en `data/compras/`: el corte semanal más reciente de esta semana (hoy y los 6 días anteriores;
+  id = `AAAA-MM-DD` del corte) y los cierres de mes de los últimos 31 días (id = `AAAA-MM`, el mes que cierra).
+  Del más viejo al más nuevo, así el más nuevo queda primero en `index.json` y es el que abre el dashboard.
+- Mismo formato de `data/compras/<id>.json` e `index.json` que los demás cortes. Año a la fecha, mercancía + premiums
+  (`a/b`) y solo mercancía (`am/bm`); es la misma cifra que el periodo "Año a la fecha" del dashboard.
+- Imprime un JSON: `nuevos` (uno por corte: `id`, `fecha_corte`, `tipo_corte`, `periodo`, `total_actual`,
+  `total_anterior`, `variacion_pct`, `por_premier`, `archivo`…), `ultimo_portal` y, si no hay nada nuevo, `motivo`.
+- Lunes sin corte nuevo (no hubo sesión en el portal): `nuevos` vacío, no escribe nada y termina en 0. No es falla.
+- Si el portal no responde o un corte no cuadra con sus totales (±1 USD): ERROR y no se escribe ninguno.
+- Correrlo dos veces no duplica nada: lo ya publicado no se repite.
 
 Re-clasificar un corte ya publicado (solo filas "SIN CLASIFICAR"; montos intactos):
 ```
@@ -76,7 +97,8 @@ python3 -I tools/compras/build.py --estructura
 - "Semana" es el único periodo que necesita internet (lee `hycite-reportes/data/historial/`); sin conexión lo avisa.
 - Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` saca el PDF con el
   mismo guion que la tarea (tabla completa y títulos en cada hoja), abre una vista desde su link, saca el PDF de esa
-  vista y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite.
+  vista y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite. Un corte semanal publicado se cuadra contra el
+  año a la fecha del corte del portal de su misma fecha (HyCite no trae medio mes).
 - Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
   `tests/fixtures/` guarda dos cortes reales del portal (cierre de noviembre y semanal del 7-dic-2026), reducidos a
   compras y estructura, para comprobar que el año a la fecha del cierre es idéntico al corte oficial `2026-11`.
