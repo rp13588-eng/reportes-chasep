@@ -152,6 +152,218 @@
     return [g, ...resto].sort((x, y) => y.a - x.a);
   }
 
-  return { SIN_SUC, SIN_NIV, REDES, RANGO, DIMS, conMov, esNuevo, enriquecer, filtrar, totales, opciones, podar,
-           agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo };
+  // ================================================================== periodos desde el corte del portal
+  // Fuente: hycite-reportes/data/latest.json y data/historial/<fecha>.json ("CHASEP interno").
+  // Cada fila del portal es [id, M, P, X, pM, pP, pX]: mercancía, premiums y misceláneos del periodo, y lo mismo
+  // del año anterior. Igual que el corte oficial (tools/compras/build.py): a = M + P, am = M; X no se suma.
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const RAIZ_CHASEP = '13588', RAIZ_MEJAB = '29365';
+  const SIN_CLAS = 'SIN CLASIFICAR';
+  const r2 = x => Number(x.toFixed(2));
+  const esAAAAMM = v => /^\d{6}$/.test(v || '');
+  const partes = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; };
+  const diaMes = f => { const p = partes(f); return p ? p.d + ' ' + MESES[p.m - 1] : String(f || ''); };
+  const fechaCorta = f => { const p = partes(f); return p ? diaMes(f) + ' ' + p.y : String(f || ''); };
+
+  function premierPorCadena(id, D, campo) {
+    const vistos = new Set();
+    let cur = id;
+    while (cur && !vistos.has(cur)) {
+      if (cur === RAIZ_MEJAB) return 'MEJAB';
+      if (cur === RAIZ_CHASEP) return 'CHASEP';
+      vistos.add(cur);
+      cur = (D[cur] || {})[campo] || '';
+    }
+    return null;
+  }
+
+  // Subterritorio, compañía, red, líder y baja de un distribuidor: primero la hoja oficial
+  // (data/compras/estructura.json), luego la estructura del corte del portal (bajas que ya no están en la hoja).
+  function clasificar(id, hoja, portal) {
+    const H = (hoja && hoja.distribuidores) || {};
+    const P = (portal && portal.distribuidores) || {};
+    const h = H[id], p = P[id];
+    const nm = String((p && (p.pn || p.n)) || (h && h.n) || id).trim().toUpperCase();
+    const cadena = () => premierPorCadena(id, P, 'p') || premierPorCadena(id, H, 'sp');
+    const x = h && h.s ? h : (p && p.s ? p : null);
+    if (!x) {
+      const est = (h || p || {}).est || '';
+      return { nm, st: SIN_CLAS, co: SIN_CLAS, pr: (h || p ? cadena() : null) || SIN_CLAS, bj: est === 'baja', ld: false, est };
+    }
+    const c = x.c || id;
+    const est = x.est || 'activo';
+    const fuentes = x === h ? [hoja, portal] : [portal, hoja];
+    let co = '';
+    for (const f of fuentes) {
+      if (co || !f) continue;
+      co = ((f.companias || {})[c] || {}).nombre || ((f.distribuidores || {})[c] || {}).n || '';
+    }
+    return { nm, st: x.s, co: String(co || c).trim().toUpperCase(), pr: x.pr || cadena() || SIN_CLAS,
+             bj: est === 'baja', ld: c === id && est === 'activo', est };
+  }
+
+  // Meses que trae un corte: los cerrados (compras.meses) y el mes del corte (compras.MTD), que va parcial
+  // salvo en el corte de cierre.
+  function mesesDisponibles(portal) {
+    const C = (portal && portal.compras) || {};
+    const lista = Object.keys(C.meses || {}).filter(esAAAAMM).map(k => ({ k, anio: +k.slice(0, 4), mes: +k.slice(4), parcial: false }));
+    const M = C.MTD;
+    if (M && M.filas) {
+      const cerrado = esAAAAMM(M.periodo);
+      const k = cerrado ? M.periodo : String(portal.fecha_corte || '').slice(0, 7).replace('-', '');
+      if (esAAAAMM(k) && !lista.some(x => x.k === k)) {
+        lista.push({ k, anio: +k.slice(0, 4), mes: +k.slice(4), parcial: !cerrado, mtd: true, al: portal.fecha_corte });
+      }
+    }
+    return lista.sort((x, y) => x.k.localeCompare(y.k));
+  }
+
+  function rangoMeses(lista, desde, hasta) {
+    const [a, b] = desde <= hasta ? [desde, hasta] : [hasta, desde];
+    return lista.map(x => x.k).filter(k => k >= a && k <= b);
+  }
+
+  // "nov 2026", "ene-mar 2026", "ene + mar 2026"; con el mes en curso agrega "(al 7 dic)". delta = -1: año anterior.
+  function etiquetaMeses(lista, claves, delta) {
+    const sel = lista.filter(x => claves.includes(x.k));
+    if (!sel.length) return '';
+    const d = delta || 0;
+    const parcial = sel.find(x => x.parcial);
+    const cola = parcial ? ' (al ' + diaMes(parcial.al) + ')' : '';
+    const unAnio = sel.every(x => x.anio === sel[0].anio);
+    if (!unAnio) return sel.map(x => MESES[x.mes - 1] + ' ' + (x.anio + d)).join(' + ') + cola;
+    const seguido = sel.every((x, i) => i === 0 || x.mes === sel[i - 1].mes + 1);
+    const txt = sel.length === 1 ? MESES[sel[0].mes - 1]
+      : seguido ? MESES[sel[0].mes - 1] + '-' + MESES[sel[sel.length - 1].mes - 1]
+      : sel.map(x => MESES[x.mes - 1]).join(' + ');
+    return txt + ' ' + (sel[0].anio + d) + cola;
+  }
+
+  function acumular(listas, signo, mapa) {
+    const m = mapa || new Map();
+    const s = signo || 1;
+    for (const filas of listas) {
+      for (const r of filas || []) {
+        const id = String(r[0]);
+        const x = m.get(id) || { am: 0, ap: 0, bm: 0, bp: 0 };
+        x.am += s * (r[1] || 0); x.ap += s * (r[2] || 0); x.bm += s * (r[4] || 0); x.bp += s * (r[5] || 0);
+        m.set(id, x);
+      }
+    }
+    return m;
+  }
+
+  // Año al que corresponde el acumulado (YTD) de un corte: el del periodo si es cierre, si no el de la fecha.
+  function anioYTD(portal) {
+    const per = ((portal.compras || {}).YTD || {}).periodo;
+    if (esAAAAMM(per)) return { y: +per.slice(0, 4), m: +per.slice(4), cerrado: true };
+    const p = partes(portal.fecha_corte);
+    return p ? { y: p.y, m: p.m, cerrado: false } : null;
+  }
+
+  // Filas con el formato del corte: una por distribuidor con compras en el periodo, más los vigentes en cero.
+  // Una baja sin compras en ningún año del periodo no aparece. "Nuevo" se decide con el año a la fecha.
+  function armarFilas(mapa, portal, hoja) {
+    const baseAnual = new Map((portal.compras.YTD.filas || []).map(r => [String(r[0]), (r[4] || 0) + (r[5] || 0)]));
+    const ids = new Set(mapa.keys());
+    for (const src of [hoja, portal]) for (const id of Object.keys((src && src.distribuidores) || {})) ids.add(id);
+    const dist = [];
+    for (const id of ids) {
+      const c = clasificar(id, hoja, portal);
+      const x = mapa.get(id);
+      if (!x && (c.bj || c.st === SIN_CLAS)) continue;
+      const m = x || { am: 0, ap: 0, bm: 0, bp: 0 };
+      const a = r2(m.am + m.ap), b = r2(m.bm + m.bp);
+      if (a === 0 && b === 0 && c.bj) continue;
+      dist.push({ id, nm: c.nm, st: c.st, co: c.co, pr: c.pr, ld: c.ld, bj: c.bj, a, b, am: r2(m.am), bm: r2(m.bm),
+                  nv: c.est === 'nuevo' || ((baseAnual.get(id) || 0) === 0 && !c.bj) });
+    }
+    return dist.sort((x, y) => y.a - x.a);
+  }
+
+  // sel = { tipo: 'ytd' } | { tipo: 'meses', meses: ['AAAAMM', …] } | { tipo: 'semana' } (necesita el corte anterior).
+  // Devuelve un corte con el mismo formato que data/compras/<id>.json, o { error } si no se puede armar.
+  function periodoPortal(portal, sel, hoja, anterior) {
+    const C = portal && portal.compras;
+    if (!C || !C.YTD || !C.YTD.filas || !portal.distribuidores) return { error: 'El corte del portal no trae compras.' };
+    const corte = 'portal Hycite · corte del ' + fechaCorta(portal.fecha_corte) + (portal.tipo_corte === 'cierre' ? ' (cierre de mes)' : '');
+    let mapa, periodo, comparativo, fuente = corte;
+    if (sel.tipo === 'ytd') {
+      const y = anioYTD(portal);
+      if (!y) return { error: 'El corte del portal no trae fecha.' };
+      const tramo = (y.m === 1 ? MESES[0] : MESES[0] + '-' + MESES[y.m - 1]);
+      const cola = y.cerrado ? '' : ' (al ' + diaMes(portal.fecha_corte) + ')';
+      mapa = acumular([C.YTD.filas]);
+      periodo = tramo + ' ' + y.y + cola;
+      comparativo = tramo + ' ' + (y.y - 1) + cola;
+    } else if (sel.tipo === 'meses') {
+      const lista = mesesDisponibles(portal);
+      const claves = (sel.meses || []).filter(k => lista.some(x => x.k === k));
+      if (!claves.length) return { error: 'Elige al menos un mes.' };
+      mapa = acumular(claves.map(k => (lista.find(x => x.k === k).mtd ? C.MTD.filas : C.meses[k])));
+      periodo = etiquetaMeses(lista, claves);
+      comparativo = etiquetaMeses(lista, claves, -1);
+    } else if (sel.tipo === 'semana') {
+      const yA = anioYTD(portal);
+      const yB = anterior && anterior.compras && anterior.compras.YTD && anioYTD(anterior);
+      if (!yA || !yB) return { error: 'Falta el corte anterior para calcular la semana.' };
+      if (yA.y === yB.y) {
+        mapa = acumular([anterior.compras.YTD.filas], -1, acumular([C.YTD.filas]));
+      } else if (yA.y === yB.y + 1 && yB.cerrado && yB.m === 12) {
+        mapa = acumular([C.YTD.filas]);   // el corte anterior cerró el año: lo acumulado del año nuevo es la semana
+      } else {
+        return { error: 'El corte anterior (' + fechaCorta(anterior.fecha_corte) + ') es de otro año: la semana no se puede calcular.' };
+      }
+      const pa = partes(anterior.fecha_corte), pb = partes(portal.fecha_corte);
+      periodo = (pa.y === pb.y ? diaMes(anterior.fecha_corte) : fechaCorta(anterior.fecha_corte)) + ' → ' + fechaCorta(portal.fecha_corte);
+      comparativo = 'mismas fechas de ' + (pb.y - 1);
+      fuente = 'portal Hycite · corte del ' + fechaCorta(portal.fecha_corte) + ' menos corte del ' + fechaCorta(anterior.fecha_corte);
+    } else {
+      return { error: 'Periodo no reconocido.' };
+    }
+    return { periodo, periodo_comparativo: comparativo, generado: portal.fecha_corte, fuente,
+             conceptos: { MP: 'Mercancía + premiums', M: 'Solo mercancía' }, dist: armarFilas(mapa, portal, hoja) };
+  }
+
+  // Pares de cortes consecutivos del historial del portal: [{ actual, anterior, dias, etq }], el más reciente primero.
+  function semanas(indice) {
+    const fechas = [...new Set((indice || []).map(x => x && x.fecha).filter(f => partes(f)))].sort().reverse();
+    const out = [];
+    for (let i = 0; i + 1 < fechas.length; i++) {
+      const actual = fechas[i], anterior = fechas[i + 1];
+      const dias = Math.round((Date.parse(actual) - Date.parse(anterior)) / 864e5);
+      const mismo = partes(actual).y === partes(anterior).y;
+      out.push({ actual, anterior, dias,
+                 etq: (mismo ? diaMes(anterior) : fechaCorta(anterior)) + ' → ' + fechaCorta(actual) + ' (' + dias + (dias === 1 ? ' día)' : ' días)') });
+    }
+    return out;
+  }
+
+  // Avisos si las filas del portal no cuadran con sus propios totales (±1 USD) o si los meses cerrados más el
+  // mes en curso no dan el año a la fecha (±5 USD). Lista vacía = todo cuadra. No corrige nada.
+  function validarPortal(portal) {
+    const C = (portal && portal.compras) || {};
+    const usd = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const sumar = filas => (filas || []).reduce((s, r) => { s.a += (r[1] || 0) + (r[2] || 0); s.b += (r[4] || 0) + (r[5] || 0); return s; }, { a: 0, b: 0 });
+    const avisos = [];
+    for (const [k, nombre] of [['YTD', 'Año a la fecha'], ['MTD', 'Mes del corte']]) {
+      const x = C[k];
+      if (!x || !x.filas || !x.totales) continue;
+      const s = sumar(x.filas), t = x.totales;
+      const ta = (t.M || 0) + (t.P || 0), tb = (t.pM || 0) + (t.pP || 0);
+      if (Math.abs(s.a - ta) > 1) avisos.push(nombre + ': la suma de distribuidores (' + usd(s.a) + ') no cuadra con el total del portal (' + usd(ta) + ').');
+      if (Math.abs(s.b - tb) > 1) avisos.push(nombre + ', año anterior: la suma de distribuidores (' + usd(s.b) + ') no cuadra con el total del portal (' + usd(tb) + ').');
+    }
+    const meses = Object.values(C.meses || {});
+    if (meses.length && C.MTD && C.MTD.filas && C.YTD && C.YTD.filas) {
+      const y = sumar(C.YTD.filas);
+      const m = meses.concat([C.MTD.filas]).map(sumar).reduce((s, x) => ({ a: s.a + x.a, b: s.b + x.b }), { a: 0, b: 0 });
+      if (Math.abs(m.a - y.a) > 5) avisos.push('Meses cerrados + mes del corte (' + usd(m.a) + ') no dan el año a la fecha (' + usd(y.a) + ').');
+    }
+    return avisos;
+  }
+
+  return { SIN_SUC, SIN_NIV, REDES, RANGO, DIMS, MESES, conMov, esNuevo, enriquecer, filtrar, totales, opciones, podar,
+           agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo,
+           clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes };
 });

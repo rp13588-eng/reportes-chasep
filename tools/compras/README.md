@@ -49,4 +49,15 @@ python3 -I tools/compras/build.py --estructura
 - Redes: CHASEP Global = todo; CHASEP = todo menos la red MEJAB (incluye Healthy); MEJAB = MEJAB + Cyclico + Jonphilip.
 - Contrato con la tarea del lunes: `<select id="fPeriodo">` con `value` = `data/compras/<id>.json`, y la página abre
   en la vista general del primer corte de `index.json` (lo usan el script de PDF de la tarea y `captura.py`).
+- Periodos: el selector trae dos grupos. "Cortes publicados" = `data/compras/index.json` (lo que genera la tarea).
+  "Portal Hycite" = se lee en vivo del corte de CHASEP interno (`hycite-reportes/data/latest.json` y
+  `data/historial/`), sin tocar `data/compras/`: semana (acumulado de un corte menos el del corte anterior, con las
+  dos fechas), mes, varios meses sumados, rango de mes a mes y año a la fecha; siempre contra el mismo tramo del año
+  anterior. Monto = mercancía + premiums (o solo mercancía), igual que el corte oficial; misceláneos no se suman.
+- Clasificación de esas filas: `estructura.json` primero y la estructura del corte del portal para quien no esté en la
+  hoja. Los vigentes sin compras en el periodo salen en cero; una baja sin compras no sale. "Nuevo" se decide con el
+  año a la fecha. Si las filas del portal no cuadran con sus totales (±1 USD) el dashboard lo avisa; no corrige nada.
+- Los valores `portal:…` del selector no son archivos: la tarea solo debe elegir valores `data/compras/<id>.json`.
 - Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
+  `tests/fixtures/` guarda dos cortes reales del portal (cierre de noviembre y semanal del 7-dic-2026), reducidos a
+  compras y estructura, para comprobar que el año a la fecha del cierre es idéntico al corte oficial `2026-11`.

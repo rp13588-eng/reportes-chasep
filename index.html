@@ -122,6 +122,15 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .chip:hover { background: var(--band); color: #fff; }
 .chip:hover span { color: #C8D4EE; }
 .filters .nota { flex: 1 1 100%; margin: 0; font-size: 12px; color: var(--ink2); }
+.filters .nota.aviso { color: var(--bad); font-weight: 600; }
+/* Periodos del portal: meses que se suman */
+.meses { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+.mes-pill { border: 0; border-radius: 999px; padding: 8px 13px; min-height: 36px; font: 600 13px var(--body); color: var(--ink); background: var(--chip); cursor: pointer; }
+.mes-pill:hover { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--line); }
+.mes-pill[aria-pressed=true] { background: var(--band); color: #fff; }
+.mes-pill:focus-visible, .filters select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* PDF de la tarea: el ranking empieza en hoja nueva, con su encabezado junto a las filas */
+#cardRanking { break-before: page; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* KPIs */
@@ -290,6 +299,26 @@ footer {
       <label for="fPeriodo">Periodo</label>
       <select id="fPeriodo"></select>
     </div>
+    <div class="field" id="fieldSemana" hidden>
+      <label for="fSemana">Semana (corte − corte anterior)</label>
+      <select id="fSemana"></select>
+    </div>
+    <div class="field" id="fieldMes" hidden>
+      <label for="fMes">Mes</label>
+      <select id="fMes"></select>
+    </div>
+    <div class="field wide" id="fieldMeses" hidden>
+      <span class="lbl" id="lMeses">Meses que se suman</span>
+      <div class="meses" id="mesesPills" role="group" aria-labelledby="lMeses"></div>
+    </div>
+    <div class="field" id="fieldDesde" hidden>
+      <label for="fDesde">Desde</label>
+      <select id="fDesde"></select>
+    </div>
+    <div class="field" id="fieldHasta" hidden>
+      <label for="fHasta">Hasta</label>
+      <select id="fHasta"></select>
+    </div>
     <div class="field">
       <label for="fRed">Red</label>
       <select id="fRed">
@@ -328,6 +357,7 @@ footer {
     <button class="btn" id="btnReset" type="button">Limpiar filtros</button>
     <div class="chips" id="chips" hidden></div>
     <p class="nota" id="notaEstructura" hidden></p>
+    <p class="nota" id="notaPeriodo" hidden></p>
   </div>
 
   <div class="kpis" id="kpiCards"></div>
@@ -357,7 +387,7 @@ footer {
     </div>
   </div>
 
-  <div class="panel card">
+  <div class="panel card" id="cardRanking">
     <h3>Ranking de distribuidores</h3>
     <div class="count-pill" id="countPill"></div>
     <div class="tablewrap">
@@ -383,7 +413,7 @@ footer {
 
 <footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
-<script src="assets/compras/core.js?v=20261207"></script>
+<script src="assets/compras/core.js?v=20261207b"></script>
 <script>
 const REPO_BASE = '.';
 const Core = window.ComprasCore;
@@ -471,27 +501,33 @@ async function loadManifest() {
   } catch (e) {
     manifest = null;
   }
+  // Contrato con la tarea de Compras: #fPeriodo es un <select> y cada corte publicado es una opción cuyo valor
+  // es su archivo (data/compras/<id>.json). Los periodos del portal van en otro grupo, con valores "portal:…".
   const sel = document.getElementById('fPeriodo');
   sel.innerHTML = '';
+  const grupo = document.createElement('optgroup');
+  grupo.label = 'Cortes publicados';
+  sel.appendChild(grupo);
   if (manifest && manifest.periodos && manifest.periodos.length) {
     manifest.periodos.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.archivo;
       opt.textContent = p.label;
-      sel.appendChild(opt);
+      grupo.appendChild(opt);
     });
   } else {
     const opt = document.createElement('option');
     opt.value = 'data/compras/2026-S1.json';
     opt.textContent = 'Ene - Jun 2026 (vs Ene-Jun 2025)';
-    sel.appendChild(opt);
+    grupo.appendChild(opt);
   }
 }
 
 // ------------------------------------------------------------------ estructura oficial (sucursal y nivel)
 // 1) data/compras/estructura.json = hoja DISTRUBUCIONES CHASEP & MEJAB (la exporta build.py --estructura).
 // 2) estructura del corte del portal (hycite-reportes): para las bajas que ya no están en la hoja.
-const PORTAL_URL = 'https://rp13588-eng.github.io/hycite-reportes/data/latest.json';
+const PORTAL_BASE = 'https://rp13588-eng.github.io/hycite-reportes/data/';
+const PORTAL_URL = PORTAL_BASE + 'latest.json';
 let ESTRUCTURA = null;
 let PORTAL = null;
 let ROWS = [];   // filas del corte (con el concepto elegido) + sucursal y nivel
@@ -534,9 +570,22 @@ async function loadEstructura() {
   nota.hidden = false;
 }
 
-async function loadPeriodData(path) {
-  const res = await fetch(REPO_BASE + '/' + path, {cache: 'no-store'});
-  RAW = await res.json();
+// ------------------------------------------------------------------ periodos
+// Cortes publicados (data/compras/<id>.json, los genera la tarea) y periodos leídos del corte del portal:
+// semana, mes, varios meses, rango de mes a mes y año a la fecha. Los montos salen tal cual de la fuente.
+const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const PER = { meses: [], lista: [], indice: null, cortes: {}, turno: 0 };
+const CAMPOS_PERIODO = { semana: ['fieldSemana'], mes: ['fieldMes'], meses: ['fieldMeses'], rango: ['fieldDesde', 'fieldHasta'], ytd: [] };
+
+function notaPeriodo(txt, aviso) {
+  const n = document.getElementById('notaPeriodo');
+  n.textContent = txt || '';
+  n.hidden = !txt;
+  n.classList.toggle('aviso', !!aviso);
+}
+
+function usarCorte(raw) {
+  RAW = raw;
   document.getElementById('badgePeriodo').textContent = RAW.periodo + ' vs ' + RAW.periodo_comparativo;
   const conceptos = RAW.conceptos && RAW.dist.length && RAW.dist.every(d => d.am !== undefined && d.bm !== undefined);
   document.getElementById('fieldConcepto').hidden = !conceptos;
@@ -545,6 +594,119 @@ async function loadPeriodData(path) {
   document.getElementById('footerNote').textContent = foot;
   setConcepto();
   applyFilters();
+}
+
+function mostrarCamposPeriodo(tipo) {
+  const visibles = CAMPOS_PERIODO[tipo] || [];
+  Object.values(CAMPOS_PERIODO).flat().forEach(id => { document.getElementById(id).hidden = !visibles.includes(id); });
+}
+
+async function loadPeriodData(valor) {
+  const turno = ++PER.turno;
+  if (valor.startsWith('portal:')) return loadPortalPeriod(valor.slice(7), turno);
+  mostrarCamposPeriodo(null);
+  notaPeriodo('');
+  const res = await fetch(REPO_BASE + '/' + valor, {cache: 'no-store'});
+  const raw = await res.json();
+  if (turno === PER.turno) usarCorte(raw);
+}
+
+const nombreMes = x => MESES_L[x.mes - 1] + ' ' + x.anio + (x.parcial ? ' (al ' + Core.diaMes(x.al) + ')' : '');
+
+// Agrega al selector de periodo lo que se puede leer del corte del portal y llena sus controles
+function prepararPortal() {
+  const sel = document.getElementById('fPeriodo');
+  const grupo = document.createElement('optgroup');
+  PER.lista = PORTAL && PORTAL.compras ? Core.mesesDisponibles(PORTAL) : [];
+  const hay = PER.lista.length > 0 && PORTAL.compras.YTD;
+  grupo.label = hay ? 'Portal Hycite · corte del ' + fechaCorta(PORTAL.fecha_corte) : 'Portal Hycite · no disponible';
+  const tipos = [['semana', 'Semana (corte − corte anterior)'], ['mes', 'Mes'], ['meses', 'Varios meses sumados'],
+                 ['rango', 'Rango de mes a mes'], ['ytd', 'Año a la fecha vs año pasado']];
+  tipos.forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = 'portal:' + v;
+    o.textContent = t;
+    o.disabled = !hay;
+    grupo.appendChild(o);
+  });
+  sel.appendChild(grupo);
+  if (!hay) return;
+
+  const cerrados = PER.lista.filter(x => !x.parcial);
+  const ultimo = (cerrados[cerrados.length - 1] || PER.lista[PER.lista.length - 1]).k;
+  const opciones = orden => orden.map(x => `<option value="${x.k}">${esc(nombreMes(x))}</option>`).join('');
+  const fMes = document.getElementById('fMes'), fDesde = document.getElementById('fDesde'), fHasta = document.getElementById('fHasta');
+  fMes.innerHTML = opciones([...PER.lista].reverse());
+  fDesde.innerHTML = fHasta.innerHTML = opciones(PER.lista);
+  fMes.value = ultimo;
+  fDesde.value = PER.lista[0].k;
+  fHasta.value = ultimo;
+  PER.meses = cerrados.slice(-2).map(x => x.k);
+  if (!PER.meses.length) PER.meses = [ultimo];
+  const pills = document.getElementById('mesesPills');
+  pills.innerHTML = PER.lista.map(x =>
+    `<button type="button" class="mes-pill" data-k="${x.k}" aria-pressed="${PER.meses.includes(x.k)}" title="${esc(nombreMes(x))}">${Core.MESES[x.mes - 1]}${x.parcial ? ' (al ' + Core.diaMes(x.al) + ')' : ''}</button>`).join('');
+  pills.addEventListener('click', e => {
+    const b = e.target.closest('.mes-pill');
+    if (!b) return;
+    const k = b.dataset.k;
+    PER.meses = PER.meses.includes(k) ? PER.meses.filter(m => m !== k) : [...PER.meses, k];
+    b.setAttribute('aria-pressed', String(PER.meses.includes(k)));
+    recargarPeriodo();
+  });
+  ['fSemana', 'fMes', 'fDesde', 'fHasta'].forEach(id => document.getElementById(id).addEventListener('change', recargarPeriodo));
+}
+
+function recargarPeriodo() {
+  return loadPeriodData(document.getElementById('fPeriodo').value);
+}
+
+async function leerCortePortal(fecha) {
+  if (PORTAL && PORTAL.fecha_corte === fecha) return PORTAL;
+  if (!PER.cortes[fecha]) PER.cortes[fecha] = await leerJSON(PORTAL_BASE + 'historial/' + fecha + '.json', 20000);
+  return PER.cortes[fecha];
+}
+
+function sinDatos(mensaje, fuente) {
+  usarCorte({ periodo: 'Sin datos', periodo_comparativo: '—', fuente: fuente || 'portal Hycite', dist: [] });
+  notaPeriodo(mensaje, true);
+}
+
+async function loadPortalPeriod(tipo, turno) {
+  mostrarCamposPeriodo(tipo);
+  let corte = PORTAL, anterior = null, sel, nota = '';
+  if (tipo === 'semana') {
+    const fSem = document.getElementById('fSemana');
+    if (!PER.indice) {
+      notaPeriodo('Leyendo los cortes del portal…');
+      PER.indice = await leerJSON(PORTAL_BASE + 'historial/index.json', 15000);
+      if (turno !== PER.turno) return;
+      const pares = Core.semanas(PER.indice || []);
+      fSem.innerHTML = pares.map(x => `<option value="${x.actual}|${x.anterior}">${esc(x.etq)}</option>`).join('');
+    }
+    if (!fSem.value) { PER.indice = null; return sinDatos('No pude leer el historial de cortes del portal: la semana no está disponible.'); }
+    const [fa, fb] = fSem.value.split('|');
+    notaPeriodo('Leyendo los cortes del ' + fechaCorta(fb) + ' y del ' + fechaCorta(fa) + '…');
+    [corte, anterior] = await Promise.all([leerCortePortal(fa), leerCortePortal(fb)]);
+    if (turno !== PER.turno) return;
+    if (!corte || !anterior) return sinDatos('No pude leer uno de los dos cortes del portal (' + fechaCorta(fb) + ' / ' + fechaCorta(fa) + ').');
+    sel = { tipo: 'semana' };
+    nota = 'Semana = acumulado del año al corte del ' + fechaCorta(fa) + ' menos el acumulado al corte del ' + fechaCorta(fb) + '.';
+  } else if (tipo === 'ytd') {
+    sel = { tipo: 'ytd' };
+  } else {
+    const claves = tipo === 'mes' ? [document.getElementById('fMes').value]
+      : tipo === 'rango' ? Core.rangoMeses(PER.lista, document.getElementById('fDesde').value, document.getElementById('fHasta').value)
+      : PER.meses;
+    sel = { tipo: 'meses', meses: claves };
+    const parcial = PER.lista.find(x => x.parcial && claves.includes(x.k));
+    if (parcial) nota = MESES_L[parcial.mes - 1] + ' va al ' + fechaCorta(parcial.al) + ' (mes en curso); el año anterior, a la misma fecha.';
+  }
+  const r = Core.periodoPortal(corte, sel, ESTRUCTURA, anterior);
+  if (r.error) return sinDatos(r.error);
+  const avisos = Core.validarPortal(corte).concat(anterior ? Core.validarPortal(anterior) : []);
+  usarCorte(r);
+  notaPeriodo(avisos.length ? 'Aviso del portal: ' + avisos.join(' ') : nota, avisos.length > 0);
 }
 
 // Mercancía + premiums (a/b) o solo mercancía (am/bm), si el corte lo trae
@@ -904,6 +1066,7 @@ window.addEventListener('beforeprint', () => {
 
 (async function init() {
   await Promise.all([loadManifest(), loadEstructura()]);
+  prepararPortal();
   const initial = manifest && manifest.periodos && manifest.periodos.length
     ? manifest.periodos[0].archivo
     : 'data/compras/2026-S1.json';
