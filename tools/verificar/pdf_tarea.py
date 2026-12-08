@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""PDF del dashboard de Compras con el MISMO guion que usa la tarea del lunes, y revisión del resultado.
+"""La página de Compras por dentro: cada corte publicado con el guion de RESPALDO de la tarea (el que usa si
+captura.py falla), un corte que no carga, las vistas guardadas, un periodo del portal y la vista por link.
+Lo que la tarea manda normalmente en su tarjeta (captura.py y HTML sin internet) lo revisa tarjeta_tarea.py.
 
-Lo llama tools/verificar.sh (niveles completo y publicado). Por cada corte de data/compras/index.json:
-  1. abre la página, elige el corte en #fPeriodo, espera 4 s y saca el PDF igual que la tarea
+Lo llama tools/verificar.sh (niveles completo y publicado). Por cada uno de los cortes más nuevos de
+data/compras/index.json (VERIFICAR_CORTES, por omisión 3):
+  1. abre la página, elige el corte en #fPeriodo, espera 4 s y saca el PDF igual que el guion de respaldo
      (Letter horizontal, fondo impreso, margen 8 mm, escala 0.7, medio "screen");
   2. lee las tarjetas en pantalla y revisa el PDF: periodo correcto, total igual a la suma del corte,
      "Ranking de distribuidores" presente, sin errores de consola;
@@ -21,6 +24,9 @@ import sys
 import urllib.request
 
 from playwright.async_api import async_playwright
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tarjeta_tarea import cortes_a_revisar  # noqa: E402
 
 try:
     import fitz  # PyMuPDF
@@ -65,7 +71,7 @@ def faltan_en_pdf(ids, texto):
 
 
 async def pdf_de_la_tarea(navegador, url, archivo, out, errores):
-    """Guion de la tarea de Compras, sin cambios; solo se agrega la lectura de las tarjetas antes del PDF."""
+    """Guion de respaldo de la tarea de Compras, sin cambios; solo se agrega la lectura de las tarjetas antes del PDF."""
     pg = await navegador.new_page(viewport={"width": 1280, "height": 900})
     pg.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errores.append(str(e)))
@@ -339,15 +345,19 @@ async def main(url, carpeta):
         return
     async with async_playwright() as p:
         nav = await p.chromium.launch()
-        for per in indice:
+        revisados, omitidos = cortes_a_revisar(indice, os.environ.get("VERIFICAR_CORTES") or 3)
+        if omitidos:
+            print(f"NOTA · {len(omitidos)} corte(s) más viejo(s) no repiten el PDF ({', '.join(c['id'] for c in omitidos[:6])}"
+                  f"{'…' if len(omitidos) > 6 else ''}): mismo formato que los {len(revisados)} más nuevos")
+        for per in revisados:
             pid, archivo = per["id"], per["archivo"]
-            out = os.path.join(carpeta, f"Compras_CHASEP_{pid}_guion-tarea.pdf")
+            out = os.path.join(carpeta, f"Compras_CHASEP_{pid}_respaldo-carta.pdf")
             errores = []
             try:
                 visto = await pdf_de_la_tarea(nav, url, archivo, out, errores)
                 corte = leer_json(url + archivo)
             except Exception as e:
-                falla(f"corte {pid}: el guion de la tarea no terminó ({type(e).__name__}: {e})")
+                falla(f"corte {pid}: el guion de respaldo no terminó ({type(e).__name__}: {e})")
                 continue
             total = sum(d["a"] for d in corte["dist"])
             tarjeta = visto["tarjetas"][0] if visto["tarjetas"] else {"valor": ""}
@@ -389,9 +399,9 @@ async def main(url, carpeta):
                     falla(f"corte {pid}: en el PDF, las hojas {sin_titulos[:6]} traen filas de la tabla sin los títulos de columna")
                 for i, pag in enumerate(doc, 1):
                     if i <= 4 or i == len(doc):   # las primeras hojas y la última bastan para verlo sin abrir el PDF
-                        pag.get_pixmap(dpi=70).save(os.path.join(carpeta, f"Compras_CHASEP_{pid}_guion-tarea_h{i}.png"))
+                        pag.get_pixmap(dpi=70).save(os.path.join(carpeta, f"Compras_CHASEP_{pid}_respaldo-carta_h{i}.png"))
                 doc.close()
-            ok(f"corte {pid}: PDF de {hojas} hoja(s) · periodo \"{corte['periodo']}\" · total {tarjeta['valor']} "
+            ok(f"corte {pid}: PDF de respaldo de {hojas} hoja(s) · periodo \"{corte['periodo']}\" · total {tarjeta['valor']} "
                f"(el corte suma ${total:,.2f}) · {visto['filas']} filas en el ranking → {os.path.basename(out)}")
         try:
             await corte_que_no_carga(nav, url, indice)

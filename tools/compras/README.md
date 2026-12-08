@@ -1,7 +1,19 @@
-# Compras CHASEP · constructor
+# Compras CHASEP · constructor y dashboard
 
-`build.py` convierte el Excel de compras que manda Vanessa (formato "TerritoryPurchases" del portal Hycite) en
-`data/compras/<id>.json` y agrega el corte al inicio de `data/compras/index.json` (el dashboard de la raíz los lee).
+Dashboard: https://rp13588-eng.github.io/reportes-chasep/ (`index.html` de la raíz + `assets/compras/core.js`).
+`build.py` arma los cortes que el dashboard lee: `data/compras/<id>.json`, con el corte nuevo al inicio de
+`data/compras/index.json`. Ese formato es el contrato con la tarea "Reporte Compras CHASEP" y no cambia.
+
+| Qué | Dónde |
+|---|---|
+| Corte de la semana desde el corte del portal (lo que corre la tarea) | `build.py --corte-portal`, más abajo |
+| Estructura oficial (sucursal, nivel, sponsor) | `build.py --estructura` |
+| Corte desde un Excel de Vanessa (forma anterior; se conserva) | la sección que sigue |
+| Lógica común del dashboard (redes, filtros, periodos, rankings, semáforo, vistas) | `assets/compras/core.js` |
+| Pruebas y verificación con evidencia | `tools/verificar.sh` y el final de este archivo |
+
+## Corte desde un Excel (forma anterior)
+Convierte el Excel de compras que mandaba Vanessa (formato "TerritoryPurchases" del portal Hycite).
 
 ```
 python3 -I tools/compras/build.py /home/claude/compras/<id>/ /home/claude/distrib.xlsx <id>
@@ -29,12 +41,12 @@ python3 -I tools/compras/build.py --portal /ruta/hycite-reportes/data/latest.jso
 - Acepta cierres de mes (`compras.YTD.periodo` = AAAAMM) y cortes semanales (`"CURRENT"`: el mes sale de `fecha_corte`
   y el periodo dice hasta qué día llega en los dos años, p. ej. "ene-dic 2026 (al 7 dic)" vs "ene-dic 2025 (al 7 dic)").
 
-## Corte de la semana (lo que corre la tarea del lunes 17:52; sin correo ni Excel)
+## Corte de la semana (lo que corre la tarea a las 17:52; sin correo ni Excel)
 ```
 python3 -I tools/compras/build.py --corte-portal            # hoy = fecha de CDMX
 python3 -I tools/compras/build.py --corte-portal <base> --hoy 2026-12-14    # <base> = URL o carpeta con latest.json e historial/
 ```
-- Fuente: lo que ya publicó la tarea "CHASEP interno" (lunes 9:28) o el cierre de mes en
+- Fuente: lo que ya publicó la tarea "CHASEP interno" (9:28) o el cierre de mes en
   `https://rp13588-eng.github.io/hycite-reportes/data/` (`latest.json`, `historial/index.json`, `historial/<fecha>.json`).
   No abre el portal ni pide sesión: usa la misma entrada de Alejandro de la mañana.
 - Publica lo que falte en `data/compras/`: el corte semanal más reciente de esta semana (hoy y los 6 días anteriores;
@@ -44,7 +56,8 @@ python3 -I tools/compras/build.py --corte-portal <base> --hoy 2026-12-14    # <b
   (`a/b`) y solo mercancía (`am/bm`); es la misma cifra que el periodo "Año a la fecha" del dashboard.
 - Imprime un JSON: `nuevos` (uno por corte: `id`, `fecha_corte`, `tipo_corte`, `periodo`, `total_actual`,
   `total_anterior`, `variacion_pct`, `por_premier`, `archivo`…), `ultimo_portal` y, si no hay nada nuevo, `motivo`.
-- Lunes sin corte nuevo (no hubo sesión en el portal): `nuevos` vacío, no escribe nada y termina en 0. No es falla.
+- Sin corte nuevo (no hubo sesión en el portal): `nuevos` vacío, no escribe nada y termina en 0. No es falla.
+  Por eso la tarea puede correr de lunes a sábado: publica el día en que el corte de la semana ya existe.
 - Si el portal no responde o un corte no cuadra con sus totales (±1 USD): ERROR y no se escribe ninguno.
 - Correrlo dos veces no duplica nada: lo ya publicado no se repite. El semanal de esta semana que ya estaba publicado
   sale en `ya_publicados` (mismos campos que `nuevos`), para que la tarea complete su tarjeta si una corrida anterior
@@ -109,10 +122,22 @@ python3 -I tools/compras/build.py --estructura
 - "Semana" es el único periodo del portal que necesita internet (lee `hycite-reportes/data/historial/`); sin conexión
   lo avisa. En el archivo sin internet de la tarjeta solo va el corte publicado que abre el dashboard: si se elige otro
   corte publicado (o un corte no se puede leer) la página dice "Sin datos" y lo avisa; no deja cifras de otro corte.
-- Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` saca el PDF con el
-  mismo guion que la tarea (tabla completa y títulos en cada hoja), abre una vista desde su link, saca el PDF de esa
-  vista y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite. Un corte semanal publicado se cuadra contra el
-  año a la fecha del corte del portal de su misma fecha (HyCite no trae medio mes).
-- Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
+- Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` y `publicado` hacen
+  tres cosas y dejan todo en `pruebas/evidencia/<fecha-hora>-<nivel>/`:
+  1. La página por dentro (`tools/verificar/pdf_tarea.py`): cada uno de los cortes más nuevos (3; `VERIFICAR_CORTES`)
+     con el guion de respaldo de la tarea (PDF carta, tabla completa y títulos en cada hoja), un corte que no carga,
+     las vistas guardadas, un mes del portal, la vista abierta desde su link y el PDF de esa vista.
+  2. Lo que la tarea manda en su tarjeta (`tools/verificar/tarjeta_tarea.py`), con sus mismas herramientas:
+     `captura.py "<link del corte>"` para el corte más nuevo (link sin `#`) y para el siguiente (link con `#per=…`):
+     una hoja, completa, y el link abre ese corte con su total. Y `autocontenido.py` (de chasep-app) para el HTML sin
+     internet: se abre con la red cortada y debe mostrar el corte más nuevo con su total, decir "Sin datos" en otro
+     corte publicado y traer la foto fija para el iPhone. El respaldo con `ajustar.py` solo se prueba donde hay
+     `pdftoppm`.
+  3. El cuadre (`tools/verificar/cuadre.js`): CHASEP sin MEJAB entre tablero, portal y HyCite. Un corte semanal
+     publicado se cuadra contra el año a la fecha del corte del portal de su misma fecha (HyCite no trae medio mes).
+  En `completo` la página local se sirve con `tools/verificar/servidor.py`, que manda la misma cabecera
+  `Access-Control-Allow-Origin` que GitHub Pages (sin ella el HTML sin internet no puede grabar los datos).
+- Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`
+  (incluyen las reglas de `tarjeta_tarea.py`: `test_verificar_tarjeta.py`).
   `tests/fixtures/` guarda dos cortes reales del portal (cierre de noviembre y semanal del 7-dic-2026), reducidos a
   compras y estructura, para comprobar que el año a la fecha del cierre es idéntico al corte oficial `2026-11`.

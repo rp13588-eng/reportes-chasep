@@ -2,7 +2,8 @@
 # Verificación del dashboard de Compras CHASEP. Siempre deja evidencia.
 #
 #   tools/verificar.sh rapido      Pruebas (node + python). ~1 s. Se corre en cada cambio.
-#   tools/verificar.sh completo    Rápido + PDF con el guion real de la tarea (página local) + captura de la página
+#   tools/verificar.sh completo    Rápido + la página por dentro (cortes, vistas, PDF de respaldo; página local)
+#                                  + lo que la tarea manda en su tarjeta (PDF de captura.py y HTML sin internet)
 #                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite. Antes de publicar.
 #   tools/verificar.sh publicado   Lo mismo que completo, pero contra el link publicado. Después de publicar.
 #   tools/verificar.sh preparar    Instala lo necesario para los PDF (Playwright y PyMuPDF) en pruebas/.venv.
@@ -81,7 +82,7 @@ esac
 # 2. Página a revisar
 if [ "$NIVEL" = completo ]; then
   URL="http://127.0.0.1:$PUERTO/"
-  /usr/bin/python3 -I -m http.server "$PUERTO" --bind 127.0.0.1 >/dev/null 2>&1 &
+  /usr/bin/python3 -I tools/verificar/servidor.py "$PUERTO" >/dev/null 2>&1 &   # como GitHub Pages: con Access-Control-Allow-Origin
   SERVIDOR=$!
   trap 'kill $SERVIDOR 2>/dev/null' EXIT
   for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null "$URL" && break; sleep 0.3; done
@@ -90,23 +91,25 @@ else
 fi
 nota "- Página revisada: $URL"
 
-# 3. PDF con el guion real de la tarea + captura
-nota ""; nota "## 2. PDF con el guion real de la tarea del lunes"
+# 3. La página por dentro, y lo que la tarea manda en su tarjeta
+nota ""; nota "## 2. La página: cortes publicados, vistas y PDF de respaldo"
 if PY="$(python_pdf)"; then
   salida="$("$PY" tools/verificar/pdf_tarea.py "$URL" "$EVID" 2>&1)"; rc=$?
   bloque "$salida"
   [ $rc = 0 ] || ROJO=1
   printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
-  salida="$("$PY" tools/ajustar/captura.py "$URL" "$EVID/Compras_CHASEP_pagina-completa" 2>&1)"; rc=$?
+  nota ""; nota "## 3. Lo que la tarea manda en su tarjeta: PDF de captura.py y HTML sin internet"
+  salida="$("$PY" tools/verificar/tarjeta_tarea.py "$URL" "$EVID" 2>&1)"; rc=$?
   bloque "$salida"
-  if [ $rc != 0 ]; then nota "AVISO · no salió la captura de la página completa (el PDF de la tarea sí se revisó)"; AVISOS=1; fi
+  [ $rc = 0 ] || ROJO=1
+  printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
 else
   nota "FALLA · no hay Playwright para sacar el PDF. Corre: tools/verificar.sh preparar"
   ROJO=1
 fi
 
 # 4. Cuadre de tres fuentes
-nota ""; nota "## 3. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
+nota ""; nota "## 4. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
 if curl -sf --max-time 40 -o "$EVID/portal-latest.json" "$PORTAL"; then
   ARG_PORTAL=(--portal "$EVID/portal-latest.json")
 else
