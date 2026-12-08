@@ -6,5 +6,5 @@ sin hoja carta/A4, sin márgenes sobrantes, con letra legible en el celular. **N
 - `ajustar.py entrada.pdf salida.pdf` — PDF hecho por un script (Bootcamp, CHASEP interno, HyCite, Quincena, Smartick…):
   rasteriza cada página a 200 dpi, recorta el fondo sobrante (orilla de 24 px) y arma el PDF con páginas del tamaño exacto.
 - `ajustar.py entrada.png salida.png` — recorta el fondo sobrante de un PNG.
-- `captura.py <url> <salida>` — dashboards HTML (Icebreakers, Radiografía, Compras, Crecimiento HyCite):
+- `captura.py <url> <salida>` — dashboards HTML (Icebreakers, Radiografía, Compras):
   página completa a 1000 px de ancho → `<salida>.png` y `<salida>.pdf` de una sola página, mismo tamaño.
