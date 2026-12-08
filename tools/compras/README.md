@@ -58,6 +58,14 @@ python3 -I tools/compras/build.py --estructura
   hoja. Los vigentes sin compras en el periodo salen en cero; una baja sin compras no sale. "Nuevo" se decide con el
   año a la fecha. Si las filas del portal no cuadran con sus totales (±1 USD) el dashboard lo avisa; no corrige nada.
 - Los valores `portal:…` del selector no son archivos: la tarea solo debe elegir valores `data/compras/<id>.json`.
+- Rankings y alertas (etapa 3, también en `core.js`): `elementos` + `ranking` dan top/bottom N y quién subió o bajó
+  (en dólares o en %) por distribuidor, compañía, subterritorio, sucursal o nivel; `semaforo` pinta la variación
+  (azul desde 0 %, rojo por debajo de −10 %, plateado en medio, "sin base" si no hubo compras en la base; los umbrales
+  se cambian en pantalla y se guardan en el navegador); `filtrar` acepta `sem` para ver solo un color.
+  "Comparar contra: periodo anterior" (`periodoPrevio` + `contraAnterior`) cambia la base del año pasado al tramo
+  anterior (mes anterior, rango anterior del mismo largo o semana anterior); solo con periodos del portal ya cerrados.
+- Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` saca el PDF con el
+  mismo guion que la tarea y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite.
 - Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
   `tests/fixtures/` guarda dos cortes reales del portal (cierre de noviembre y semanal del 7-dic-2026), reducidos a
   compras y estructura, para comprobar que el año a la fecha del cierre es idéntico al corte oficial `2026-11`.

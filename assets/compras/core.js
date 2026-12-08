@@ -46,16 +46,44 @@
     return true;
   }
 
-  // f = { red, subs[], cias[], ids[], sucs[], nivs[], estado, buscar }. Lista vacía = todos.
+  // ---- Semáforo de variación contra la base (año anterior o periodo anterior). Umbrales en %, configurables:
+  // azul si la variación es >= cfg.azul; rojo si es < cfg.rojo; plateado en medio; "sinbase" si la base es 0
+  // (sin base no existe porcentaje: nunca se pinta azul ni rojo).
+  const SEMAFORO_BASE = Object.freeze({ azul: 0, rojo: -10 });
+  const COLORES_SEM = ['azul', 'plata', 'rojo', 'sinbase'];
+  const TIENE_BASE = b => Math.abs(b) > 0.005;
+  function normalizarSemaforo(cfg) {
+    const num = (v, base) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? base : Number(v));
+    const azul = num(cfg && cfg.azul, SEMAFORO_BASE.azul);
+    const rojo = num(cfg && cfg.rojo, SEMAFORO_BASE.rojo);
+    return { azul, rojo: Math.min(rojo, azul) };
+  }
+  function semaforo(a, b, cfg) {
+    if (!TIENE_BASE(b)) return 'sinbase';
+    const c = normalizarSemaforo(cfg);
+    const pct = (a - b) / b * 100;
+    return pct >= c.azul ? 'azul' : pct < c.rojo ? 'rojo' : 'plata';
+  }
+  function conteoSemaforo(items, cfg) {
+    const c = normalizarSemaforo(cfg);
+    const out = { azul: 0, plata: 0, rojo: 0, sinbase: 0 };
+    for (const x of items) out[semaforo(x.a, x.b, c)]++;
+    return out;
+  }
+
+  // f = { red, subs[], cias[], ids[], sucs[], nivs[], estado, buscar, sem[], semCfg }. Lista vacía = todos.
   function filtrar(filas, f) {
     f = f || {};
     const buscar = (f.buscar || '').trim().toLowerCase();
     const sets = Object.keys(DIMS)
       .filter(k => f[k] && f[k].length)
       .map(k => [DIMS[k], new Set(f[k])]);
+    const sem = f.sem && f.sem.length ? new Set(f.sem) : null;
+    const semCfg = sem && normalizarSemaforo(f.semCfg);
     return filas.filter(d => {
       if (f.red && d.pr !== f.red) return false;
       for (const [valor, set] of sets) if (!set.has(valor(d))) return false;
+      if (sem && !sem.has(semaforo(d.a, d.b, semCfg))) return false;
       if (buscar && !(String(d.nm).toLowerCase().includes(buscar) || String(d.id).includes(buscar))) return false;
       return pasaEstado(d, f.estado);
     });
@@ -121,6 +149,39 @@
       m.set(k, g);
     }
     return [...m.values()].sort((x, y) => y.a - x.a);
+  }
+
+  // ---- Rankings. Elementos comparables de un nivel: [{ k: clave, t: texto, a, b, n }] de mayor a menor compra.
+  // nivel = 'ids' (distribuidor) | 'cias' | 'subs' | 'sucs' | 'nivs' | 'red'
+  function elementos(filas, nivel) {
+    if (nivel === 'ids') {
+      return filas.map(d => ({ k: d.id, t: d.nm, a: d.a, b: d.b, n: 1 })).sort((x, y) => y.a - x.a);
+    }
+    return agrupar(filas, nivel).map(g => ({ k: g.k, t: g.k, a: g.a, b: g.b, n: g.n }));
+  }
+
+  // op = { tipo: 'top' | 'bottom' | 'subieron' | 'bajaron', n, por: 'usd' | 'pct' }
+  //   top       los N con más compras
+  //   bottom    los N con menos compras entre los que sí compraron (a > 0)
+  //   subieron  los N que más subieron contra la base; bajaron, los N que más bajaron.
+  //             por 'usd' ordena por diferencia en dólares; por 'pct', por porcentaje (solo quienes tienen base).
+  // Cada elemento sale con dif (a − b) y pct (null si no hay base). No altera la lista original.
+  function ranking(items, op) {
+    op = op || {};
+    const n = Math.max(1, Math.floor(Number(op.n) || 10));
+    const pct = op.por === 'pct';
+    let r = items.map(x => ({ ...x, dif: x.a - x.b, pct: TIENE_BASE(x.b) ? (x.a - x.b) / x.b * 100 : null }));
+    if (op.tipo === 'bottom') {
+      r = r.filter(x => x.a > 0.005).sort((x, y) => x.a - y.a);
+    } else if (op.tipo === 'subieron' || op.tipo === 'bajaron') {
+      const sube = op.tipo === 'subieron';
+      r = r.filter(x => (sube ? x.dif > 0.005 : x.dif < -0.005) && (!pct || x.pct !== null));
+      const clave = pct ? 'pct' : 'dif';
+      r.sort((x, y) => (sube ? y[clave] - x[clave] : x[clave] - y[clave]));
+    } else {
+      r.sort((x, y) => y.a - x.a);
+    }
+    return r.slice(0, n);
   }
 
   function etiquetaGrupo(nombres) {
@@ -339,6 +400,48 @@
     return out;
   }
 
+  // ---- Comparar contra el periodo anterior (en vez del año pasado)
+  // Meses del tramo inmediatamente anterior, del mismo largo: de nov → [oct]; de oct-nov → [ago, sep].
+  // null si los meses elegidos no van seguidos, si incluyen el mes en curso (parcial) o si el corte no trae
+  // completos los meses anteriores.
+  function periodoPrevio(lista, claves) {
+    const sel = [...new Set(claves || [])].sort();
+    if (!sel.length) return null;
+    const por = new Map((lista || []).map(x => [x.k, x]));
+    const num = k => Number(k.slice(0, 4)) * 12 + Number(k.slice(4)) - 1;
+    const clave = n => String(Math.floor(n / 12)) + String(n % 12 + 1).padStart(2, '0');
+    for (let i = 0; i < sel.length; i++) {
+      const x = por.get(sel[i]);
+      if (!x || x.parcial) return null;
+      if (i && num(sel[i]) !== num(sel[i - 1]) + 1) return null;
+    }
+    const ini = num(sel[0]) - sel.length;
+    const prev = sel.map((_, i) => clave(ini + i));
+    return prev.every(k => por.has(k) && !por.get(k).parcial) ? prev : null;
+  }
+
+  // Mismo periodo actual, pero con la base (b, bm) tomada de las compras del periodo anterior, distribuidor por
+  // distribuidor. Quien compró antes y ahora no, entra con actual 0. No toca los objetos originales.
+  function contraAnterior(actual, previo) {
+    const P = new Map(((previo && previo.dist) || []).map(d => [d.id, d]));
+    const conM = (actual.dist || []).some(d => d.am !== undefined);
+    const dist = (actual.dist || []).map(d => {
+      const p = P.get(d.id);
+      P.delete(d.id);
+      const x = { ...d, b: p ? p.a : 0 };
+      if (d.bm !== undefined || conM) x.bm = p && p.am !== undefined ? p.am : 0;
+      return x;
+    });
+    for (const p of P.values()) {
+      if (!conMov(p)) continue;
+      const x = { ...p, a: 0, b: p.a, nv: false };
+      if (conM) { x.am = 0; x.bm = p.am !== undefined ? p.am : 0; }
+      dist.push(x);
+    }
+    dist.sort((x, y) => y.a - x.a);
+    return { ...actual, periodo_comparativo: previo.periodo, contra: 'anterior', dist };
+  }
+
   // Avisos si las filas del portal no cuadran con sus propios totales (±1 USD) o si los meses cerrados más el
   // mes en curso no dan el año a la fecha (±5 USD). Lista vacía = todo cuadra. No corrige nada.
   function validarPortal(portal) {
@@ -365,5 +468,7 @@
 
   return { SIN_SUC, SIN_NIV, REDES, RANGO, DIMS, MESES, conMov, esNuevo, enriquecer, filtrar, totales, opciones, podar,
            agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo,
-           clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes };
+           clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes,
+           SEMAFORO_BASE, COLORES_SEM, normalizarSemaforo, semaforo, conteoSemaforo, elementos, ranking,
+           periodoPrevio, contraAnterior };
 });

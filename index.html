@@ -131,6 +131,39 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .mes-pill:focus-visible, .filters select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* PDF de la tarea: el ranking empieza en hoja nueva, con su encabezado junto a las filas */
 #cardRanking { break-before: page; }
+/* Rankings y alertas (etapa 3): semáforo azul / plateado / rojo — nunca dorado */
+#cardAlertas { break-inside: avoid; }
+.semrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+.sem { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px 8px 12px; border-radius: 14px; font: 600 13px var(--body); background: var(--chip); color: var(--ink); text-align: left; }
+.sem::before { content: ""; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.sem.azul::before, .dot.azul { background: var(--brand); }
+.sem.plata::before, .dot.plata { background: var(--y25); box-shadow: inset 0 0 0 1.5px #7C889C; }
+.sem.rojo::before, .dot.rojo { background: var(--bad); }
+.sem.sinbase::before, .dot.sinbase { background: #fff; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.sem small { display: block; font: 500 11.5px var(--body); color: var(--ink2); }
+.sem b { font: 600 18px var(--num); margin-left: 4px; }
+.sem:hover { background: var(--hover); box-shadow: inset 0 0 0 1.5px var(--line); }
+.sem[aria-pressed=true] { background: var(--band); color: #fff; }
+.sem[aria-pressed=true] small { color: #C8D4EE; }
+.semcfg { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.semcfg input[type=number] { width: 68px; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; font: 600 13px var(--num); color: var(--ink); background: var(--panel); text-align: right; }
+.semcfg .linkbtn { border: 0; background: none; padding: 6px 2px; font: 600 12.5px var(--body); color: var(--brand); cursor: pointer; text-decoration: underline; }
+.rk-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.rk { background: var(--hover); border-radius: 16px; padding: 14px 14px 8px; min-width: 0; }
+.rk h4 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rk .rk-sub { margin: 0 0 8px; font-size: 12px; color: var(--ink2); }
+.rk ol { list-style: none; margin: 0; padding: 0; }
+.rk li { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.rk .n { color: var(--ink2); font: 600 12px var(--num); }
+.rk .nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.rk .val { text-align: right; font: 600 13.5px var(--num); white-space: nowrap; color: var(--ink); }
+.rk .val small { display: block; font: 600 11.5px var(--num); }
+.rk .vacio { color: var(--ink2); font-size: 12.5px; padding: 8px 0 10px; border-top: 1px solid var(--line); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.v-azul { color: var(--brand); } .v-plata { color: var(--ink2); } .v-rojo { color: var(--bad); } .v-sinbase { color: var(--ink2); }
+.pct-mid { color: var(--ink2); font-weight: 600; }
+@media (max-width: 1100px) { .rk-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 620px) { .rk-grid { grid-template-columns: minmax(0,1fr); } .sem { flex: 1 1 calc(50% - 8px); } }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* KPIs */
@@ -319,6 +352,13 @@ footer {
       <label for="fHasta">Hasta</label>
       <select id="fHasta"></select>
     </div>
+    <div class="field" id="fieldContra" hidden>
+      <label for="fContra">Comparar contra</label>
+      <select id="fContra">
+        <option value="anio">Año pasado</option>
+        <option value="anterior">Periodo anterior</option>
+      </select>
+    </div>
     <div class="field">
       <label for="fRed">Red</label>
       <select id="fRed">
@@ -387,6 +427,43 @@ footer {
     </div>
   </div>
 
+  <div class="panel card" id="cardAlertas">
+    <div class="cardhead">
+      <h3>Rankings y alertas</h3>
+      <div class="cardtools">
+        <label>Nivel
+          <select id="fRkNivel">
+            <option value="ids">Distribuidor</option>
+            <option value="cias">Compañía</option>
+            <option value="subs">Subterritorio</option>
+            <option value="sucs">Sucursal</option>
+            <option value="nivs">Nivel</option>
+          </select>
+        </label>
+        <label>Mostrar
+          <select id="fRkN">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+        <label>Subió / bajó en
+          <select id="fRkPor">
+            <option value="usd">Dólares</option>
+            <option value="pct">Porcentaje</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="semrow" id="semRow" role="group" aria-label="Semáforo de variación: filtra los distribuidores por color"></div>
+    <div class="semcfg">
+      <label>Azul desde <input type="number" id="semAzul" step="1" inputmode="decimal"> %</label>
+      <label>Rojo por debajo de <input type="number" id="semRojo" step="1" inputmode="decimal"> %</label>
+      <button type="button" class="linkbtn" id="semReset">Restablecer (0 % y −10 %)</button>
+    </div>
+    <div class="rk-grid" id="rkGrid"></div>
+  </div>
+
   <div class="panel card" id="cardRanking">
     <h3>Ranking de distribuidores</h3>
     <div class="count-pill" id="countPill"></div>
@@ -401,7 +478,7 @@ footer {
             <th data-key="suc">Sucursal</th>
             <th data-key="niv">Nivel</th>
             <th data-key="a" class="num">Actual</th>
-            <th data-key="b" class="num">Año ant.</th>
+            <th data-key="b" class="num" id="thBase">Año ant.</th>
             <th data-key="var_pct" class="num">Var %</th>
           </tr>
         </thead>
@@ -413,7 +490,7 @@ footer {
 
 <footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
-<script src="assets/compras/core.js?v=20261207b"></script>
+<script src="assets/compras/core.js?v=20261208a"></script>
 <script>
 const REPO_BASE = '.';
 const Core = window.ComprasCore;
@@ -531,7 +608,15 @@ const PORTAL_URL = PORTAL_BASE + 'latest.json';
 let ESTRUCTURA = null;
 let PORTAL = null;
 let ROWS = [];   // filas del corte (con el concepto elegido) + sucursal y nivel
-const FILTRO = { red: '', subs: [], cias: [], sucs: [], nivs: [], ids: [], estado: '', buscar: '' };
+const FILTRO = { red: '', subs: [], cias: [], sucs: [], nivs: [], ids: [], estado: '', buscar: '', sem: [], semCfg: null };
+// Semáforo de variación: umbrales guardados en este navegador (azul desde X %, rojo por debajo de Y %)
+const SEM_KEY = 'compras.semaforo';
+const leerLocal = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+let SEM = Core.normalizarSemaforo(leerLocal(SEM_KEY));
+FILTRO.semCfg = SEM;
+// La base de comparación es el año pasado, salvo cuando se elige "Periodo anterior"
+const contraAnterior = () => !!(RAW && RAW.contra === 'anterior');
+const baseLarga = () => (contraAnterior() ? 'periodo anterior' : 'año anterior');
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaCorta = f => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || '');
@@ -575,7 +660,8 @@ async function loadEstructura() {
 // semana, mes, varios meses, rango de mes a mes y año a la fecha. Los montos salen tal cual de la fuente.
 const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const PER = { meses: [], lista: [], indice: null, cortes: {}, turno: 0 };
-const CAMPOS_PERIODO = { semana: ['fieldSemana'], mes: ['fieldMes'], meses: ['fieldMeses'], rango: ['fieldDesde', 'fieldHasta'], ytd: [] };
+const CAMPOS_PERIODO = { semana: ['fieldSemana', 'fieldContra'], mes: ['fieldMes', 'fieldContra'], meses: ['fieldMeses', 'fieldContra'],
+                         rango: ['fieldDesde', 'fieldHasta', 'fieldContra'], ytd: [] };
 
 function notaPeriodo(txt, aviso) {
   const n = document.getElementById('notaPeriodo');
@@ -702,8 +788,29 @@ async function loadPortalPeriod(tipo, turno) {
     const parcial = PER.lista.find(x => x.parcial && claves.includes(x.k));
     if (parcial) nota = MESES_L[parcial.mes - 1] + ' va al ' + fechaCorta(parcial.al) + ' (mes en curso); el año anterior, a la misma fecha.';
   }
-  const r = Core.periodoPortal(corte, sel, ESTRUCTURA, anterior);
+  let r = Core.periodoPortal(corte, sel, ESTRUCTURA, anterior);
   if (r.error) return sinDatos(r.error);
+  // "Comparar contra: periodo anterior": la base deja de ser el año pasado y pasa a ser el tramo anterior
+  if (CAMPOS_PERIODO[tipo].includes('fieldContra') && document.getElementById('fContra').value === 'anterior') {
+    let previo = null, motivo = '';
+    if (tipo === 'semana') {
+      const pares = Core.semanas(PER.indice || []);
+      const sig = pares[pares.findIndex(x => x.actual === corte.fecha_corte && x.anterior === anterior.fecha_corte) + 1];
+      const antes = sig && sig.actual === anterior.fecha_corte ? await leerCortePortal(sig.anterior) : null;
+      if (turno !== PER.turno) return;
+      if (antes) previo = Core.periodoPortal(anterior, { tipo: 'semana' }, ESTRUCTURA, antes);
+      if (previo && previo.error) { motivo = previo.error; previo = null; }
+      if (previo) nota += ' Base: la semana anterior, ' + sig.etq + '.';
+      else motivo = motivo || 'no hay un corte más atrás para armar la semana anterior';
+    } else {
+      const prev = Core.periodoPrevio(PER.lista, sel.meses);
+      if (prev) previo = Core.periodoPortal(corte, { tipo: 'meses', meses: prev }, ESTRUCTURA);
+      else motivo = PER.lista.some(x => x.parcial && sel.meses.includes(x.k)) ? 'el mes en curso todavía no cierra'
+        : 'los meses elegidos no van seguidos o el corte no trae los meses de antes';
+    }
+    if (previo && !previo.error) r = Core.contraAnterior(r, previo);
+    else nota = (nota ? nota + ' ' : '') + 'Sin periodo anterior comparable (' + motivo + '): se compara contra el año pasado.';
+  }
   const avisos = Core.validarPortal(corte).concat(anterior ? Core.validarPortal(anterior) : []);
   usarCorte(r);
   notaPeriodo(avisos.length ? 'Aviso del portal: ' + avisos.join(' ') : nota, avisos.length > 0);
@@ -849,10 +956,10 @@ function renderKPIs(filtered) {
 
   const cards = [
     {label: titulo, value: fmtUSD(t.a), sub: DATA.periodo + part, hero: true},
-    {label: 'Mismo periodo año anterior', value: fmtUSD(t.b), sub: DATA.periodo_comparativo},
+    {label: contraAnterior() ? 'Periodo anterior' : 'Mismo periodo año anterior', value: fmtUSD(t.b), sub: DATA.periodo_comparativo},
     t.varPct !== null
       ? {label: 'Variación', value: fmtPct(t.varPct), sub: t.varPct >= 0 ? 'Crecimiento' : 'Caída', cls: t.varPct >= 0 ? 'pos' : 'neg'}
-      : {label: 'Variación', value: '—', sub: 'Sin compras el año anterior'},
+      : {label: 'Variación', value: '—', sub: 'Sin compras el ' + baseLarga()},
     {label: 'Distribuidores', value: t.conMov + ' / ' + t.n,
      sub: 'con actividad / mostrados' + (t.bajas ? ' · ' + t.bajas + (t.bajas === 1 ? ' baja' : ' bajas') : '')},
   ];
@@ -863,7 +970,7 @@ function renderKPIs(filtered) {
       <div class="sub ${c.cls || ''}">${esc(c.sub)}</div>
     </div>`).join('');
 }
-const acotadoPorDims = () => MS_DIMS.some(dim => FILTRO[dim].length) || FILTRO.estado || FILTRO.buscar.trim();
+const acotadoPorDims = () => MS_DIMS.some(dim => FILTRO[dim].length) || FILTRO.estado || FILTRO.buscar.trim() || FILTRO.sem.length;
 
 let chartSubInstance = null;
 let chartPremierInstance = null;
@@ -888,7 +995,7 @@ function renderCharts(filtered) {
     entries = entries.slice(0, MAX_BARRAS);
     if (g && !entries.includes(g)) entries[MAX_BARRAS - 1] = g;
   }
-  document.getElementById('chartTitle').textContent = 'Compras por ' + NOMBRE_DIM[dim] + ' — actual vs año anterior'
+  document.getElementById('chartTitle').textContent = 'Compras por ' + NOMBRE_DIM[dim] + ' — actual vs ' + baseLarga()
     + (total > MAX_BARRAS ? ' (top ' + MAX_BARRAS + ' de ' + total + ')' : '');
   const corto = t => (String(t).length > 22 ? String(t).slice(0, 21) + '…' : String(t));
 
@@ -972,17 +1079,16 @@ function renderTable(filtered) {
       <td colspan="5">${esc(grupo ? 'Grupo · ' + grupo.nombre : 'Total mostrado')} (${t.n})</td>
       <td class="num act">${fmtUSD(t.a)}</td>
       <td class="num ant">${fmtUSD(t.b)}</td>
-      <td class="num ${t.varPct === null ? '' : (t.varPct < 0 ? 'pct-neg' : 'pct-pos')}">${t.varPct === null ? '—' : fmtPct(t.varPct)}</td>
+      <td class="num ${CLASE_SEM[Core.semaforo(t.a, t.b, SEM)]}">${t.varPct === null ? '—' : fmtPct(t.varPct)}</td>
     </tr>` : '';
 
   document.getElementById('tblBody').innerHTML = filaTotal + (withVar.map(d => {
     const nuevo = isNuevo(d);
-    let pctClass = 'pct-pos';
+    // Color de la variación según el semáforo (azul / plateado / rojo); sin base no hay color
+    const color = Core.semaforo(d.a, d.b, SEM);
+    let pctClass = CLASE_SEM[color];
     let pctLabel = pctOrDash(d.a, d.b);
-    if (d.b === 0) {
-      if (nuevo && conMov(d)) { pctClass = 'pct-new'; pctLabel = 'NUEVO'; }
-      else pctClass = '';
-    } else if (d.var_pct < 0) pctClass = 'pct-neg';
+    if (d.b === 0 && nuevo && conMov(d)) { pctClass = 'pct-new'; pctLabel = 'NUEVO'; }
     const tags = [
       d.ld ? '<span class="tag lider">LÍDER</span>' : '',
       nuevo ? '<span class="tag nuevo">NUEVO</span>' : '',
@@ -997,9 +1103,69 @@ function renderTable(filtered) {
       <td class="dim">${esc(d.niv || '—')}</td>
       <td class="num act">${fmtUSD(d.a)}</td>
       <td class="num ant">${fmtUSD(d.b)}</td>
-      <td class="num ${pctClass}">${pctLabel}</td>
+      <td class="num ${pctClass}" title="${esc(SEM_TXT[color] + ' · ' + semRango(color))}">${pctLabel}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="9" class="empty">Sin resultados para estos filtros.</td></tr>');
+}
+
+// ------------------------------------------------------------------ rankings y alertas (etapa 3)
+const SEM_TXT = { azul: 'Azul', plata: 'Plateado', rojo: 'Rojo', sinbase: 'Sin base' };
+const CLASE_SEM = { azul: 'pct-pos', plata: 'pct-mid', rojo: 'pct-neg', sinbase: '' };
+const fmtUmbral = n => (n > 0 ? '+' : n < 0 ? '−' : '') + String(Math.abs(n)) + ' %';
+const fmtDif = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtUSD(Math.abs(n));
+function semRango(color) {
+  if (color === 'azul') return fmtUmbral(SEM.azul) + ' o más';
+  if (color === 'rojo') return 'menos de ' + fmtUmbral(SEM.rojo);
+  if (color === 'plata') return SEM.rojo === SEM.azul ? 'sin rango' : 'de ' + fmtUmbral(SEM.rojo) + ' a ' + fmtUmbral(SEM.azul);
+  return 'sin compras el ' + baseLarga();
+}
+const NIVEL_RK = { ids: 'Los distribuidores', cias: 'Las compañías', subs: 'Los subterritorios', sucs: 'Las sucursales', nivs: 'Los niveles' };
+
+function renderAlertas(filtered) {
+  // El conteo del semáforo no se achica al elegir un color: muestra siempre cuántos hay de cada uno
+  const base = FILTRO.sem.length ? Core.filtrar(ROWS, { ...FILTRO, sem: [] }) : filtered;
+  const cnt = Core.conteoSemaforo(base, SEM);
+  document.getElementById('semRow').innerHTML = Core.COLORES_SEM.map(c =>
+    `<button type="button" class="sem ${c}" data-sem="${c}" aria-pressed="${FILTRO.sem.includes(c)}" title="Ver solo los distribuidores en ${esc(SEM_TXT[c].toLowerCase())}">
+       <span>${SEM_TXT[c]}<small>${esc(semRango(c))}</small></span><b>${cnt[c]}</b>
+     </button>`).join('');
+  document.getElementById('semAzul').value = SEM.azul;
+  document.getElementById('semRojo').value = SEM.rojo;
+
+  const nivel = document.getElementById('fRkNivel').value;
+  const n = Number(document.getElementById('fRkN').value);
+  const por = document.getElementById('fRkPor').value;
+  const items = Core.elementos(filtered, nivel);
+  const listas = [
+    ['top', 'Top ' + n + ' · más compras', NIVEL_RK[nivel] + ' con más compras'],
+    ['bottom', 'Bottom ' + n + ' · menos compras', 'Entre los que sí compraron'],
+    ['subieron', 'Los que más subieron', 'Contra el ' + baseLarga() + ', en ' + (por === 'pct' ? 'porcentaje' : 'dólares')],
+    ['bajaron', 'Los que más bajaron', 'Contra el ' + baseLarga() + ', en ' + (por === 'pct' ? 'porcentaje' : 'dólares')],
+  ];
+  document.getElementById('rkGrid').innerHTML = listas.map(([tipo, titulo, sub]) => {
+    const r = Core.ranking(items, { tipo, n, por });
+    const filas = r.map((x, i) => {
+      const color = Core.semaforo(x.a, x.b, SEM);
+      const pct = x.pct === null ? 'sin base' : fmtPct(x.pct);
+      const movimiento = tipo === 'subieron' || tipo === 'bajaron';
+      const grande = !movimiento ? fmtUSD(x.a) : (por === 'pct' ? pct : fmtDif(x.dif));
+      const chico = !movimiento ? pct : (por === 'pct' ? fmtDif(x.dif) : pct);
+      return `<li>
+        <span class="n">${i + 1}</span>
+        <span class="nom" title="${esc(x.t)}${nivel === 'ids' ? ' · ' + esc(x.k) : ''} · ${SEM_TXT[color]}"><span class="dot ${color}"></span>${esc(x.t)}</span>
+        <span class="val${movimiento ? ' v-' + color : ''}">${grande}<small class="v-${color}">${chico}</small></span>
+      </li>`;
+    }).join('');
+    const vacio = tipo === 'subieron' ? 'Nadie subió con estos filtros.' : tipo === 'bajaron' ? 'Nadie bajó con estos filtros.' : 'Sin compras con estos filtros.';
+    return `<div class="rk"><h4>${esc(titulo)}</h4><p class="rk-sub">${esc(sub)}</p>${filas ? '<ol>' + filas + '</ol>' : '<p class="vacio">' + vacio + '</p>'}</div>`;
+  }).join('');
+}
+
+function guardarSemaforo(cfg) {
+  SEM = Core.normalizarSemaforo(cfg);
+  FILTRO.semCfg = SEM;
+  try { localStorage.setItem(SEM_KEY, JSON.stringify(SEM)); } catch (e) { /* sin almacenamiento: vale solo para esta visita */ }
+  applyFilters();
 }
 
 function applyFilters() {
@@ -1007,9 +1173,11 @@ function applyFilters() {
   FILTRO.red = document.getElementById('fRed').value;
   FILTRO.estado = document.getElementById('fEstado').value;
   FILTRO.buscar = document.getElementById('fBuscar').value;
+  document.getElementById('thBase').textContent = contraAnterior() ? 'Periodo ant.' : 'Año ant.';
   const filtered = getFiltered();
   renderKPIs(filtered);
   renderCharts(filtered);
+  renderAlertas(filtered);
   renderTable(filtered);
 }
 
@@ -1035,7 +1203,20 @@ document.getElementById('fRed').addEventListener('change', () => {
   applyFilters();
 });
 document.getElementById('fEstado').addEventListener('change', applyFilters);
-['fVerPor', 'fGrupo'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+['fVerPor', 'fGrupo', 'fRkNivel', 'fRkN', 'fRkPor'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+document.getElementById('fContra').addEventListener('change', recargarPeriodo);
+document.getElementById('semRow').addEventListener('click', e => {
+  const b = e.target.closest('.sem');
+  if (!b) return;
+  const c = b.dataset.sem;
+  FILTRO.sem = FILTRO.sem.includes(c) ? FILTRO.sem.filter(x => x !== c) : [...FILTRO.sem, c];
+  applyFilters();
+  const de_nuevo = document.querySelector('#semRow .sem[data-sem="' + c + '"]');   // el botón se volvió a pintar: conserva el foco
+  if (de_nuevo) de_nuevo.focus();
+});
+['semAzul', 'semRojo'].forEach(id => document.getElementById(id).addEventListener('change', () =>
+  guardarSemaforo({ azul: document.getElementById('semAzul').value, rojo: document.getElementById('semRojo').value })));
+document.getElementById('semReset').addEventListener('click', () => guardarSemaforo(null));
 document.getElementById('fConcepto').addEventListener('change', () => { if (RAW) { setConcepto(); applyFilters(); } });
 document.getElementById('fBuscar').addEventListener('input', applyFilters);
 document.getElementById('fPeriodo').addEventListener('change', e => loadPeriodData(e.target.value));
@@ -1054,7 +1235,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
   document.getElementById('fConcepto').value = 'MP';
   document.getElementById('fVerPor').value = 'subs';
   document.getElementById('fGrupo').checked = false;
-  Object.assign(FILTRO, {red: '', subs: [], cias: [], sucs: [], nivs: [], ids: []});
+  Object.assign(FILTRO, {red: '', subs: [], cias: [], sucs: [], nivs: [], ids: [], sem: []});
   if (RAW) setConcepto();
   applyFilters();
 });

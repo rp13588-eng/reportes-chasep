@@ -1,0 +1,128 @@
+#!/bin/bash
+# Verificación del dashboard de Compras CHASEP. Siempre deja evidencia.
+#
+#   tools/verificar.sh rapido      Pruebas (node + python). ~1 s. Se corre en cada cambio.
+#   tools/verificar.sh completo    Rápido + PDF con el guion real de la tarea (página local) + captura de la página
+#                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite. Antes de publicar.
+#   tools/verificar.sh publicado   Lo mismo que completo, pero contra el link publicado. Después de publicar.
+#   tools/verificar.sh preparar    Instala lo necesario para los PDF (Playwright y PyMuPDF) en pruebas/.venv.
+#
+# Evidencia (no se sube al repo): pruebas/evidencia/<fecha-hora>-<nivel>/resumen.md, PDF e imágenes.
+# Código de salida: 0 = verde (con o sin avisos) · 1 = rojo. Si a una fuente le falta un mes, avisa y no bloquea.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+RAIZ="$PWD"
+NIVEL="${1:-rapido}"
+PUBLICADO="${VERIFICAR_URL:-https://rp13588-eng.github.io/reportes-chasep/}"
+PORTAL="${VERIFICAR_PORTAL:-https://rp13588-eng.github.io/hycite-reportes/data/latest.json}"
+PUERTO="${VERIFICAR_PUERTO:-8766}"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+pruebas() {   # 0 = verde · 1 = alguna prueba falla · 3 = no se pudieron correr (falta node o python)
+  local rc=0
+  if ! command -v node >/dev/null 2>&1 || [ ! -x /usr/bin/python3 ]; then
+    echo "AVISO · no encontré node o python3: no corrí las pruebas"; return 3
+  fi
+  echo "\$ node --test tools/compras/tests/"
+  node --test tools/compras/tests/ 2>&1 | grep -E '^(#|ℹ) (tests|pass|fail) |^not ok|^✖' ; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
+  echo "\$ python3 -I -m unittest discover -s tools/compras/tests"
+  /usr/bin/python3 -I -m unittest discover -s tools/compras/tests 2>&1 | tail -4 ; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
+  return $rc
+}
+
+python_pdf() {   # python que tenga Playwright
+  local c
+  for c in "${VERIFICAR_PY:-}" "$RAIZ/pruebas/.venv/bin/python"; do
+    [ -n "$c" ] && [ -x "$c" ] && "$c" -c 'import playwright' 2>/dev/null && { echo "$c"; return 0; }
+  done
+  return 1
+}
+
+case "$NIVEL" in
+  rapido)
+    salida="$(pruebas)"; rc=$?
+    echo "$salida"
+    [ $rc = 0 ] && { echo "RÁPIDO: VERDE"; exit 0; }
+    [ $rc = 3 ] && { echo "RÁPIDO: NO SE PUDO CORRER"; exit 3; }
+    node --test tools/compras/tests/ 2>&1 | grep -A14 -E '^not ok|^✖' | head -60
+    echo "RÁPIDO: ROJO"; exit 1 ;;
+
+  preparar)
+    /usr/bin/python3 -m venv pruebas/.venv && pruebas/.venv/bin/pip -q install --upgrade pip \
+      && pruebas/.venv/bin/pip -q install 'playwright==1.60.0' pymupdf pillow && pruebas/.venv/bin/playwright install chromium \
+      && echo "Listo: pruebas/.venv"
+    exit $? ;;
+
+  completo|publicado) ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
+esac
+
+EVID="$RAIZ/pruebas/evidencia/$(date +%Y-%m-%d_%H%M)-$NIVEL"
+mkdir -p "$EVID"
+RES="$EVID/resumen.md"
+ROJO=0; AVISOS=0
+nota() { printf '%s\n' "$*" | tee -a "$RES"; }
+bloque() { printf '\n```\n%s\n```\n' "$1" >> "$RES"; printf '%s\n' "$1"; }
+
+nota "# Verificación $NIVEL · Compras CHASEP · $(date '+%Y-%m-%d %H:%M')"
+nota ""
+nota "- Versión: $(git log -1 --format='%h %s' 2>/dev/null) · rama $(git rev-parse --abbrev-ref HEAD 2>/dev/null)$( [ -n "$(git status --porcelain 2>/dev/null)" ] && echo ' · con cambios sin guardar')"
+
+# 1. Pruebas
+nota ""; nota "## 1. Pruebas"
+salida="$(pruebas)"; rc=$?
+bloque "$salida"
+case $rc in
+  0) nota "Resultado: VERDE" ;;
+  3) nota "Resultado: AVISO · no se pudieron correr las pruebas"; AVISOS=1 ;;
+  *) nota "Resultado: ROJO"; ROJO=1 ;;
+esac
+
+# 2. Página a revisar
+if [ "$NIVEL" = completo ]; then
+  URL="http://127.0.0.1:$PUERTO/"
+  /usr/bin/python3 -I -m http.server "$PUERTO" --bind 127.0.0.1 >/dev/null 2>&1 &
+  SERVIDOR=$!
+  trap 'kill $SERVIDOR 2>/dev/null' EXIT
+  for _ in 1 2 3 4 5 6 7 8 9 10; do curl -sf -o /dev/null "$URL" && break; sleep 0.3; done
+else
+  URL="$PUBLICADO"
+fi
+nota "- Página revisada: $URL"
+
+# 3. PDF con el guion real de la tarea + captura
+nota ""; nota "## 2. PDF con el guion real de la tarea del lunes"
+if PY="$(python_pdf)"; then
+  salida="$("$PY" tools/verificar/pdf_tarea.py "$URL" "$EVID" 2>&1)"; rc=$?
+  bloque "$salida"
+  [ $rc = 0 ] || ROJO=1
+  printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
+  salida="$("$PY" tools/ajustar/captura.py "$URL" "$EVID/Compras_CHASEP_pagina-completa" 2>&1)"; rc=$?
+  bloque "$salida"
+  if [ $rc != 0 ]; then nota "AVISO · no salió la captura de la página completa (el PDF de la tarea sí se revisó)"; AVISOS=1; fi
+else
+  nota "FALLA · no hay Playwright para sacar el PDF. Corre: tools/verificar.sh preparar"
+  ROJO=1
+fi
+
+# 4. Cuadre de tres fuentes
+nota ""; nota "## 3. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
+if curl -sf --max-time 40 -o "$EVID/portal-latest.json" "$PORTAL"; then
+  ARG_PORTAL=(--portal "$EVID/portal-latest.json")
+else
+  ARG_PORTAL=(); rm -f "$EVID/portal-latest.json"
+fi
+ARG_PANT=(); [ -f "$EVID/pantalla.json" ] && ARG_PANT=(--pantalla "$EVID/pantalla.json")
+salida="$(node tools/verificar/cuadre.js ${ARG_PORTAL[@]+"${ARG_PORTAL[@]}"} ${ARG_PANT[@]+"${ARG_PANT[@]}"} --json "$EVID/cuadre.json" 2>&1)"; rc=$?
+printf '\n%s\n' "$salida" >> "$RES"; printf '%s\n' "$salida"
+[ $rc = 0 ] || ROJO=1
+printf '%s' "$salida" | grep -q 'VERDE CON AVISOS' && AVISOS=1
+
+nota ""; nota "## Resultado"
+if [ $ROJO = 1 ]; then nota "**ROJO — no publicar.**"
+elif [ $AVISOS = 1 ]; then nota "**VERDE CON AVISOS** (los avisos no bloquean; están arriba)."
+else nota "**VERDE**"; fi
+nota ""
+nota "Evidencia: $EVID"
+ls -1 "$EVID" | sed 's/^/  - /' | tee -a "$RES"
+exit $ROJO

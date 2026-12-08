@@ -1,0 +1,22 @@
+# reportes-chasep
+
+## Pruebas del dashboard de Compras (index.html de la raíz)
+
+- `tools/verificar.sh rapido` — pruebas de la lógica (~1 s). Equivale a
+  `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
+- `tools/verificar.sh completo` — pruebas + PDF con el mismo guion que la tarea de Compras (página local) + captura
+  de la página + cuadre de CHASEP sin MEJAB entre tablero, portal y HyCite.
+- `tools/verificar.sh publicado` — lo mismo que `completo`, leyendo el link publicado.
+- `tools/verificar.sh preparar` — instala Playwright y PyMuPDF en `pruebas/.venv` (solo para los dos niveles con PDF).
+
+Los niveles con PDF dejan `resumen.md`, los PDF y las imágenes en `pruebas/evidencia/<fecha-hora>-<nivel>/`.
+Si a una fuente le falta un mes, la verificación avisa y sigue; solo una diferencia real entre fuentes la pone en rojo.
+
+## Definiciones de red
+
+- **CHASEP Global** = todo: CHASEP + MEJAB.
+- **CHASEP** = todos los subterritorios menos MEJAB (incluye Healthy, HLC, Avantra, Impact, Ventures).
+  En HyCite es la fila 13588.
+- **MEJAB** = MEJAB, Cyclico y Jonphilip. En HyCite es la fila 29365.
+- **Subterritorios**: cada uno por separado.
+- El total CHASEP (sin MEJAB) debe dar lo mismo en todos los reportes.
