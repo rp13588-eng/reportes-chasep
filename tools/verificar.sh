@@ -5,7 +5,8 @@
 #   tools/verificar.sh completo    Rápido + la página por dentro (cortes, vistas, PDF de respaldo; página local)
 #                                  + lo que la tarea manda en su tarjeta (PDF de captura.py y HTML sin internet)
 #                                  + la página del Reporte HyCite contra su archivo de datos
-#                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite. Antes de publicar.
+#                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite
+#                                  + cuadre entre páginas: Compras, Reporte HyCite y CHASEP interno. Antes de publicar.
 #   tools/verificar.sh publicado   Lo mismo que completo, pero contra el link publicado. Después de publicar.
 #   tools/verificar.sh preparar    Instala lo necesario para los PDF (Playwright y PyMuPDF) en pruebas/.venv.
 #
@@ -149,6 +150,16 @@ fi
 ARG_PANT=(); [ -f "$EVID/pantalla.json" ] && ARG_PANT=(--pantalla "$EVID/pantalla.json")
 salida="$(node tools/verificar/cuadre.js ${ARG_PORTAL[@]+"${ARG_PORTAL[@]}"} ${ARG_PANT[@]+"${ARG_PANT[@]}"} --json "$EVID/cuadre.json" 2>&1)"; rc=$?
 printf '\n%s\n' "$salida" >> "$RES"; printf '%s\n' "$salida"
+[ $rc = 0 ] || ROJO=1
+printf '%s' "$salida" | grep -q 'VERDE CON AVISOS' && AVISOS=1
+
+# 6. Cuadre entre páginas: lo que ENSEÑAN Compras, Reporte HyCite y CHASEP interno (CHASEP sin MEJAB, mes por mes)
+nota ""; nota "## 6. Cuadre entre páginas: Compras, Reporte HyCite y CHASEP interno"
+# CHASEP interno vive en otro repo: se usa la última foto de su propia verificación (la que diga VERIFICAR_FOTO_INTERNO
+# o la más nueva del clon). Si no hay, avisa y no bloquea.
+FOTO_INTERNO="${VERIFICAR_FOTO_INTERNO:-$(ls -t "${VERIFICAR_CLON_HYCITE:-$HOME/dashboards-hycite}"/pruebas/evidencia/*/foto.json 2>/dev/null | head -1)}"
+salida="$(/usr/bin/python3 -I tools/verificar/cuadre_pantallas.py --compras "$EVID/pantalla.json" --hycite "$EVID/pantalla-hycite.json" --interno "${FOTO_INTERNO:-no-hay}" 2>&1)"; rc=$?
+bloque "$salida"
 [ $rc = 0 ] || ROJO=1
 printf '%s' "$salida" | grep -q 'VERDE CON AVISOS' && AVISOS=1
 
