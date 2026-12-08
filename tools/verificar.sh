@@ -129,6 +129,9 @@ if [ -n "${PY:-}" ]; then
     bloque "$salida"
     [ $rc = 0 ] || ROJO=1
   fi
+  salida="$("$PY" tools/verificar/vista_hycite.py "${URL}p/crecimiento-hycite/" "$EVID" 2>&1)"; rc=$?   # link de la vista y vistas guardadas
+  bloque "$salida"
+  [ $rc = 0 ] || ROJO=1
 else
   nota "FALLA · no hay Playwright para abrir la página. Corre: tools/verificar.sh preparar"; ROJO=1
 fi

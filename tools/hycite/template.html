@@ -5,9 +5,9 @@
 <style>
 /* Diseño F · Mosaico (30-nov-2026): fondo plata claro, bloques blancos redondeados, héroe marino, números Outfit en azul */
 :root{
-  --bg:#E9EDF3; --surface:#FFFFFF; --ink:#0F1B33; --ink2:#3E4A62; --muted:#6B7689; --line:#DCE2EA;
+  --bg:#E9EDF3; --surface:#FFFFFF; --ink:#0F1B33; --ink2:#3E4A62; --muted:#3E4A62; --line:#DCE2EA;
   --brand:#1E5EFF; --brand2:#0E2350; --y25:#C3CBD8; --y26:#1E5EFF; --band:#0E2350; --bandInk:#F2F5FB;
-  --good:#1E5EFF; --goodBg:#E6EDFF; --bad:#E2552F; --badBg:#FDEBE5; --warn:#6B7689; --warnBg:#EEF1F5;
+  --good:#1E5EFF; --goodBg:#E6EDFF; --bad:#E2552F; --badBg:#FDEBE5; --warn:#3E4A62; --warnBg:#EEF1F5;
   --sel:#EEF3FF; --chip:#E9EDF3;
   --num:"Outfit",system-ui,sans-serif; --body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif; --display:var(--body);
 }
@@ -124,8 +124,16 @@ details li{margin:4px 0}
 .ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .ctx .v{font-family:var(--num);font-weight:500;font-size:30px;color:var(--brand)}
 .ctx .v.neg{color:var(--bad)}
+.vistabox{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+.vistabox .row{margin-top:0}
+.vistabox input{font:500 13.5px var(--body);padding:8px 12px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);min-width:0;flex:1 1 170px;max-width:260px}
+.vistabox select{flex:0 1 220px;min-width:0;max-width:100%}
+.vistabox .btn:disabled{opacity:.45;cursor:not-allowed}
+.vistabox .note{margin:8px 0 0;min-height:18px}
+.vistabox .note.aviso{color:var(--bad);font-weight:600}
+.enlace{border:0;background:none;padding:0;font:600 12.5px var(--body);color:var(--brand);text-decoration:underline;cursor:pointer}
 .pdfbtn{margin-left:auto;background:var(--brand)!important;color:#fff!important;font-weight:700!important}
-@media print{.mini,#tip,.tools,#presets,.seg,#years,.pdfbtn,.chip button,.ck,.ckc,#pieSeg{display:none!important}body{background:#fff}.panel,.kpi{break-inside:avoid;border:1px solid var(--line)}.tablebox{overflow:visible;margin:0;padding:0}#mainT{min-width:0!important;font-size:11px}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:letter landscape;margin:8mm}.grid2,.grid2b{grid-template-columns:1fr 2fr!important}.filters{grid-template-columns:1fr 1fr!important}.kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}svg{max-height:230px}.panel{padding:12px 16px!important}}
+@media print{.mini,#tip,.tools,.vistabox,#presets,.seg,#years,.pdfbtn,.chip button,.ck,.ckc,#pieSeg{display:none!important}body{background:#fff}.panel,.kpi{break-inside:avoid;border:1px solid var(--line)}.tablebox{overflow:visible;margin:0;padding:0}#mainT{min-width:0!important;font-size:11px}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:letter landscape;margin:8mm}.grid2,.grid2b{grid-template-columns:1fr 2fr!important}.filters{grid-template-columns:1fr 1fr!important}.kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}svg{max-height:230px}.panel{padding:12px 16px!important}}
 @media (max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.hero{grid-column:1/-1}.grid2,.grid2b,.filters{grid-template-columns:minmax(0,1fr)}.years{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.years button{flex:none}}
 @media (max-width:620px){#mainT{min-width:0}#mainT th:nth-child(4),#mainT td:nth-child(4),#mainT th:nth-child(5),#mainT td:nth-child(5),#mainT th:nth-child(7),#mainT td:nth-child(7),#mainT th:nth-child(8),#mainT td:nth-child(8),#mainT th:nth-child(9),#mainT td:nth-child(9),.split th:nth-child(5),.split td:nth-child(5){display:none}td.l{min-width:0}.tablebox{margin-inline:0;padding-inline:0}.dv{display:none}#mainT th:nth-child(3){white-space:normal;width:42px;padding-inline:2px}#mainT td{padding-inline:4px}.pill{padding-inline:6px}.ctx{grid-template-columns:minmax(0,1fr)}.kpi .v{font-size:22px}.kpi{padding:16px}}
 @media (prefers-reduced-motion:no-preference){.bar b{transition:width .3s}}
@@ -157,6 +165,18 @@ details li{margin:4px 0}
         <button data-mode="ytd">Año a la fecha</button><button data-mode="mes">Un mes</button><button data-mode="rango">Entre meses</button>
       </div>
       <div class="row" id="prow"></div>
+    </div>
+    <div class="vistabox">
+      <div class="eyebrow" style="margin-bottom:8px">Vista · <span id="vistasTitulo">vistas guardadas</span></div>
+      <div class="row">
+        <button class="btn" id="btnLink" type="button">Copiar link</button>
+        <select id="fVista" aria-label="Abrir una vista guardada"><option value="">Elegir vista…</option></select>
+        <input type="text" id="vistaNombre" maxlength="40" placeholder="Nombre de la vista" aria-label="Nombre de la vista" autocomplete="off">
+        <button class="btn" id="btnVistaGuardar" type="button">Guardar lo que veo</button>
+        <button class="btn" id="btnVistaRenombrar" type="button" disabled>Renombrar</button>
+        <button class="btn" id="btnVistaBorrar" type="button" disabled>Borrar</button>
+      </div>
+      <p class="note" id="notaVistas" role="status"><span id="notaVistasTxt"></span> <button class="enlace" id="btnVistaDeshacer" type="button" hidden>Deshacer</button></p>
     </div>
   </section>
 
@@ -266,6 +286,25 @@ try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&Array.isArray(s.se
 if(!ALL.years[st.year])st.year=ALL.current;
 let sel=new Set(st.sel);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({...st,sel:[...sel]}))}catch(e){}};
+
+// La vista (año, territorios, periodo, orden) viaja después del # del link y se puede guardar con nombre.
+const L=Core.LEER,dos=n=>String(n).padStart(2,'0'),esMes=v=>(/^(0[1-9]|1[0-2])$/.test(v)?v:null);
+const ESQ=Core.esquemaVista({
+  base:{anio:'',filas:[CHASEP,MEJAB],todo:false,modo:'ytd',mes:'',desde:'',hasta:'',orden:'g',dir:'desc',ver:'all',pastel:'per'},
+  leer:{anio:L.uno(v=>(ALL.years[v]?v:null)),filas:L.lista(v=>/^[A-Za-z0-9]{1,10}$/.test(v)),todo:L.uno(v=>v==='1'),
+    modo:L.uno(L.de('ytd','mes','rango')),mes:L.uno(esMes),desde:L.uno(esMes),hasta:L.uno(esMes),
+    orden:L.uno(L.de('n','b','a','g','d','sh','rg','rc')),dir:L.uno(L.de('asc','desc')),ver:L.uno(L.de('all','sel','up','down')),pastel:L.uno(L.de('per','mes','anio'))}});
+const VG=Core.vistasPara(ESQ);
+// Lo que se ve ahora. El año más reciente y el mes del corte no se escriben: así el link y la vista guardada abren siempre lo último.
+function vistaActual(){return {anio:Y===ALL.current?'':String(Y),filas:st.all?[CHASEP,MEJAB]:[...sel].sort(),todo:!!st.all,modo:st.mode,
+  mes:st.mode==='mes'&&st.m!==CUR?dos(st.m+1):'',desde:st.mode==='rango'?dos(st.s+1):'',hasta:st.mode==='rango'?dos(st.e+1):'',
+  orden:st.sk,dir:st.sd===1?'asc':'desc',ver:st.vis,pastel:st.pm}}
+const textoVista=()=>ESQ.aTexto(vistaActual());
+function aplicarVista(texto){const v=ESQ.deTexto(String(texto||''));
+  st.all=v.todo;sel=new Set(v.filas);st.mode=v.modo;st.m=v.mes?+v.mes-1:null;st.s=v.desde?+v.desde-1:null;st.e=v.hasta?+v.hasta-1:null;
+  st.sk=v.orden;st.sd=v.dir==='asc'?1:-1;st.vis=v.ver;st.pm=v.pastel;setYear(v.anio?+v.anio:ALL.current);render()}
+function ponerLink(){const t=textoVista();if(location.hash.replace(/^#/,'')===t)return;
+  try{history.replaceState(null,'',t?'#'+t:location.pathname+location.search)}catch(e){}}
 
 let Y,D,T,N,CUR,OPEN,LASTC,DK,PY,ANN;
 function ctx(y){const d=ALL.years[y];const open=d.cutDay!==1;return {Y:y,D:d,T:d.T,N:d.nat,CUR:d.cur,OPEN:open,LASTC:open?d.cur-1:d.cur,DK:d.cutDay<=10?'d10':'d20',PY:y-1,ANN:!!d.annualOnly}}
@@ -467,7 +506,7 @@ function tip(e,h){tipEl.innerHTML=h;tipEl.hidden=false;const w=tipEl.offsetWidth
 function hide(){tipEl.hidden=true}
 document.addEventListener('scroll',hide,{passive:true});
 function render(){const R=range();const list=present();const c=calc(list,R);
-  renderYears();renderFilters();renderKpis(list,R,c);renderSplit(list,R,c);renderPie(list,R);renderMonthly(list,R);renderCum(list,R);renderHist();renderTable(R);renderCtx();save()}
+  renderYears();renderFilters();renderKpis(list,R,c);renderSplit(list,R,c);renderPie(list,R);renderMonthly(list,R);renderCum(list,R);renderHist();renderTable(R);renderCtx();save();ponerLink()}
 document.getElementById('years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){setYear(+b.dataset.y);render()}});
 document.getElementById('presets').addEventListener('click',e=>{const p=e.target.dataset?.p;if(!p)return;st.all=false;sel=p==='cm'?new Set(['13588','29365']):p==='c'?new Set(['13588']):p==='m'?new Set(['29365']):new Set();st.all=p==='all';render()});
 document.getElementById('seg').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(!m||e.target.disabled)return;st.mode=m;render()});
@@ -483,5 +522,47 @@ document.querySelectorAll('#vis button').forEach(b=>b.addEventListener('click',(
 document.getElementById('pdf').addEventListener('click',()=>window.print());
 document.getElementById('pieSeg').addEventListener('click',e=>{const m=e.target.dataset?.pm;if(!m||e.target.disabled)return;st.pm=m;render()});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
-setYear(st.year);render();
+
+// ---- Copiar link y vistas guardadas (viven en este navegador)
+const el=id=>document.getElementById(id);
+const VISTAS_KEY='hycite.vistas',NOTA_VISTAS='Guarda año, territorios, periodo y orden con un nombre. Quedan en este equipo.';
+const leerLocal=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const guardarLocal=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const SIN_ALMACEN=' Este navegador no deja guardar: dura solo mientras la página siga abierta.';
+let VISTAS=VG.normalizar(leerLocal(VISTAS_KEY));
+const vistaElegida=()=>VG.visibles(VISTAS).find(v=>v.k===el('fVista').value)||null;
+function notaVistas(txt,aviso,deshacer){el('notaVistasTxt').textContent=txt||NOTA_VISTAS;el('notaVistas').classList.toggle('aviso',!!aviso);
+  const b=el('btnVistaDeshacer');b.hidden=!deshacer;b.onclick=deshacer||null}
+function pintarVistas(elegida){const vis=VG.visibles(VISTAS),s=el('fVista'),antes=elegida===undefined?s.value:elegida;
+  s.innerHTML='';s.appendChild(new Option(vis.length?'Elegir vista…':'Todavía no hay vistas',''));vis.forEach(v=>s.appendChild(new Option(v.nombre,v.k)));
+  s.value=vis.some(v=>v.k===antes)?antes:'';el('vistasTitulo').textContent=vis.length?vis.length+(vis.length===1?' guardada':' guardadas'):'vistas guardadas';
+  el('btnVistaRenombrar').disabled=el('btnVistaBorrar').disabled=!s.value}
+function cambiarVistas(nuevas,elegida){VISTAS=nuevas;const ok=guardarLocal(VISTAS_KEY,VISTAS);pintarVistas(elegida);return ok}
+el('btnLink').addEventListener('click',async e=>{const t=textoVista(),url=location.origin+location.pathname+location.search+(t?'#'+t:'');const b=e.currentTarget;let ok=false;b.dataset.link=url;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(x){try{const a=document.createElement('textarea');a.value=url;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(y){}}
+  b.textContent=ok?'Link copiado':'No se pudo copiar';notaVistas(ok?'Link de esta vista copiado: ábrelo en cualquier equipo y verás lo mismo.':'No pude copiar. El link de esta vista es: '+url,!ok);
+  setTimeout(()=>{b.textContent='Copiar link'},1800)});
+el('fVista').addEventListener('change',()=>{const v=vistaElegida();el('btnVistaRenombrar').disabled=el('btnVistaBorrar').disabled=!v;
+  if(!v){el('vistaNombre').value='';return notaVistas('')}
+  el('vistaNombre').value=v.nombre;aplicarVista(v.texto);notaVistas('Vista «'+v.nombre+'» abierta.')});
+el('btnVistaGuardar').addEventListener('click',()=>{const e0=vistaElegida(),nombre=el('vistaNombre').value.trim()||(e0?e0.nombre:'');
+  const r=VG.guardar(VISTAS,nombre,textoVista(),Date.now());
+  if(!r.ok){if(r.error==='nombre')el('vistaNombre').focus();return notaVistas(r.error==='llena'?'Ya hay 60 vistas guardadas: borra alguna para guardar otra.':'Escribe un nombre para la vista.',true)}
+  const ok=cambiarVistas(r.vistas,r.clave),v=vistaElegida();el('vistaNombre').value=v?v.nombre:nombre;
+  notaVistas((r.nueva?'Vista «'+nombre+'» guardada.':'Vista «'+nombre+'» actualizada con lo que ves ahora.')+(ok?'':SIN_ALMACEN),!ok)});
+el('btnVistaRenombrar').addEventListener('click',()=>{const e0=vistaElegida();if(!e0)return;
+  const r=VG.renombrar(VISTAS,e0.k,el('vistaNombre').value,Date.now());
+  if(!r.ok){el('vistaNombre').focus();return notaVistas(r.error==='existe'?'Ya hay otra vista con ese nombre.':'Escribe el nombre nuevo de la vista.',true)}
+  const ok=cambiarVistas(r.vistas,r.clave),v=vistaElegida();
+  notaVistas('La vista «'+e0.nombre+'» ahora se llama «'+(v?v.nombre:el('vistaNombre').value.trim())+'».'+(ok?'':SIN_ALMACEN),!ok)});
+el('btnVistaBorrar').addEventListener('click',()=>{const e0=vistaElegida();if(!e0)return;
+  cambiarVistas(VG.borrar(VISTAS,e0.k,Date.now()),'');el('vistaNombre').value='';
+  notaVistas('Vista «'+e0.nombre+'» borrada.',false,()=>{const r=VG.guardar(VISTAS,e0.nombre,e0.texto,Date.now());
+    if(!r.ok)return notaVistas('No pude regresar la vista: ya hay 60 guardadas.',true);
+    cambiarVistas(r.vistas,r.clave);el('vistaNombre').value=e0.nombre;notaVistas('Vista «'+e0.nombre+'» de regreso.')})});
+addEventListener('hashchange',()=>{if(location.hash.replace(/^#/,'')!==textoVista())aplicarVista(location.hash)});
+pintarVistas();notaVistas('');
+
+// Con link (#…) abre esa vista; sin link, lo último que se vio en este navegador (y la primera vez, CHASEP Global del año en curso).
+if(location.hash.length>1)aplicarVista(location.hash);else{setYear(st.year);render()}
 </script>

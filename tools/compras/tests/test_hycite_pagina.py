@@ -69,5 +69,45 @@ class Plantilla(unittest.TestCase):
         self.assertIn('Core.variacion(', PLANTILLA)
 
 
+def luminancia(hexa):
+    r, g, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    lin = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+class Diseno(unittest.TestCase):
+    """Mosaico F: texto secundario #3E4A62 o más oscuro; nunca dorado, ámbar ni verde."""
+
+    def test_el_texto_secundario_no_es_mas_claro_que_3E4A62(self):
+        raiz = re.search(r':root\{(.*?)\}', PLANTILLA, re.S).group(1)
+        colores = dict(re.findall(r'--([\w-]+):\s*(#[0-9A-Fa-f]{6})', raiz))
+        tope = luminancia('#3E4A62')
+        for var in ('ink', 'ink2', 'muted', 'warn'):
+            self.assertLessEqual(luminancia(colores[var]), tope + 1e-9, f'--{var}: {colores[var]}')
+
+    def test_no_hay_dorado_ambar_ni_verde(self):
+        import colorsys
+        for hexa in set(re.findall(r'#[0-9A-Fa-f]{6}\b', PLANTILLA)):
+            r, g, b = (int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5))
+            h, s, v = colorsys.rgb_to_hsv(r, g, b)
+            self.assertFalse(s > 0.25 and 35 <= h * 360 <= 170, f'{hexa} es dorado, ámbar o verde')
+
+
+class Vista(unittest.TestCase):
+    """El link de la vista y las vistas guardadas salen de la base común."""
+
+    def test_la_vista_se_describe_con_el_esquema_de_la_base(self):
+        self.assertIn('Core.esquemaVista(', PLANTILLA)
+        self.assertIn('Core.vistasPara(', PLANTILLA)
+
+    def test_estan_los_controles_de_link_y_vistas_guardadas(self):
+        for ident in ('btnLink', 'fVista', 'vistaNombre', 'btnVistaGuardar', 'btnVistaRenombrar', 'btnVistaBorrar', 'notaVistas'):
+            self.assertRegex(PLANTILLA, rf'id="{ident}"', ident)
+
+    def test_las_vistas_guardadas_tienen_su_propia_llave_en_el_navegador(self):
+        self.assertIn("'hycite.vistas'", PLANTILLA)
+        self.assertNotIn("'compras.vistas'", PLANTILLA)
+
+
 if __name__ == '__main__':
     unittest.main()
