@@ -96,7 +96,9 @@ python3 -I tools/compras/build.py --estructura
   en cada hoja; la página lo hace al recibir `beforeprint`, que también llega con el guion de la tarea. "PDF de esta
   vista" = resumen + tabla completa sin controles, en una sola hoja del alto del contenido (`prepararPdfVista` mide y
   pone `@page`); en pantallas angostas o tablas de más de 18,000 px sale en hojas carta.
-- "Semana" es el único periodo que necesita internet (lee `hycite-reportes/data/historial/`); sin conexión lo avisa.
+- "Semana" es el único periodo del portal que necesita internet (lee `hycite-reportes/data/historial/`); sin conexión
+  lo avisa. En el archivo sin internet de la tarjeta solo va el corte publicado que abre el dashboard: si se elige otro
+  corte publicado (o un corte no se puede leer) la página dice "Sin datos" y lo avisa; no deja cifras de otro corte.
 - Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` saca el PDF con el
   mismo guion que la tarea (tabla completa y títulos en cada hoja), abre una vista desde su link, saca el PDF de esa
   vista y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite. Un corte semanal publicado se cuadra contra el

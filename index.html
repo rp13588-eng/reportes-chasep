@@ -690,7 +690,8 @@ const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
 const PER = { meses: [], lista: [], indice: null, cortes: {}, turno: 0, semPedida: '', semFalto: false };
 // "Semana" es el único periodo que lee el historial de cortes del portal en el momento: sin conexión no se puede armar
 const NECESITA_INTERNET = 'El periodo "Semana" necesita internet: lee el historial de cortes del portal. Mes, varios meses, rango y año a la fecha sí funcionan sin conexión.';
-const SIN_HISTORIAL = 'No pude leer el historial de cortes del portal. ' + NECESITA_INTERNET;
+const SIN_CORTE = 'No pude leer este corte publicado. Sin conexión solo abre el corte más reciente; los cortes anteriores necesitan internet.';
+const SIN_HISTORIAL ='No pude leer el historial de cortes del portal. ' + NECESITA_INTERNET;
 const CAMPOS_PERIODO = { semana: ['fieldSemana', 'fieldContra'], mes: ['fieldMes', 'fieldContra'], meses: ['fieldMeses', 'fieldContra'],
                          rango: ['fieldDesde', 'fieldHasta', 'fieldContra'], ytd: [] };
 
@@ -723,9 +724,14 @@ async function loadPeriodData(valor) {
   if (valor.startsWith('portal:')) return loadPortalPeriod(valor.slice(7), turno);
   mostrarCamposPeriodo(null);
   notaPeriodo('');
-  const res = await fetch(REPO_BASE + '/' + valor, {cache: 'no-store'});
-  const raw = await res.json();
-  if (turno === PER.turno) usarCorte(raw);
+  let raw = null;
+  try {
+    const res = await fetch(REPO_BASE + '/' + valor, {cache: 'no-store'});
+    if (res.ok) raw = await res.json();
+  } catch (e) { raw = null; }
+  if (turno !== PER.turno) return;
+  if (!raw || !Array.isArray(raw.dist)) return sinDatos(SIN_CORTE, 'corte de compras');
+  usarCorte(raw);
 }
 
 const nombreMes = x => MESES_L[x.mes - 1] + ' ' + x.anio + (x.parcial ? ' (al ' + Core.diaMes(x.al) + ')' : '');

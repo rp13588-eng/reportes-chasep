@@ -172,6 +172,28 @@ async def vista_por_link(navegador, url, mes, carpeta, errores):
     await pg.close()
 
 
+async def corte_que_no_carga(navegador, url, indice):
+    """Un corte publicado que no se puede leer (sin internet, archivo caído) no debe dejar en pantalla las cifras
+    del corte anterior con el periodo nuevo elegido: la página dice "Sin datos" y avisa."""
+    if len(indice) < 2:
+        return aviso("solo hay un corte publicado: no probé qué pasa cuando un corte no carga")
+    archivo = indice[-1]["archivo"]
+    pg = await navegador.new_page(viewport={"width": 1280, "height": 900})
+    await pg.route("**/" + archivo + "*", lambda ruta: ruta.abort())
+    await pg.goto(url, wait_until="networkidle")
+    await pg.wait_for_function("document.querySelectorAll('#fPeriodo option').length>0")
+    await pg.select_option("#fPeriodo", archivo)
+    await pg.wait_for_timeout(2500)
+    visto = await pg.evaluate("""() => ({badge: document.getElementById('badgePeriodo').textContent,
+        total: (document.querySelector('.kpi .value') || {}).textContent || '',
+        nota: (n => n && !n.hidden && n.classList.contains('aviso') ? n.textContent : '')(document.getElementById('notaPeriodo'))})""")
+    await pg.close()
+    if not visto["badge"].startswith("Sin datos") or "No pude leer" not in visto["nota"]:
+        return falla(f"corte que no carga ({archivo}): la página se quedó con \"{visto['badge']}\" y {visto['total']} "
+                     f"sin avisar (debe decir \"Sin datos\" y explicar que no pudo leer el corte)")
+    ok(f"corte que no carga ({archivo}): la página dice \"Sin datos\" y avisa, sin dejar cifras de otro corte")
+
+
 async def main(url, carpeta):
     os.makedirs(carpeta, exist_ok=True)
     try:
@@ -235,6 +257,10 @@ async def main(url, carpeta):
                 doc.close()
             ok(f"corte {pid}: PDF de {hojas} hoja(s) · periodo \"{corte['periodo']}\" · total {tarjeta['valor']} "
                f"(el corte suma ${total:,.2f}) · {visto['filas']} filas en el ranking → {os.path.basename(out)}")
+        try:
+            await corte_que_no_carga(nav, url, indice)
+        except Exception as e:
+            aviso(f"no pude probar un corte que no carga ({type(e).__name__}: {e})")
         try:
             errores = []
             mes = await mes_en_pantalla(nav, url, errores)
