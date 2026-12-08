@@ -194,6 +194,142 @@ async def corte_que_no_carga(navegador, url, indice):
     ok(f"corte que no carga ({archivo}): la página dice \"Sin datos\" y avisa, sin dejar cifras de otro corte")
 
 
+SYNC_PRUEBA = "https://sync.prueba.invalid/compras/vistas"
+CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type",
+        "Access-Control-Allow-Methods": "GET, PUT, OPTIONS"}
+
+
+async def vistas_guardadas(navegador, url, carpeta):
+    """Etapa 5: guardar una vista con nombre, abrirla, que siga ahí al recargar sin cambiar la vista general, y que
+    pase de un equipo a otro con un código. El servicio aquí es de mentira (el de verdad es del Worker de chasep-app):
+    lo que se prueba es la página."""
+    servidor, llamadas, errores = {}, [], []
+
+    async def atender(ruta):
+        pet = ruta.request
+        codigo = pet.headers.get("authorization", "")
+        llamadas.append((pet.method, pet.url, codigo))
+        if pet.method == "GET" and codigo not in servidor:
+            return await ruta.fulfill(status=404, headers=CORS, content_type="application/json", body="{}")
+        if pet.method == "GET":
+            return await ruta.fulfill(status=200, headers=CORS, content_type="application/json",
+                                      body=json.dumps({"vistas": servidor[codigo]}))
+        servidor[codigo] = json.loads(pet.post_data)["vistas"]
+        await ruta.fulfill(status=200, headers=CORS, content_type="application/json", body='{"ok":true}')
+
+    async def equipo(ancho, alto):
+        ctx = await navegador.new_context(viewport={"width": ancho, "height": alto})
+        await ctx.add_init_script("window.COMPRAS_SYNC_URL = " + json.dumps(SYNC_PRUEBA))
+        await ctx.route(SYNC_PRUEBA, atender)
+        pg = await ctx.new_page()
+        pg.on("pageerror", lambda e: errores.append(str(e)))
+        await pg.goto(url, wait_until="networkidle")
+        await pg.wait_for_function("document.querySelectorAll('#kpiCards .kpi').length>0")
+        return ctx, pg
+
+    estado = """() => ({abierto: document.getElementById('vistas').open, red: document.getElementById('fRed').value,
+        hash: location.hash, titulo: document.getElementById('vistasTitulo').textContent,
+        vistas: [...document.getElementById('fVista').options].map(o => o.value).filter(Boolean),
+        nota: document.getElementById('notaVistasTxt').textContent,
+        sync: document.getElementById('syncEstado').textContent,
+        syncAviso: document.getElementById('syncEstado').classList.contains('aviso'),
+        guardado: localStorage.getItem('compras.vistas') || ''})"""
+    mal = []
+
+    # --- sin servicio (la página tal cual): la sección de sincronizar no se ve y la vista general no cambia
+    pg = await navegador.new_page(viewport={"width": 1280, "height": 900})
+    await pg.goto(url, wait_until="networkidle")
+    await pg.wait_for_function("document.querySelectorAll('#kpiCards .kpi').length>0")
+    e = await pg.evaluate(estado)
+    oculta = await pg.evaluate("document.getElementById('vistasSync').hidden")
+    if e["abierto"] or e["hash"] or e["red"] or e["vistas"]:
+        mal.append(f"la vista general cambió al abrir (panel abierto {e['abierto']}, link {e['hash']!r}, Red {e['red']!r})")
+    if not oculta:
+        mal.append("sin servicio de sincronización la sección de sincronizar debe estar oculta")
+    await pg.close()
+
+    # --- equipo A (Mac): guardar, abrir, recargar
+    ctx_a, a = await equipo(1280, 900)
+    await a.select_option("#fRed", "CHASEP")
+    await a.click("#vistasTitulo")
+    await a.fill("#vistaNombre", "Prueba CHASEP")
+    await a.click("#btnVistaGuardar")
+    e = await a.evaluate(estado)
+    if e["vistas"] != ["prueba chasep"] or "guardada" not in e["nota"] or "Prueba CHASEP" not in e["guardado"]:
+        mal.append(f"guardar: la vista no quedó en la lista ({e['vistas']}, nota {e['nota']!r})")
+    await a.click("#btnReset")
+    await a.select_option("#fVista", "prueba chasep")
+    await a.wait_for_timeout(1500)
+    e = await a.evaluate(estado)
+    if e["red"] != "CHASEP" or "red=CHASEP" not in e["hash"]:
+        mal.append(f"abrir: la vista guardada no regresó el filtro Red (quedó {e['red']!r}, link {e['hash']!r})")
+    await a.locator("#filtros").screenshot(path=os.path.join(carpeta, "vistas-guardadas_panel.png"))
+    await a.click("#btnReset")
+    await a.reload(wait_until="networkidle")
+    await a.wait_for_function("document.querySelectorAll('#kpiCards .kpi').length>0")
+    e = await a.evaluate(estado)
+    if e["vistas"] != ["prueba chasep"] or e["titulo"] != "Vistas guardadas (1)":
+        mal.append(f"recargar: la vista guardada no siguió ahí ({e['vistas']}, \"{e['titulo']}\")")
+    if e["abierto"] or e["red"] or e["hash"]:
+        mal.append("recargar: con vistas guardadas la página debe abrir igual en la vista general")
+
+    # --- equipo A crea el código; equipo B (iPhone) lo escribe y recibe la vista
+    await a.click("#vistasTitulo")
+    await a.click("#btnSyncCrear")
+    await a.wait_for_timeout(1500)
+    codigo = (await a.evaluate("(document.querySelector('#syncEstado code') || {}).textContent || ''")).strip()
+    if not re.fullmatch(r"[2-9A-HJKMNP-Z]{5}(-[2-9A-HJKMNP-Z]{5}){3}", codigo):
+        mal.append(f"código: la página no enseñó un código con la forma esperada ({(await a.evaluate(estado))['sync']!r})")
+    elif [v["k"] for v in servidor.get("Bearer " + codigo, [])] != ["prueba chasep"]:
+        mal.append("código: al crearlo no se subió la vista de este equipo")
+    ctx_b, b = await equipo(390, 844)
+    await b.click("#vistasTitulo")
+    await b.fill("#syncCodigo", "ABCDE-FGHJK-MNPQR-STUVW")
+    await b.click("#btnSyncUsar")
+    await b.wait_for_timeout(1200)
+    e = await b.evaluate(estado)
+    if "no existe" not in e["sync"] or not e["syncAviso"] or "Bearer ABCDE-FGHJK-MNPQR-STUVW" in servidor:
+        mal.append(f"código mal escrito: debía avisar que no existe y no crear nada (dijo {e['sync']!r})")
+    await b.fill("#syncCodigo", " " + codigo.lower().replace("-", " ") + " ")
+    await b.click("#btnSyncUsar")
+    await b.wait_for_timeout(1500)
+    e = await b.evaluate(estado)
+    if e["vistas"] != ["prueba chasep"]:
+        mal.append(f"otro equipo: con el código no llegó la vista ({e['vistas']}, {e['sync']!r})")
+    await b.select_option("#fVista", "prueba chasep")
+    await b.wait_for_timeout(1500)
+    if (await b.evaluate(estado))["red"] != "CHASEP":
+        mal.append("otro equipo: la vista recibida no puso el filtro Red CHASEP")
+    await b.locator("#filtros").screenshot(path=os.path.join(carpeta, "vistas-guardadas_celular.png"))
+    # --- lo que se borra en B desaparece en A; lo que se guarda en A mientras tanto no se pierde
+    await b.click("#btnVistaBorrar")
+    await b.wait_for_timeout(3000)   # la subida espera 1.5 s después del último cambio
+    await a.fill("#vistaNombre", "Otra de la Mac")
+    await a.click("#btnVistaGuardar")
+    await a.wait_for_timeout(3000)
+    e = await a.evaluate(estado)
+    if e["vistas"] != ["otra de la mac"]:
+        mal.append(f"borrar en otro equipo: en el primero debía quedar solo la vista nueva ({e['vistas']})")
+    await b.click("#btnSyncAhora")
+    await b.wait_for_timeout(1500)
+    e = await b.evaluate(estado)
+    if e["vistas"] != ["otra de la mac"]:
+        mal.append(f"sincronizar ahora: el segundo equipo no recibió la vista nueva ({e['vistas']}, {e['sync']!r})")
+    con_codigo = [u for _, u, _ in llamadas if u != SYNC_PRUEBA]
+    sin_llave = [m for m, _, c in llamadas if m != "OPTIONS" and not c.startswith("Bearer ")]
+    if con_codigo or sin_llave:
+        mal.append("el código debe viajar solo en el encabezado Authorization, nunca en la dirección")
+    await ctx_a.close()
+    await ctx_b.close()
+    if errores:
+        mal.append("errores de la página: " + " | ".join(errores[:3]))
+    for m in mal:
+        falla("vistas guardadas · " + m)
+    if not mal:
+        ok("vistas guardadas: guardar, abrir, recargar, pasar a otro equipo con código y borrar entre equipos "
+           f"({len(llamadas)} llamadas al servicio de prueba) → vistas-guardadas_panel.png, vistas-guardadas_celular.png")
+
+
 async def main(url, carpeta):
     os.makedirs(carpeta, exist_ok=True)
     try:
@@ -261,6 +397,10 @@ async def main(url, carpeta):
             await corte_que_no_carga(nav, url, indice)
         except Exception as e:
             aviso(f"no pude probar un corte que no carga ({type(e).__name__}: {e})")
+        try:
+            await vistas_guardadas(nav, url, carpeta)
+        except Exception as e:
+            falla(f"vistas guardadas: la prueba no terminó ({type(e).__name__}: {str(e)[:200]})")
         try:
             errores = []
             mes = await mes_en_pantalla(nav, url, errores)

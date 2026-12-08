@@ -90,6 +90,21 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .filters .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* Compartir la vista: link con los filtros y PDF (etapa 4) */
 .compartir { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Vistas guardadas con nombre (etapa 5): cerradas mientras no se usan, para no estorbar en la vista general */
+.vistas { flex: 1 1 100%; }
+.vistas > summary { display: inline-block; list-style: none; user-select: none; }
+.vistas > summary::-webkit-details-marker { display: none; }
+.vistas > summary::after { content: ' ▾'; }
+.vistas[open] > summary::after { content: ' ▴'; }
+.vistas-caja, .vistas-sync { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.vistas-caja { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.vistas-caja .field { flex: 0 1 230px; }
+.vistas-sync { flex: 1 1 100%; padding-top: 12px; border-top: 1px dashed var(--line); }
+.vistas-sync .nota { flex: 1 1 100%; }
+.vistas-sync code { font: 700 14px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); letter-spacing: .04em; user-select: all; }
+.filters .btn:disabled { opacity: .45; cursor: default; }
+.filters .btn:disabled:hover { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.filters .enlace { border: 0; background: none; padding: 0 2px; font: 700 12px var(--body); color: var(--brand); text-decoration: underline; cursor: pointer; }
 
 /* Selección múltiple (subterritorio, compañía, sucursal, nivel, distribuidor) */
 .filters .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -143,7 +158,7 @@ html.imprime thead th { position: static; }
 /* "PDF de esta vista": resumen + tabla completa, sin controles. En una sola hoja del alto del contenido cuando cabe
    (el alto lo mide la página y lo pone en @page); si no, en hojas carta. */
 html.pdf-una-hoja body { width: 1280px; }
-html.pdf-vista .filters .btn, html.pdf-vista .compartir, html.pdf-vista .ms-pop, html.pdf-vista .cardtools,
+html.pdf-vista .filters .btn, html.pdf-vista .compartir, html.pdf-vista .vistas, html.pdf-vista .ms-pop, html.pdf-vista .cardtools,
 html.pdf-vista .semcfg, html.pdf-vista #notaLink { display: none !important; }
 html.pdf-vista .chip::after { content: none; }
 html.pdf-vista .panel, html.pdf-vista .kpi { box-shadow: none; }
@@ -297,8 +312,11 @@ footer {
   header.top .badges { width: 100%; }
   .filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); padding: 16px; }
   .filters .field { min-width: 0; }
-  .filters .wide, .filters .concepto, .filters .search, .filters .btn, .filters .chips, .filters .nota, .filters .compartir { grid-column: 1 / -1; }
+  .filters .wide, .filters .concepto, .filters .search, .filters .btn, .filters .chips, .filters .nota, .filters .compartir, .filters .vistas { grid-column: 1 / -1; }
   .compartir .btn { flex: 1 1 0; min-height: 44px; }
+  .vistas > summary { display: block; text-align: center; min-height: 44px; padding-top: 12px; }
+  .vistas-caja .field { flex: 1 1 100%; }
+  .vistas-caja .btn { flex: 1 1 auto; min-height: 44px; }
   .ms { min-width: 0; }
   .ms-btn { max-width: none; }
   .ms-pop { max-width: calc(100vw - 56px); }
@@ -317,7 +335,7 @@ footer {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: letter landscape; margin: 8mm; }
   body { background: var(--bg); }
-  .filters .btn, .compartir, #notaLink, .filters input[type=text]::placeholder, .ms-pop, .cardtools { display: none !important; }
+  .filters .btn, .compartir, .vistas, #notaLink, .filters input[type=text]::placeholder, .ms-pop, .cardtools { display: none !important; }
   .chip::after { content: none; }
   .panel, .kpi { break-inside: avoid; box-shadow: none; }
   .kpis { grid-template-columns: repeat(5, minmax(0,1fr)); }
@@ -422,6 +440,35 @@ footer {
       <button class="btn" id="btnLink" type="button">Copiar link</button>
       <button class="btn" id="btnPdf" type="button">PDF de esta vista</button>
     </div>
+    <details class="vistas" id="vistas">
+      <summary class="btn" id="vistasTitulo">Vistas guardadas</summary>
+      <div class="vistas-caja">
+        <div class="field">
+          <label for="fVista">Abrir una vista</label>
+          <select id="fVista"><option value="">Elegir vista…</option></select>
+        </div>
+        <div class="field">
+          <label for="vistaNombre">Nombre de la vista</label>
+          <input type="text" id="vistaNombre" maxlength="40" placeholder="Ej. HLC en rojo" autocomplete="off">
+        </div>
+        <button class="btn" id="btnVistaGuardar" type="button">Guardar lo que veo</button>
+        <button class="btn" id="btnVistaRenombrar" type="button" disabled>Renombrar</button>
+        <button class="btn" id="btnVistaBorrar" type="button" disabled>Borrar</button>
+        <p class="nota" id="notaVistas" role="status"><span id="notaVistasTxt">Guarda periodo, filtros, rankings y orden con un nombre. Quedan en este equipo.</span> <button class="enlace" id="btnVistaDeshacer" type="button" hidden>Deshacer</button></p>
+        <div class="vistas-sync" id="vistasSync" hidden>
+          <p class="nota" id="syncEstado" role="status"></p>
+          <button class="btn" id="btnSyncCrear" type="button">Crear código para mis equipos</button>
+          <div class="field" id="syncCampo">
+            <label for="syncCodigo">Código de otro equipo</label>
+            <input type="text" id="syncCodigo" maxlength="30" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
+          <button class="btn" id="btnSyncUsar" type="button">Usar este código</button>
+          <button class="btn" id="btnSyncAhora" type="button" hidden>Sincronizar ahora</button>
+          <button class="btn" id="btnSyncVer" type="button" hidden>Ver mi código</button>
+          <button class="btn" id="btnSyncQuitar" type="button" hidden>Dejar de sincronizar aquí</button>
+        </div>
+      </div>
+    </details>
     <div class="chips" id="chips" hidden></div>
     <p class="nota" id="notaLink" role="status" hidden></p>
     <p class="nota" id="notaEstructura" hidden></p>
@@ -1339,14 +1386,14 @@ function sincronizarLink() {
   try { history.replaceState(null, '', txt ? '#' + txt : location.pathname + location.search); } catch (e) { /* archivo local: se queda como está */ }
 }
 
-async function aplicarVista(texto) {
+async function aplicarVista(texto, de = 'del link') {
   const v = Core.textoAVista(texto);
   const avisos = [];
   const hay = (id, valor) => [...document.getElementById(id).options].some(o => o.value === valor && !o.disabled);
   const poner = (id, valor, queEs) => {
     if (!valor) return;
     if (hay(id, valor)) document.getElementById(id).value = valor;
-    else avisos.push(queEs + ' del link ya no está disponible');
+    else avisos.push(queEs + ' ' + de + ' ya no está disponible');
   };
   document.getElementById('fPeriodo').value = VISTA.inicial;
   poner('fPeriodo', v.per, 'el periodo');
@@ -1356,7 +1403,7 @@ async function aplicarVista(texto) {
   if (v.meses.length) {
     const validos = v.meses.filter(k => PER.lista.some(x => x.k === k));
     if (validos.length) PER.meses = validos;
-    if (validos.length < v.meses.length) avisos.push('algún mes del link ya no está disponible');
+    if (validos.length < v.meses.length) avisos.push('algún mes ' + de + ' ya no está disponible');
     document.querySelectorAll('#mesesPills .mes-pill').forEach(b => b.setAttribute('aria-pressed', String(PER.meses.includes(b.dataset.k))));
   }
   PER.semPedida = v.sem;
@@ -1379,10 +1426,10 @@ async function aplicarVista(texto) {
   FILTRO.semCfg = SEM;
   const pedidos = MS_DIMS.reduce((n, d) => n + v[d].length, 0);
   await loadPeriodData(val('fPeriodo'));
-  if (PER.semFalto) avisos.push('la semana del link ya no está en el historial');
+  if (PER.semFalto) avisos.push('la semana ' + de + ' ya no está en el historial');
   const quedaron = MS_DIMS.reduce((n, d) => n + FILTRO[d].length, 0);
-  if (quedaron < pedidos) avisos.push((pedidos - quedaron) + (pedidos - quedaron === 1 ? ' filtro del link no existe' : ' filtros del link no existen') + ' en este periodo');
-  notaLink(avisos.length ? 'Aviso del link: ' + avisos.join('; ') + '. Se muestra lo más cercano.' : '', true);
+  if (quedaron < pedidos) avisos.push((pedidos - quedaron) + (pedidos - quedaron === 1 ? ' filtro ' + de + ' no existe' : ' filtros ' + de + ' no existen') + ' en este periodo');
+  notaLink(avisos.length ? 'Aviso ' + de + ': ' + avisos.join('; ') + '. Se muestra lo más cercano.' : '', true);
 }
 
 async function copiarTexto(texto) {
@@ -1416,8 +1463,195 @@ window.addEventListener('hashchange', () => { if (VISTA.lista) aplicarVista(loca
 // Cualquier cambio a mano en los filtros quita el aviso del link
 document.getElementById('filtros').addEventListener('change', () => notaLink(''));
 
+// ------------------------------------------------------------------ vistas guardadas (etapa 5)
+// Una vista guardada = un nombre + el mismo texto que viaja en el link. Viven en este navegador (localStorage).
+// Guardada con el corte más reciente en pantalla, la vista no fija el periodo: abre siempre con el corte más nuevo.
+const VISTAS_KEY = 'compras.vistas', SYNC_KEY = 'compras.vistas.codigo';
+// Dirección del servicio que sincroniza las vistas entre equipos (Worker de chasep-app). Vacía = solo en este equipo
+// y la sección de sincronizar no se muestra. window.COMPRAS_SYNC_URL existe solo para las pruebas automáticas.
+const SYNC_URL = (typeof window.COMPRAS_SYNC_URL === 'string' && window.COMPRAS_SYNC_URL) || '';
+const el = id => document.getElementById(id);
+const guardarLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+let VISTAS = Core.normalizarVistas(leerLocal(VISTAS_KEY));
+const SYNC = { codigo: SYNC_URL ? Core.normalizarCodigo(leerLocal(SYNC_KEY)) : '', enCurso: null, pendiente: false, t: 0, visto: false, ultima: 0 };
+const NOTA_VISTAS = 'Guarda periodo, filtros, rankings y orden con un nombre. Quedan en este equipo.';
+const textoParaGuardar = () => Core.vistaATexto(vistaActual(), { per: VISTA.inicial });
+const vistaElegida = () => Core.vistasVisibles(VISTAS).find(v => v.k === val('fVista')) || null;
+
+function notaVistas(txt, aviso, deshacer) {
+  el('notaVistasTxt').textContent = txt || NOTA_VISTAS;
+  el('notaVistas').classList.toggle('aviso', !!aviso);
+  const b = el('btnVistaDeshacer');
+  b.hidden = !deshacer;
+  b.onclick = deshacer || null;
+}
+
+function pintarVistas(elegida) {
+  const visibles = Core.vistasVisibles(VISTAS);
+  const sel = el('fVista');
+  const antes = elegida === undefined ? sel.value : elegida;
+  sel.innerHTML = '';
+  sel.appendChild(new Option(visibles.length ? 'Elegir vista…' : 'Todavía no hay vistas', ''));
+  for (const v of visibles) sel.appendChild(new Option(v.nombre, v.k));
+  sel.value = visibles.some(v => v.k === antes) ? antes : '';
+  el('vistasTitulo').textContent = 'Vistas guardadas' + (visibles.length ? ' (' + visibles.length + ')' : '');
+  el('btnVistaRenombrar').disabled = el('btnVistaBorrar').disabled = !sel.value;
+}
+
+// Todo cambio a las vistas pasa por aquí: se guarda en este equipo, se repinta y, si hay código, se sincroniza
+function cambiarVistas(nuevas, elegida) {
+  VISTAS = nuevas;
+  const guardo = guardarLocal(VISTAS_KEY, VISTAS);
+  pintarVistas(elegida);
+  programarSync();
+  return guardo;
+}
+const SIN_ALMACEN = ' Este navegador no deja guardar: dura solo mientras la página siga abierta.';
+
+el('fVista').addEventListener('change', async () => {
+  const v = vistaElegida();
+  el('btnVistaRenombrar').disabled = el('btnVistaBorrar').disabled = !v;
+  if (!v) { el('vistaNombre').value = ''; return notaVistas(''); }
+  el('vistaNombre').value = v.nombre;
+  notaVistas('Abriendo «' + v.nombre + '»…');
+  await aplicarVista(v.texto, 'de la vista guardada');
+  if (val('fVista') === v.k) notaVistas('Vista «' + v.nombre + '» abierta.');
+});
+
+el('btnVistaGuardar').addEventListener('click', () => {
+  const elegida = vistaElegida();
+  const nombre = el('vistaNombre').value.trim() || (elegida ? elegida.nombre : '');
+  const r = Core.guardarVista(VISTAS, nombre, textoParaGuardar(), Date.now());
+  if (!r.ok) {
+    if (r.error === 'nombre') el('vistaNombre').focus();
+    return notaVistas(r.error === 'llena' ? 'Ya hay 60 vistas guardadas: borra alguna para guardar otra.' : 'Escribe un nombre para la vista.', true);
+  }
+  const guardo = cambiarVistas(r.vistas, r.clave);
+  const v = vistaElegida();
+  el('vistaNombre').value = v ? v.nombre : nombre;
+  notaVistas((r.nueva ? 'Vista «' + nombre + '» guardada.' : 'Vista «' + nombre + '» actualizada con lo que ves ahora.') + (guardo ? '' : SIN_ALMACEN), !guardo);
+});
+
+el('btnVistaRenombrar').addEventListener('click', () => {
+  const elegida = vistaElegida();
+  if (!elegida) return;
+  const r = Core.renombrarVista(VISTAS, elegida.k, el('vistaNombre').value, Date.now());
+  if (!r.ok) {
+    el('vistaNombre').focus();
+    return notaVistas(r.error === 'existe' ? 'Ya hay otra vista con ese nombre.' : 'Escribe el nombre nuevo de la vista.', true);
+  }
+  const guardo = cambiarVistas(r.vistas, r.clave);
+  const v = vistaElegida();
+  notaVistas('La vista «' + elegida.nombre + '» ahora se llama «' + (v ? v.nombre : el('vistaNombre').value.trim()) + '».' + (guardo ? '' : SIN_ALMACEN), !guardo);
+});
+
+el('btnVistaBorrar').addEventListener('click', () => {
+  const elegida = vistaElegida();
+  if (!elegida) return;
+  cambiarVistas(Core.borrarVista(VISTAS, elegida.k, Date.now()), '');
+  el('vistaNombre').value = '';
+  notaVistas('Vista «' + elegida.nombre + '» borrada.', false, () => {
+    const r = Core.guardarVista(VISTAS, elegida.nombre, elegida.texto, Date.now());
+    if (!r.ok) return notaVistas('No pude regresar la vista: ya hay 60 guardadas.', true);
+    cambiarVistas(r.vistas, r.clave);
+    el('vistaNombre').value = elegida.nombre;
+    notaVistas('Vista «' + elegida.nombre + '» de regreso.');
+  });
+});
+
+// --- sincronizar entre equipos con un código (solo si hay servicio: SYNC_URL)
+const horaCorta = () => new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+const ERROR_SYNC = {
+  red: 'Sin conexión: las vistas siguen guardadas en este equipo y se sincronizan cuando vuelva.',
+  servidor: 'El servicio de sincronización no respondió bien. Las vistas siguen guardadas en este equipo.',
+  codigo: 'El servicio no aceptó el código.',
+  no_existe: 'Ese código no existe. Revisa que esté escrito igual que en el otro equipo.',
+  apagada: 'La sincronización no está disponible.',
+};
+
+function pintarSync(txt, aviso) {
+  if (!SYNC_URL) return;
+  const hay = !!SYNC.codigo;
+  el('vistasSync').hidden = false;
+  ['btnSyncCrear', 'syncCampo', 'btnSyncUsar'].forEach(id => { el(id).hidden = hay; });
+  ['btnSyncAhora', 'btnSyncVer', 'btnSyncQuitar'].forEach(id => { el(id).hidden = !hay; });
+  if (!hay) SYNC.visto = false;
+  el('btnSyncVer').textContent = SYNC.visto ? 'Ocultar mi código' : 'Ver mi código';
+  const n = el('syncEstado');
+  n.textContent = txt || (hay ? 'Este equipo sincroniza sus vistas con tus otros equipos.' : 'Para ver las mismas vistas en el iPhone y en la Mac: crea un código en un equipo y escríbelo en el otro.');
+  n.classList.toggle('aviso', !!aviso);
+  if (hay && SYNC.visto) {
+    const c = document.createElement('code');
+    c.textContent = SYNC.codigo;
+    n.append(' Tu código: ', c, '. Quien lo tenga puede ver y cambiar estas vistas.');
+  }
+}
+
+// nuevo = código que todavía no es el de este equipo (recién creado o escrito a mano): se adopta solo si el servicio responde bien
+async function sincronizar({ nuevo, debeExistir } = {}) {
+  const codigo = nuevo || SYNC.codigo;
+  if (!SYNC_URL || !codigo) return null;
+  if (SYNC.enCurso) { SYNC.pendiente = true; return SYNC.enCurso; }
+  pintarSync('Sincronizando…');
+  SYNC.enCurso = Core.sincronizarVistas({ url: SYNC_URL, codigo, vistas: VISTAS, pedir: (u, o) => fetch(u, o), debeExistir });
+  let r;
+  try { r = await SYNC.enCurso; } catch (e) { r = { ok: false, error: 'servidor', vistas: VISTAS }; }
+  SYNC.enCurso = null;
+  SYNC.ultima = Date.now();
+  // Lo que se haya guardado aquí mientras llegaba la respuesta no se pierde: se junta con lo que llegó
+  const juntas = Core.fusionarVistas(VISTAS, r.vistas);
+  if (JSON.stringify(juntas) !== JSON.stringify(Core.fusionarVistas(VISTAS, []))) {
+    VISTAS = juntas;
+    guardarLocal(VISTAS_KEY, VISTAS);
+    pintarVistas();
+  }
+  if (r.ok && nuevo) {
+    SYNC.codigo = Core.normalizarCodigo(nuevo);
+    guardarLocal(SYNC_KEY, SYNC.codigo);
+    el('syncCodigo').value = '';
+  }
+  pintarSync(r.ok ? 'Vistas sincronizadas · ' + horaCorta() : ERROR_SYNC[r.error] || ERROR_SYNC.servidor, !r.ok);
+  if (SYNC.pendiente) { SYNC.pendiente = false; programarSync(); }
+  return r;
+}
+
+function programarSync() {
+  if (!SYNC_URL || !SYNC.codigo) return;
+  clearTimeout(SYNC.t);
+  SYNC.t = setTimeout(sincronizar, 1500);
+}
+
+el('btnSyncCrear').addEventListener('click', async () => {
+  let codigo = '';
+  try { codigo = Core.nuevoCodigo(crypto.getRandomValues(new Uint8Array(64))); } catch (e) { codigo = ''; }
+  if (!codigo) return pintarSync('Este navegador no pudo crear un código.', true);
+  const r = await sincronizar({ nuevo: codigo });
+  if (r && r.ok) { SYNC.visto = true; pintarSync('Código creado. Escríbelo en tu otro equipo, en «Código de otro equipo».'); }
+});
+el('btnSyncUsar').addEventListener('click', async () => {
+  const codigo = Core.normalizarCodigo(val('syncCodigo'));
+  if (!codigo) { el('syncCodigo').focus(); return pintarSync('Ese código no tiene la forma correcta: son 20 letras y números en 4 grupos.', true); }
+  await sincronizar({ nuevo: codigo, debeExistir: true });
+});
+el('btnSyncAhora').addEventListener('click', () => sincronizar());
+el('btnSyncVer').addEventListener('click', () => { SYNC.visto = !SYNC.visto; pintarSync(); });
+el('btnSyncQuitar').addEventListener('click', () => {
+  clearTimeout(SYNC.t);
+  SYNC.codigo = '';
+  try { localStorage.removeItem(SYNC_KEY); } catch (e) { /* sin almacenamiento */ }
+  pintarSync('Este equipo ya no sincroniza. Sus vistas se quedan aquí; en tus otros equipos no cambia nada.');
+});
+// Al volver a la página (por ejemplo, al reabrir el iPhone) se traen los cambios hechos en el otro equipo
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && SYNC.codigo && Date.now() - SYNC.ultima > 60000) sincronizar();
+});
+
+pintarVistas();
+pintarSync();
+if (SYNC.codigo) sincronizar();
+
 // ------------------------------------------------------------------ impresión y PDF
-const PDF = { estilo: null, titulo: '' };
+const PDF ={ estilo: null, titulo: '' };
 const PDF_ANCHO = 1280, PDF_ALTO_MAX = 18000;   // px; más alto que eso ya no cabe en una hoja de PDF: va en hojas carta
 const redibujarGraficas = () => [chartSubInstance, chartPremierInstance].forEach(c => { if (c) c.resize(); });
 const dosCuadros = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));

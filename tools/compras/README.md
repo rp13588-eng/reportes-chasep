@@ -92,6 +92,16 @@ python3 -I tools/compras/build.py --estructura
   Sin `#` la página abre en la vista general. "Copiar link" fija siempre el periodo. Al abrir un link, lo que no tiene
   la forma esperada se descarta y lo que ya no existe se avisa; el periodo solo puede ser un corte publicado o uno del
   portal. Los umbrales del semáforo que vengan en el link valen solo para esa visita.
+- Vistas guardadas (etapa 5): "Vistas guardadas" en el panel de filtros (cerrado mientras no se usa; no sale en los
+  PDF). Una vista = un nombre + el mismo texto del link; se guardan en el navegador (`localStorage`, clave
+  `compras.vistas`). Guardada con el corte más reciente en pantalla no fija el periodo: abre siempre con el corte más
+  nuevo. Lógica en `core.js`: `guardarVista`, `renombrarVista`, `borrarVista` (deja una marca con fecha para que la
+  vista no reviva), `vistasVisibles`, `fusionarVistas` (de la misma vista gana el cambio más reciente).
+  Sincronizar entre equipos: `nuevoCodigo` / `normalizarCodigo` (20 caracteres al azar) y `sincronizarVistas`
+  (lee, junta y sube solo si hace falta; el código viaja en `Authorization: Bearer`, nunca en la dirección).
+  El servicio es del Worker de chasep-app: `GET` y `PUT /compras/vistas` con cuerpo `{"vistas":[…]}` (404 = todavía no
+  hay nada con ese código). Mientras `SYNC_URL` en `index.html` esté vacía la sección de sincronizar no se muestra y
+  la página no llama a nadie; la página sin `#` sigue abriendo en la vista general aunque haya vistas guardadas.
 - PDF: al imprimir (el botón, ⌘P o el PDF de la tarea) la tabla del ranking sale completa, con los títulos de columna
   en cada hoja; la página lo hace al recibir `beforeprint`, que también llega con el guion de la tarea. "PDF de esta
   vista" = resumen + tabla completa sin controles, en una sola hoja del alto del contenido (`prepararPdfVista` mide y

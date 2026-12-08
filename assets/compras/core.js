@@ -546,8 +546,141 @@
     return partes.join('&');
   }
 
+  // ------------------------------------------------------------------ vistas guardadas (etapa 5)
+  // Una vista guardada = un nombre + el mismo texto que viaja en el link. La clave es el nombre sin mayúsculas ni
+  // acentos, así "Región Norte" guardada en el iPhone y en la Mac es la misma vista. Borrar deja una marca con
+  // fecha: sin ella, la vista reviviría al sincronizar con el equipo que todavía la tiene.
+  const MAX_VISTAS = 60, MAX_MARCAS = 200, MAX_NOMBRE = 40, MAX_LARGO_VISTA = 4000;
+  const nombreVista = n => (typeof n === 'string' ? n.trim().replace(/\s+/g, ' ').slice(0, MAX_NOMBRE).trim() : '');
+  const claveVista = n => nombreVista(n).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const textoLimpio = t => vistaATexto(textoAVista(String(t).slice(0, MAX_LARGO_VISTA)));
+  // De dos versiones de la misma vista gana la más reciente; el empate se resuelve igual en todos los equipos
+  const gana = (a, b) => {
+    if (a.mod !== b.mod) return a.mod > b.mod ? a : b;
+    if (a.borrada !== b.borrada) return a.borrada ? a : b;
+    return JSON.stringify([a.texto, a.nombre]) >= JSON.stringify([b.texto, b.nombre]) ? a : b;
+  };
+
+  function normalizarVistas(x) {
+    const entrada = Array.isArray(x) ? x : (x && Array.isArray(x.vistas) ? x.vistas : []);
+    const porClave = new Map();
+    for (const e of entrada) {
+      if (!e || typeof e !== 'object' || typeof e.texto !== 'string' || !Number.isFinite(e.mod) || e.mod <= 0) continue;
+      const nombre = nombreVista(e.nombre), k = claveVista(e.nombre);
+      if (!k) continue;
+      const borrada = e.borrada === true;
+      const v = { k, nombre, texto: borrada ? '' : textoLimpio(e.texto), mod: e.mod, borrada };
+      porClave.set(k, porClave.has(k) ? gana(porClave.get(k), v) : v);
+    }
+    return [...porClave.values()];
+  }
+
+  const vistasVisibles = lista => normalizarVistas(lista).filter(v => !v.borrada)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }) || (a.k < b.k ? -1 : 1));
+
+  // El cambio hecho aquí siempre queda más nuevo que lo que había (aunque el reloj de este equipo vaya atrasado)
+  const despuesDe = (ahora, previa) => (previa ? Math.max(ahora, previa.mod + 1) : ahora);
+  const poner = (l, v) => (l.some(x => x.k === v.k) ? l.map(x => (x.k === v.k ? v : x)) : l.concat([v]));
+
+  function guardarVista(lista, nombre, texto, ahora) {
+    const l = normalizarVistas(lista);
+    const n = nombreVista(nombre), k = claveVista(nombre);
+    if (!k) return { ok: false, error: 'nombre', vistas: l };
+    const previa = l.find(v => v.k === k);
+    const nueva = !previa || previa.borrada;
+    if (nueva && l.filter(v => !v.borrada).length >= MAX_VISTAS) return { ok: false, error: 'llena', vistas: l };
+    const v = { k, nombre: n, texto: textoLimpio(texto), mod: despuesDe(ahora, previa), borrada: false };
+    return { ok: true, vistas: poner(l, v), clave: k, nueva };
+  }
+
+  function borrarVista(lista, clave, ahora) {
+    const l = normalizarVistas(lista);
+    const previa = l.find(v => v.k === clave && !v.borrada);
+    if (!previa) return l;
+    return poner(l, { k: previa.k, nombre: previa.nombre, texto: '', mod: despuesDe(ahora, previa), borrada: true });
+  }
+
+  function renombrarVista(lista, clave, nombre, ahora) {
+    const l = normalizarVistas(lista);
+    const n = nombreVista(nombre), k = claveVista(nombre);
+    if (!k) return { ok: false, error: 'nombre', vistas: l };
+    const previa = l.find(v => v.k === clave && !v.borrada);
+    if (!previa) return { ok: false, error: 'no_esta', vistas: l };
+    if (k === clave) return { ok: true, vistas: poner(l, { ...previa, nombre: n, mod: despuesDe(ahora, previa) }), clave: k };
+    const destino = l.find(v => v.k === k);
+    if (destino && !destino.borrada) return { ok: false, error: 'existe', vistas: l };
+    const sinVieja = borrarVista(l, clave, ahora);
+    return { ok: true, vistas: poner(sinVieja, { k, nombre: n, texto: previa.texto, mod: despuesDe(ahora, destino), borrada: false }), clave: k };
+  }
+
+  // Junta las listas de dos equipos. Sale ordenada por clave: dos equipos con lo mismo escriben exactamente lo mismo.
+  function fusionarVistas(a, b) {
+    const porClave = new Map();
+    for (const v of normalizarVistas(a).concat(normalizarVistas(b))) porClave.set(v.k, porClave.has(v.k) ? gana(porClave.get(v.k), v) : v);
+    const todas = [...porClave.values()];
+    const marcas = todas.filter(v => v.borrada).sort((x, y) => y.mod - x.mod).slice(0, MAX_MARCAS);
+    return todas.filter(v => !v.borrada).concat(marcas).sort((x, y) => (x.k < y.k ? -1 : x.k > y.k ? 1 : 0));
+  }
+
+  // Código de sincronización: 20 caracteres al azar (≈ 99 bits) sin 0, 1, I, L ni O, para dictarlo sin confusiones.
+  // Quien tiene el código ve y cambia las vistas: no hay otra llave. Los bytes al azar los pone la página (crypto).
+  const ALFABETO_CODIGO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const LARGO_CODIGO = 20;
+  const enGrupos = c => c.match(/.{5}/g).join('-');
+  function nuevoCodigo(bytes) {
+    let c = '';
+    const tope = 256 - (256 % ALFABETO_CODIGO.length);   // los bytes de arriba se descartan: todas las letras salen igual de seguido
+    for (const b of bytes || []) {
+      if (b < tope) c += ALFABETO_CODIGO[b % ALFABETO_CODIGO.length];
+      if (c.length === LARGO_CODIGO) return enGrupos(c);
+    }
+    return '';
+  }
+  function normalizarCodigo(texto) {
+    const c = String(texto == null ? '' : texto).toUpperCase().replace(/[\s-]/g, '');
+    return c.length === LARGO_CODIGO && [...c].every(x => ALFABETO_CODIGO.includes(x)) ? enGrupos(c) : '';
+  }
+
+  // Lee lo que hay en el servidor para ese código, lo junta con lo de este equipo y sube el resultado solo si hace
+  // falta. Nunca pierde lo de este equipo: si algo falla devuelve la lista que ya tenía (o la ya fusionada).
+  // pedir = fetch. El código va en el encabezado Authorization, no en la dirección (las direcciones quedan en registros).
+  // debeExistir = true al escribir el código de otro equipo: si el servidor no lo conoce, avisa en vez de estrenarlo.
+  async function sincronizarVistas({ url, codigo, vistas, pedir, debeExistir }) {
+    const locales = normalizarVistas(vistas);
+    const falla = (error, lista) => ({ ok: false, error, vistas: lista || locales, subio: false, cambio: false });
+    if (!url) return falla('apagada');
+    const c = normalizarCodigo(codigo);
+    if (!c) return falla('codigo');
+    const cabeceras = { Authorization: 'Bearer ' + c };
+    const estado = r => (r.status === 401 || r.status === 403 ? 'codigo' : 'servidor');
+    const igual = (x, y) => JSON.stringify(fusionarVistas(x, [])) === JSON.stringify(fusionarVistas(y, []));
+
+    let r;
+    try { r = await pedir(url, { method: 'GET', headers: cabeceras, cache: 'no-store' }); } catch (e) { return falla('red'); }
+    let remotas = null;   // null = el servidor todavía no tiene nada con ese código
+    if (r.status === 404) {
+      if (debeExistir) return falla('no_existe');
+    } else if (!r.ok) {
+      return falla(estado(r));
+    } else {
+      try { remotas = normalizarVistas(await r.json()); } catch (e) { return falla('servidor'); }
+    }
+
+    const juntas = fusionarVistas(locales, remotas || []);
+    const cambio = !igual(juntas, locales);
+    if (remotas !== null && igual(juntas, remotas)) return { ok: true, vistas: juntas, subio: false, cambio };
+    const sinSubir = error => ({ ok: false, error, vistas: juntas, subio: false, cambio });
+    try {
+      r = await pedir(url, { method: 'PUT', headers: { ...cabeceras, 'Content-Type': 'application/json' }, body: JSON.stringify({ vistas: juntas }) });
+    } catch (e) { return sinSubir('red'); }
+    if (!r.ok) return sinSubir(estado(r));
+    return { ok: true, vistas: juntas, subio: true, cambio };
+  }
+
   return { SIN_SUC, SIN_NIV, REDES, RANGO, DIMS, MESES, conMov, esNuevo, enriquecer, filtrar, totales, opciones, podar,
            VISTA_BASE, textoAVista, vistaATexto,
+           normalizarVistas, vistasVisibles, guardarVista, borrarVista, renombrarVista, fusionarVistas,
+           nuevoCodigo, normalizarCodigo, sincronizarVistas,
            agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo,
            clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes,
            SEMAFORO_BASE, COLORES_SEM, normalizarSemaforo, semaforo, conteoSemaforo, elementos, ranking,
