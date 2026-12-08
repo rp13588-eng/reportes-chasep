@@ -5,8 +5,9 @@
 - `tools/verificar.sh rapido` — pruebas de la lógica (~1 s). Equivale a
   `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
 - `tools/verificar.sh completo` — pruebas + la página local por dentro (cortes, vistas, PDF de respaldo) + lo que la
-  tarea de Compras manda en su tarjeta (PDF de `captura.py` y HTML sin internet) + cuadre de CHASEP sin MEJAB entre
-  tablero, portal y HyCite.
+  tarea de Compras manda en su tarjeta (PDF de `captura.py` y HTML sin internet) + la página del Reporte HyCite contra
+  `tools/hycite/data.json` (cifras, nombres de red, link de la vista y vistas guardadas) + cuadre de CHASEP sin MEJAB
+  entre tablero, portal y HyCite + cuadre entre lo que enseñan las páginas de Compras, Reporte HyCite y CHASEP interno.
 - `tools/verificar.sh publicado` — lo mismo que `completo`, leyendo el link publicado.
 - `tools/verificar.sh preparar` — instala Playwright y PyMuPDF en `pruebas/.venv` (solo para los dos niveles con PDF).
 

@@ -23,6 +23,14 @@ Archivos en el Project (carpeta claude/hycite/): data.json, build.py, template.h
 7. Subir data.json actualizado al Project (project_write claude/hycite/data.json).
 8. Enviar por WhatsApp el link y el resumen al grupo indicado.
 
+## Redes y base común
+- Nombres de red, iguales en la página y en el PDF: **CHASEP Global** (filas 13588 + 29365), **CHASEP** (fila 13588) y
+  **MEJAB** (fila 29365). Hasta 2025 HyCite reportaba una sola fila, la 13588, con MEJAB dentro: esos años la 13588 es
+  CHASEP Global y la página lo dice (punto hueco en la historia).
+- `build.py pages` y `build.py render` meten dentro del HTML la base común `assets/compras/core.js` (filtros, redes,
+  variación, link de la vista y vistas guardadas): hay que correrlos dentro del repo. La página abre sin internet.
+- El link de la página lleva la vista (`#…`): año, filas, periodo y orden. "Copiar link" lo da.
+
 ## Reglas de cálculo
 - Crecimiento sobre meses cerrados; el mes en curso se compara con su cierre proyectado
   (compras al corte ÷ % que la selección llevaba al mismo día en los 3 meses cerrados previos).
