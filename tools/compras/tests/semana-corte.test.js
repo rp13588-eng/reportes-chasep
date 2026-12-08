@@ -56,13 +56,25 @@ test('semanaDelCorte: un corte que no está en el historial no se inventa', () =
   assert.equal(Core.semanaDelCorte(HISTORIAL, 'ayer').falta, 'no_esta');
 });
 
-test('semanaDelCorte: lo que cuenta son las semanas de lunes a domingo, no los días', () => {
+test('semanaDelCorte: hay hueco cuando una semana de lunes a domingo se quedó sin corte Y pasaron más de 10 días', () => {
+  const de = (a, b) => { const s = Core.semanaDelCorte([{ fecha: a, tipo: 'semanal' }, { fecha: b, tipo: 'semanal' }], b); return [s.dias, s.falta]; };
   // lunes 2 → sábado 14 (el corte llegó tarde): 12 días, semanas seguidas
-  const tarde = [{ fecha: '2026-03-02', tipo: 'semanal' }, { fecha: '2026-03-14', tipo: 'semanal' }];
-  assert.deepEqual([Core.semanaDelCorte(tarde, '2026-03-14').dias, Core.semanaDelCorte(tarde, '2026-03-14').falta], [12, '']);
-  // sábado 7 → lunes 16: 9 días, pero la semana del 9 al 15 se quedó sin corte
-  const salto = [{ fecha: '2026-03-07', tipo: 'semanal' }, { fecha: '2026-03-16', tipo: 'semanal' }];
-  assert.deepEqual([Core.semanaDelCorte(salto, '2026-03-16').dias, Core.semanaDelCorte(salto, '2026-03-16').falta], [9, 'hueco']);
+  assert.deepEqual(de('2026-03-02', '2026-03-14'), [12, '']);
+  // jueves 5 → lunes 16: 11 días y la semana del 9 al 15 se quedó sin corte
+  assert.deepEqual(de('2026-03-05', '2026-03-16'), [11, 'hueco']);
+});
+
+test('semanaDelCorte: el corte del domingo y el del lunes de la semana siguiente son cortes seguidos (no falta ninguno)', () => {
+  // Pasó de verdad: el corte semanal salía el domingo en la noche (8-nov) y el siguiente salió el lunes 16-nov
+  const real = [...HISTORIAL, { fecha: '2026-11-16', tipo: 'semanal' }];
+  const s = Core.semanaDelCorte(real, '2026-11-16');
+  assert.deepEqual([s.anterior, s.dias, s.falta], ['2026-11-08', 8, '']);
+  assert.equal(s.etq, '8 nov → 16 nov 2026 (8 días)');
+  // y con el del 16 ya en el historial, la semana del 26-nov también se arma
+  assert.deepEqual([Core.semanaDelCorte(real, '2026-11-26').anterior, Core.semanaDelCorte(real, '2026-11-26').falta], ['2026-11-16', '']);
+  // sábado 7 → lunes 16 (9 días): un corte que llegó dos días tarde, no un corte que falta
+  const tarde = [{ fecha: '2026-03-07', tipo: 'semanal' }, { fecha: '2026-03-16', tipo: 'semanal' }];
+  assert.deepEqual([Core.semanaDelCorte(tarde, '2026-03-16').dias, Core.semanaDelCorte(tarde, '2026-03-16').falta], [9, '']);
 });
 
 test('semanaDelCorte: el cambio de año pasa por el cierre de diciembre', () => {
