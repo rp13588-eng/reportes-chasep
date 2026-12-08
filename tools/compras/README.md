@@ -46,7 +46,9 @@ python3 -I tools/compras/build.py --corte-portal <base> --hoy 2026-12-14    # <b
   `total_anterior`, `variacion_pct`, `por_premier`, `archivo`…), `ultimo_portal` y, si no hay nada nuevo, `motivo`.
 - Lunes sin corte nuevo (no hubo sesión en el portal): `nuevos` vacío, no escribe nada y termina en 0. No es falla.
 - Si el portal no responde o un corte no cuadra con sus totales (±1 USD): ERROR y no se escribe ninguno.
-- Correrlo dos veces no duplica nada: lo ya publicado no se repite.
+- Correrlo dos veces no duplica nada: lo ya publicado no se repite. El semanal de esta semana que ya estaba publicado
+  sale en `ya_publicados` (mismos campos que `nuevos`), para que la tarea complete su tarjeta si una corrida anterior
+  publicó y falló antes de dejarla. Los cierres ya publicados no salen ahí.
 
 Re-clasificar un corte ya publicado (solo filas "SIN CLASIFICAR"; montos intactos):
 ```

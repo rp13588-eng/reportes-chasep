@@ -180,6 +180,20 @@ class CortePortal(unittest.TestCase):
         self.assertIn("ya está publicado", r["motivo"])
         self.assertEqual(open(os.path.join(self.raiz, "data", "compras", "index.json")).read(), antes)
 
+    def test_si_el_semanal_ya_estaba_publicado_lo_devuelve_para_completar_su_tarjeta(self):
+        """Corrida que publicó y falló antes de la tarjeta: la siguiente debe poder terminarla sin republicar."""
+        portal_falso(self.portal, [SEMANAL, CIERRE])
+        primera = build.corte_portal(self.portal, "2026-12-07", self.raiz)
+        self.assertEqual(primera["ya_publicados"], [])
+        segunda = build.corte_portal(self.portal, "2026-12-08", self.raiz)
+        self.assertEqual(segunda["nuevos"], [])
+        self.assertEqual(segunda["ya_publicados"], primera["nuevos"])
+
+    def test_un_cierre_ya_publicado_no_se_devuelve_para_tarjeta(self):
+        portal_falso(self.portal, [CIERRE])
+        r = build.corte_portal(self.portal, "2026-12-01", self.raiz)      # 2026-11 ya está en el índice
+        self.assertEqual((r["nuevos"], r["ya_publicados"]), ([], []))
+
     def test_lunes_sin_corte_nuevo_no_publica_y_dice_cual_fue_el_ultimo(self):
         portal_falso(self.portal, [SEMANAL, CIERRE])
         r = build.corte_portal(self.portal, "2026-12-14", self.raiz)

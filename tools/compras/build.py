@@ -367,11 +367,14 @@ def corte_portal(base=None, hoy=None, raiz=None):
     idx_p = os.path.join(raiz, "data", "compras", "index.json")
     publicados = {p.get("id") for p in (json.load(open(idx_p))["periodos"] if os.path.exists(idx_p) else [])}
     armados = [armar_portal(cuerpos[c["fecha"]], c["id"], c["fecha"]) for c in elegir_cortes(cortes, publicados, hoy)]
+    # el semanal de esta semana que ya estaba publicado: la tarea lo usa para completar su tarjeta si no salió
+    repetir = [c for c in elegir_cortes(cortes, set(), hoy) if c["tipo"] != "cierre" and c["id"] in publicados]
+    ya = [armar_portal(cuerpos[c["fecha"]], c["id"], c["fecha"])[2] for c in repetir]
     for data, label, res in armados:      # solo se escribe si todos cuadraron
         escribir_corte(data, res["id"], data["periodo"], data["periodo_comparativo"], data["generado"], label, raiz)
     r = {"ok": True, "fuente": "portal", "hoy": hoy,
          "ultimo_portal": {"fecha": ultimo.get("fecha_corte"), "tipo": ultimo.get("tipo_corte")},
-         "nuevos": [res for _, _, res in armados]}
+         "nuevos": [res for _, _, res in armados], "ya_publicados": ya}
     if not armados:
         fu = str(ultimo.get("fecha_corte"))
         r["motivo"] = (f"El corte del portal del {fu} ya está publicado en Compras." if id_corte(ultimo) in publicados
