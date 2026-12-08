@@ -86,11 +86,24 @@ def apply(path):
     d['cur'], d['cutDay'], d['cutDate'] = m, day, rep['date']
     save(d); print(f"OK: {rep['date']} · mes {MONTHS[m]} · {'cerrado' if closed else 'día '+str(day)} · {len(rep['rows'])} directores")
 
+CORE = os.path.join(HERE, '..', '..', 'assets', 'compras', 'core.js')
+
+def leer_core():
+    """La base común (redes, semáforos, porcentajes). Va dentro de la página para que abra sin internet."""
+    return open(CORE, encoding='utf-8').read()
+
+def armar(plantilla, datos, logo, core):
+    """Página completa: plantilla + base común + datos + logo. Cada marca se cambia una sola vez."""
+    if '</script' in core.lower():
+        raise ValueError('core.js trae un cierre de <script>: no se puede meter dentro de la página')
+    piezas = {'__CORE__': core, '__LOGO__': logo, '__DATA__': json.dumps(datos, separators=(',', ':'), ensure_ascii=False)}
+    return re.sub('__CORE__|__LOGO__|__DATA__', lambda m: piezas[m.group(0)], plantilla)
+
 def render():
-    A = load_all(); t = open(P('template.html')).read()
+    A = load_all(); t = open(P('template.html'), encoding='utf-8').read()
     b64 = base64.b64encode(open(P('logo_s.png'), 'rb').read()).decode() if os.path.exists(P('logo_s.png')) else open(P('logo_s.b64')).read().strip()
     logo = 'data:image/png;base64,' + b64
-    open(P('crecimiento-hycite.html'), 'w').write(t.replace('__LOGO__', logo).replace('__DATA__', json.dumps(A, separators=(',', ':'), ensure_ascii=False)))
+    open(P('crecimiento-hycite.html'), 'w', encoding='utf-8').write(armar(t, A, logo, leer_core()))
     print('render OK', P('crecimiento-hycite.html'))
 
 def check():

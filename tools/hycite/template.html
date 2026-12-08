@@ -53,7 +53,7 @@ main{display:flex;flex-direction:column;gap:16px;padding-block:16px 48px}
 .filters{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:16px 18px}
 .selbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--sel);border-radius:999px;padding:4px 6px 4px 10px;font-size:12.5px;font-weight:600;max-width:100%}
-.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(320px,62vw)}
 .chip button{border:0;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:2px 5px;border-radius:999px}
 .chip button:hover{color:var(--ink);background:var(--line)}
 .badge{display:inline-block;font:600 11px var(--num);border-radius:6px;padding:1px 6px;color:#fff;background:var(--muted)}
@@ -144,9 +144,9 @@ details li{margin:4px 0}
       <div class="eyebrow" style="margin-bottom:8px">Territorios · <span id="selcount"></span></div>
       <div class="selbar" id="chips"></div>
       <div class="row" id="presets">
-        <button class="btn" data-p="cm">CHASEP + MEJAB</button>
-        <button class="btn" data-p="c">Solo CHASEP</button>
-        <button class="btn" data-p="m">Solo MEJAB</button>
+        <button class="btn" data-p="cm">CHASEP Global</button>
+        <button class="btn" data-p="c">CHASEP</button>
+        <button class="btn" data-p="m">MEJAB</button>
         <button class="btn" data-p="all">México completo</button>
         <button class="btn" data-p="none">Limpiar</button>
       </div>
@@ -191,7 +191,7 @@ details li{margin:4px 0}
     </div>
     <div class="panel">
       <h2>Historia por año</h2>
-      <p class="sub">Compras de la selección por año. Toca un año para abrirlo.</p>
+      <p class="sub" id="hsub"></p>
       <div id="chartH"></div>
     </div>
   </section>
@@ -239,20 +239,27 @@ details li{margin:4px 0}
 </main>
 <div id="tip" hidden></div>
 
+<script>__CORE__</script>
 <script>
 const ALL=__DATA__;
+const Core=window.ComprasCore;
 const YEARS=Object.keys(ALL.years).map(Number).sort((a,b)=>a-b);
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MES=MESES.map(m=>m.slice(0,3));
 const fm=v=>{if(v==null||isNaN(v))return '—';const a=Math.abs(v);const s=v<0?'−':'';return a>=1e6?s+'US$'+(a/1e6).toFixed(2)+' M':a>=1e3?s+'US$'+(a/1e3).toFixed(1)+' K':s+'US$'+a.toFixed(0)};
 const ff=v=>'US$'+Math.round(v).toLocaleString('es-MX');
-const pc=(a,b)=>b>0?(a/b-1)*100:null;
+const pc=(a,b)=>Core.variacion(a,b);
 const fp=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1)+'%';
-const cls=v=>v==null?'fl':v>0.5?'up':v<-0.5?'dn':'fl';
-const pill=v=>`<span class="pill ${cls(v)}">${v==null?'—':(v>0.5?'▲':v<-0.5?'▼':'■')} ${fp(v)}</span>`;
+const LUZ={azul:'up',rojo:'dn',plata:'fl',sinbase:'fl'},UMBRAL={azul:0.5,rojo:-0.5},FLECHA={up:'▲',dn:'▼',fl:'■'},TINTA={up:'var(--good)',dn:'var(--bad)',fl:'var(--warn)'};
+const cls=v=>LUZ[Core.semaforoPct(v,UMBRAL)];
+const pill=v=>`<span class="pill ${cls(v)}">${v==null?'—':FLECHA[cls(v)]} ${fp(v)}</span>`;
 const short=n=>n.split(' & ')[0].split(' ').slice(0,3).join(' ');
 const badge=id=>id==='13588'?'<span class="badge c">13588</span>':id==='29365'?'<span class="badge m">29365</span>':'';
 const tag=t=>badge(t.id)||(t.id==='OTROS'?'':`<span class="id">${t.id}</span>`);
+const MEJAB=Core.HYCITE.MEJAB,CHASEP=Core.HYCITE.CHASEP;
+const idsDe=y=>ALL.years[y].T.map(t=>t.id);
+const redDe=(ids,y)=>Core.redHycite(ids,idsDe(y||Y));   // qué red es una selección de filas en un año; null si no es una red
+const nomT=t=>{const r=redDe([t.id]);return (r?r.nombre+' · ':'')+short(t.n)};
 const K='hycite-dash-v3';
 let st={sel:['13588','29365'],all:false,mode:'ytd',m:null,s:0,e:null,year:ALL.current,sk:'g',sd:-1,vis:'all',pm:'per'};
 try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&Array.isArray(s.sel))st={...st,...s}}catch(e){}
@@ -284,14 +291,20 @@ function renderYears(){
   const d=new Date(D.cutDate+'T12:00:00');
   document.getElementById('cutline').textContent=(OPEN?'Corte '+d.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'Cierre '+Y)+' · compras merch & premium en USD · '+(T.length-1)+' directores';
 }
+// Avisos de la selección: un año en que la 13588 traía a MEJAB dentro, y filas elegidas que ese año no existen.
+function avisos(missing){
+  const rs=st.all?null:redDe([...sel]);const out=[];
+  if(rs&&rs.nota)out.push(`En ${Y} la fila ${CHASEP} es <b>${rs.nombre}</b>. ${rs.nota}`);
+  missing.filter(id=>!(rs&&rs.nota&&id===MEJAB)).forEach(id=>out.push(id===MEJAB&&T.some(t=>t.id===CHASEP)?`MEJAB (${MEJAB}) no aparece en ${Y}: ese año venía dentro de la fila ${CHASEP}, que es CHASEP Global.`:`${id} no aparece en ${Y}.`));
+  return out.map(x=>`<span class="note">${x}</span>`).join('')}
 function renderFilters(){
   const list=present();const missing=st.all?[]:[...sel].filter(id=>!T.some(t=>t.id===id));
   document.getElementById('selcount').textContent=list.length===T.length?'todo México':list.length+(list.length===1?' seleccionado':' seleccionados');
   document.getElementById('chips').innerHTML=(!list.length?'<span class="note">Sin territorios. Elige un atajo o toca filas en la tabla.</span>':list.length>8?`<span class="note">${list.length} territorios. Ajusta en la tabla.</span>`:
-    list.map(t=>`<span class="chip">${tag(t)}<span>${short(t.n)}</span><button aria-label="Quitar ${t.n}" data-x="${t.id}">×</button></span>`).join(''))+
-    (missing.length&&list.length<=8?`<span class="note">${missing.join(', ')} no aparece en ${Y}.</span>`:'');
-  const cur=list.map(t=>t.id).sort().join();
-  document.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p;b.classList.toggle('on',(p==='cm'&&cur==='13588,29365')||(p==='c'&&cur==='13588')||(p==='m'&&cur==='29365')||(p==='all'&&st.all))});
+    list.map(t=>`<span class="chip">${tag(t)}<span>${nomT(t)}</span><button aria-label="Quitar ${t.n}" data-x="${t.id}">×</button></span>`).join(''))+
+    (list.length<=8?avisos(missing):'');
+  const rs=st.all?null:redDe([...sel]);const P={cm:'',c:'CHASEP',m:'MEJAB'};
+  document.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p;b.classList.toggle('on',p==='all'?st.all:!!rs&&P[p]===rs.red)});
   document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===st.mode);b.disabled=ANN&&b.dataset.mode!=='ytd'});
   const opts=v=>MESES.slice(0,CUR+1).map((m,i)=>`<option value="${i}"${i===v?' selected':''}>${m}${i===CUR&&OPEN?' (en curso)':''}</option>`).join('');
   document.getElementById('prow').innerHTML=ANN?`<span class="note">${Y} solo tiene el cierre anual por territorio; no hay detalle mensual en los correos.</span>`:
@@ -304,13 +317,13 @@ function renderKpis(list,R,c){
   if(!list.length){k.innerHTML='<div class="kpi hero" style="grid-column:1/-1"><div class="s">Selecciona al menos un territorio para ver sus resultados.</div></div>';mi.innerHTML='<span>Sin selección</span>';return}
   const nat=calc(T,R),share=nat.b>0?c.b/nat.b*100:0;
   let rk='';if(list.length===1&&list[0].id!=='OTROS'){const r=T.filter(t=>t.id!=='OTROS').map(t=>({id:t.id,g:calc([t],R).g})).filter(x=>x.g!=null).sort((x,y)=>y.g-x.g);const p=r.findIndex(x=>x.id===list[0].id)+1;if(p)rk=`Lugar ${p} de ${r.length} en crecimiento`}
-  const ids=list.map(t=>t.id).sort().join();const name=list.length===1?short(list[0].n):ids==='13588,29365'?'CHASEP + MEJAB':list.length===T.length?'México':list.length+' territorios';
+  const red=redDe(list.map(t=>t.id));const name=red?red.nombre:list.length===1?short(list[0].n):list.length===T.length?'México':list.length+' territorios';
   const hero=`<div class="kpi hero"><div class="eyebrow">Crecimiento · ${pname(R)}</div><div class="v num${c.g!=null&&c.g<0?' neg':''}">${fp(c.g)}</div><div class="s num">${c.open&&c.proj?'con '+MESES[CUR].toLowerCase()+' proyectado · '+fm(c.cmp)+' vs '+fm(c.a):fm(c.b)+' vs '+fm(c.a)+' en '+PY}</div></div>`;
-  const comp=`<div class="kpi"><div class="eyebrow">Compras ${Y}${c.open?' al corte':''}</div><div class="v num">${fm(c.b)}</div><div class="s">${c.open&&c.gClosed!=null?'Meses cerrados '+pill(c.gClosed):'Diferencia '+fm(c.b-c.a)}</div></div>`;
+  const comp=`<div class="kpi"><div class="eyebrow">Compras ${Y}${c.open?' al corte':''}</div><div class="v num" title="${ff(c.b)}">${fm(c.b)}</div><div class="s">${c.open&&c.gClosed!=null?'Meses cerrados '+pill(c.gClosed):'Diferencia '+fm(c.b-c.a)}</div></div>`;
   const more=c.open?`<div class="kpi"><div class="eyebrow">${MESES[CUR]} al día ${D.cutDay}</div><div class="v num">${fm(c.cur26)}</div><div class="s">${c.cur25>0?Math.round(c.cur26/c.cur25*100):0}% de ${fm(c.cur25)} de ${MES[CUR].toLowerCase()} ${PY}</div></div>
     <div class="kpi"><div class="eyebrow">Cierre de ${MESES[CUR].toLowerCase()} proyectado</div><div class="v num">${fm(c.proj)}</div><div class="s">${pill(c.proj?pc(c.proj,c.cur25):null)} vs ${PY}</div></div>`
    :`<div class="kpi"><div class="eyebrow">Participación nacional</div><div class="v num">${share.toFixed(1)}%</div><div class="s">${rk||'de las compras de México'}</div></div>
-    <div class="kpi"><div class="eyebrow">Compras ${PY}</div><div class="v num">${fm(c.a)}</div><div class="s">mismo periodo, estructura ${Y}</div></div>`;
+    <div class="kpi"><div class="eyebrow">Compras ${PY}</div><div class="v num" title="${ff(c.a)}">${fm(c.a)}</div><div class="s">mismo periodo, estructura ${Y}</div></div>`;
   k.innerHTML=hero+comp+more;
   mi.innerHTML=`<b>${name}</b><span class="sep">·</span><span>${pname(R)}</span><span class="sep">·</span>${pill(c.g)}<span class="sep">·</span><span class="num">${fm(c.b)}</span>`;
 }
@@ -319,9 +332,10 @@ function renderSplit(list,R,c){
   document.getElementById('hB').textContent=Y;document.getElementById('hA').textContent=PY;
   document.getElementById('splitSub').textContent=pname(R)+(c.open&&c.proj?' · crecimiento con '+MESES[CUR].toLowerCase()+' proyectado':'');
   const rows=list.map(t=>({t,c:calc([t],R),sh:c.b>0?calc([t],R).b/c.b*100:0})).sort(cmp);
-  document.getElementById('splitTb').innerHTML=rows.map(r=>`<tr><td class="l">${tag(r.t)} <span class="nm">${short(r.t.n)}</span></td><td class="num">${fm(r.c.b)}</td><td class="num">${fm(r.c.a)}</td><td>${pill(r.c.g)}</td>
+  const red=redDe(list.map(t=>t.id));
+  document.getElementById('splitTb').innerHTML=rows.map(r=>`<tr><td class="l">${tag(r.t)} <span class="nm">${nomT(r.t)}</span></td><td class="num" title="${ff(r.c.b)}">${fm(r.c.b)}</td><td class="num" title="${ff(r.c.a)}">${fm(r.c.a)}</td><td>${pill(r.c.g)}</td>
     <td class="l"><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><b style="width:${(c.b>0?r.c.b/c.b*100:0).toFixed(1)}%"></b></div><span class="num" style="width:40px;text-align:right">${(c.b>0?r.c.b/c.b*100:0).toFixed(0)}%</span></div></td></tr>`).join('')+
-    `<tr class="tot"><td class="l">Juntos</td><td class="num">${fm(c.b)}</td><td class="num">${fm(c.a)}</td><td>${pill(c.g)}</td><td></td></tr>`;
+    `<tr class="tot"><td class="l">${red?red.nombre:'Selección'}</td><td class="num" title="${ff(c.b)}">${fm(c.b)}</td><td class="num" title="${ff(c.a)}">${fm(c.a)}</td><td>${pill(c.g)}</td><td></td></tr>`;
 }
 function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
 const rp=(x,yy,w,h,col,op)=>{if(h<=0)return '';const rr=Math.min(4,w/2,h);return `<path d="M${x},${yy+h}V${yy+rr}Q${x},${yy} ${x+rr},${yy}H${x+w-rr}Q${x+w},${yy} ${x+w},${yy+rr}V${yy+h}Z" fill="${col}" fill-opacity="${op}"/>`};
@@ -363,20 +377,29 @@ function renderCum(list,R){
 function renderHist(){
   const el=document.getElementById('chartH');const ids=[...sel];
   const rows=YEARS.map(y=>{const C=ctx(y);const L=st.all?C.T.slice():C.T.filter(t=>ids.includes(t.id));if(!L.length)return {y,none:true};
-    const c=calc(L,[0,C.CUR],C);return {y,b:c.b,a:c.a,g:c.g,proj:c.open?c.cmp:null,cut:C.CUR,open:C.OPEN}});
+    const c=calc(L,[0,C.CUR],C);return {y,b:c.b,a:c.a,g:c.g,proj:c.open?c.cmp:null,cut:C.CUR,open:C.OPEN,red:st.all?null:redDe(ids,y)}});
+  // La misma fila no siempre es la misma red: antes de separarse MEJAB, la 13588 era CHASEP Global.
+  // Esos años se pintan aparte (punto hueco, línea cortada) para que no parezca una caída.
+  const ref=st.all?null:redDe(ids,ALL.current);
+  rows.forEach(r=>{r.otra=!!(ref&&r.red&&r.red.red!==ref.red)});
+  const otras=rows.filter(r=>r.otra),soloMejab=!st.all&&ids.length===1&&ids[0]===MEJAB;
+  document.getElementById('hsub').textContent='Compras de la selección por año. Toca un año para abrirlo.'+
+    (otras.length?` Punto hueco (${otras[0].y}${otras.length>1?'–'+otras[otras.length-1].y:''}): esos años la fila ${CHASEP} es ${otras[0].red.nombre}, con MEJAB dentro; no se compara directo con ${ref.nombre} ${ALL.current}.`:'')+
+    (soloMejab&&rows.some(r=>r.none)?` Antes de ${rows.find(r=>!r.none)?.y||ALL.current} MEJAB venía dentro de la fila ${CHASEP}.`:'');
   const W=Math.max(280,Math.round(el.clientWidth||420)),H=210,TP=24,B=40,PADX=22,ih=H-TP-B;
   const mx=niceMax(Math.max(1,...rows.map(r=>Math.max(r.b||0,r.proj||0))));const y=v=>TP+ih-(v/mx)*ih;const x=i=>PADX+(W-2*PADX)*i/Math.max(rows.length-1,1);let s='';
   const ok=rows.map((r,i)=>r.none?null:[x(i),y(r.b),r]).filter(Boolean);
-  if(ok.length>1){const d=ok.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join('');s+=`<path d="M${ok[0][0]},${y(0)}L${d.slice(1)}L${ok[ok.length-1][0]},${y(0)}Z" fill="var(--y26)" fill-opacity=".14"/><path d="${d}" fill="none" stroke="var(--y26)" stroke-width="2.5" stroke-linejoin="round"/>`}
+  const tramos=[];ok.forEach(p=>{const u=tramos[tramos.length-1];if(u&&u[0][2].otra===p[2].otra)u.push(p);else tramos.push([p])});
+  tramos.forEach(g=>{if(g.length<2)return;const d=g.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join('');s+=`<path d="M${g[0][0]},${y(0)}L${d.slice(1)}L${g[g.length-1][0]},${y(0)}Z" fill="var(--y26)" fill-opacity="${g[0][2].otra?.07:.14}"/><path d="${d}" fill="none" stroke="var(--y26)" stroke-width="2.5" stroke-linejoin="round"${g[0][2].otra?' stroke-dasharray="6 4" stroke-opacity=".6"':''}/>`});
   s+=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
   rows.forEach((r,i)=>{const cx=x(i);
     if(!r.none){if(r.proj)s+=`<circle cx="${cx}" cy="${y(r.proj)}" r="5" fill="none" stroke="var(--y26)" stroke-width="1.5" stroke-dasharray="2 2"/>`;
-      s+=`<circle cx="${cx}" cy="${y(r.b)}" r="${r.y===Y?6:4}" fill="${r.y===Y?'var(--brand2)':'var(--y26)'}" stroke="var(--surface)" stroke-width="2"/><text x="${cx}" y="${y(r.b)-11}" text-anchor="middle" style="fill:var(--ink);font-weight:500;font-size:12px">${fm(r.b).replace('US$','')}</text>`;
-      if(r.g!=null)s+=`<text x="${cx}" y="${H-22}" text-anchor="middle" style="font-weight:600;fill:${r.g>0.5?'var(--good)':r.g<-0.5?'var(--bad)':'var(--warn)'}">${fp(r.g)}</text>`}
+      s+=(r.otra?`<circle cx="${cx}" cy="${y(r.b)}" r="${r.y===Y?6:4.5}" fill="var(--surface)" stroke="${r.y===Y?'var(--brand2)':'var(--y26)'}" stroke-width="2"/>`:`<circle cx="${cx}" cy="${y(r.b)}" r="${r.y===Y?6:4}" fill="${r.y===Y?'var(--brand2)':'var(--y26)'}" stroke="var(--surface)" stroke-width="2"/>`)+`<text x="${cx}" y="${y(r.b)-11}" text-anchor="middle" style="fill:var(--ink);font-weight:500;font-size:12px">${fm(r.b).replace('US$','')}</text>`;
+      if(r.g!=null)s+=`<text x="${cx}" y="${H-22}" text-anchor="middle" style="font-weight:600;fill:${TINTA[cls(r.g)]}">${fp(r.g)}</text>`}
     s+=`<text x="${cx}" y="${H-6}" text-anchor="middle" style="fill:var(--ink);font-weight:${r.y===Y?700:500};font-size:12px">${r.y}</text>`;
     s+=`<rect x="${cx-(W/rows.length)/2}" y="0" width="${W/rows.length}" height="${H}" fill="transparent" data-h="${i}" style="cursor:pointer"/>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Historia anual">${s}</svg>`;
-  hook(el,'[data-h]',rc=>{const r=rows[+rc.dataset.h];return r.none?`<b>${r.y}</b><br>La selección no aparece ese año`:`<b>${r.y}</b>${r.cut===11&&!r.open?'':' · ene–'+MES[r.cut].toLowerCase()}<br>${r.y}: ${ff(r.b)}<br>${r.y-1}: ${ff(r.a)}<br>Crecimiento: ${fp(r.g)}${r.proj?'<br>Con mes en curso proyectado: '+fm(r.proj):''}`});
+  hook(el,'[data-h]',rc=>{const r=rows[+rc.dataset.h];return r.none?`<b>${r.y}</b><br>${soloMejab?'MEJAB venía dentro de la fila '+CHASEP+' (CHASEP Global)':'La selección no aparece ese año'}`:`<b>${r.y}${r.red?' · '+r.red.nombre:''}</b>${r.cut===11&&!r.open?'':' · ene–'+MES[r.cut].toLowerCase()}<br>${r.otra?'Fila '+CHASEP+' con MEJAB dentro<br>':''}${r.y}: ${ff(r.b)}<br>${r.y-1}: ${ff(r.a)}<br>Crecimiento: ${fp(r.g)}${r.proj?'<br>Con mes en curso proyectado: '+fm(r.proj):''}`});
   el.querySelectorAll('[data-h]').forEach(rc=>rc.addEventListener('click',()=>{const r=rows[+rc.dataset.h];if(!r.none&&r.y!==Y){setYear(r.y);render()}}));
 }
 function renderPie(list,R){
@@ -397,8 +420,8 @@ function renderPie(list,R){
     sv+=`<path d="M${cx},${cy}L${(cx+Rr*Math.cos(r1)).toFixed(1)},${(cy+Rr*Math.sin(r1)).toFixed(1)}A${Rr},${Rr} 0 ${a2-ang>180?1:0} 1 ${(cx+Rr*Math.cos(r2)).toFixed(1)},${(cy+Rr*Math.sin(r2)).toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="2" data-k="${k}"/>`}
     if(sh>=8){const m=(ang+a2)/2*Math.PI/180;lb+=`<text x="${(cx+Rr*.64*Math.cos(m)).toFixed(0)}" y="${(cy+Rr*.64*Math.sin(m)+5).toFixed(0)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:${dark.includes(c)?'#fff':'var(--ink)'};pointer-events:none">${Math.round(sh)}%</text>`}
     ang=a2});
-  el.innerHTML=`<div class="pie"><div class="g"><svg viewBox="0 0 240 240" role="img" aria-label="Participación de cada territorio seleccionado">${sv}${lb}</svg></div><div class="lg">${it.map(o=>`<div><i style="background:${o.c}"></i><span>${o.t.id?short(o.t.n):o.t.n}</span><b>${o.sh.toFixed(1)}%</b><small>${fm(o.v)}</small></div>`).join('')}</div></div>`;
-  hook(el,'[data-k]',rc=>{const o=it[+rc.dataset.k];return `<b>${o.t.id?short(o.t.n):o.t.n}</b><br>${fm(o.v)} · ${o.sh.toFixed(1)}%`});
+  el.innerHTML=`<div class="pie"><div class="g"><svg viewBox="0 0 240 240" role="img" aria-label="Participación de cada territorio seleccionado">${sv}${lb}</svg></div><div class="lg">${it.map(o=>`<div><i style="background:${o.c}"></i><span>${o.t.id?nomT(o.t):o.t.n}</span><b>${o.sh.toFixed(1)}%</b><small>${fm(o.v)}</small></div>`).join('')}</div></div>`;
+  hook(el,'[data-k]',rc=>{const o=it[+rc.dataset.k];return `<b>${o.t.id?nomT(o.t):o.t.n}</b><br>${fm(o.v)} · ${o.sh.toFixed(1)}%`});
 }
 const VAL={n:s=>s.t.n,b:s=>s.c.b,a:s=>s.c.a,g:s=>s.c.g??-1e9,d:s=>s.c.b-s.c.a,sh:s=>s.sh,rg:s=>-(s.rg||1e6),rc:s=>-(s.rc||1e6)};
 function cmp(x,y){if(x.t.id==='OTROS')return 1;if(y.t.id==='OTROS')return -1;const f=VAL[st.sk]||VAL.g;const A=f(x),B=f(y);let r=(A>B?1:A<B?-1:0)*st.sd*(st.sk==='n'?-1:1);if(!r)r=(y.c.b-x.c.b);return r}
@@ -420,7 +443,7 @@ function renderTable(R){
   document.getElementById('tb').innerHTML=rows.map(s=>`<tr class="${isSel(s.t.id)?'on':''}" data-id="${s.t.id}" tabindex="0" aria-pressed="${isSel(s.t.id)}">
     <td class="ckc"><span class="ck"></span></td>
     <td class="l">${tag(s.t)} <span class="nm">${s.t.n}</span></td><td class="rk">${s.rg?'#'+s.rg:'—'}</td><td class="rk">${s.rc?'#'+s.rc:'—'}</td>
-    <td class="num">${fm(s.c.b)}</td><td>${pill(s.c.g)}${dv(s.c.g)}</td><td class="num">${fm(s.c.a)}</td><td class="num">${fm(s.c.b-s.c.a)}</td>
+    <td class="num" title="${ff(s.c.b)}">${fm(s.c.b)}</td><td>${pill(s.c.g)}${dv(s.c.g)}</td><td class="num" title="${ff(s.c.a)}">${fm(s.c.a)}</td><td class="num">${fm(s.c.b-s.c.a)}</td>
     <td class="l"><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><b style="width:${(s.sh/mxs*100).toFixed(1)}%"></b></div><span class="num" style="width:40px;text-align:right">${s.sh.toFixed(1)}%</span></div></td></tr>`).join('');
 }
 function renderCtx(){
