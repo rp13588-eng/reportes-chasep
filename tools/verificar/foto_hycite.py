@@ -29,6 +29,7 @@ LEER = r"""
     historia_nota: txt(document.getElementById('hsub')),
     historia_huecos: document.querySelectorAll('#chartH circle[fill="var(--surface)"]').length,
     tarjetas: [...document.querySelectorAll('#kpis .kpi')].map(k => ({ k: txt(k.querySelector('.eyebrow')) || 'tarjeta', c: [...k.children].map(txt) })),
+    exactas: [...document.querySelectorAll('#kpis .kpi .v[title]')].map(v => ({ k: txt(v.parentElement.querySelector('.eyebrow')), c: [v.title] })),
     resumen: txt(document.getElementById('miniIn')),
     juntos: document.getElementById('splitPanel').hidden ? [] : [...document.querySelectorAll('#splitTb tr')].map(tr => ({ k: clave(tr), c: celdas(tr) })),
     participacion: [...document.querySelectorAll('#chartP .lg > div')].map(x => ({ k: txt(x.querySelector('span')), c: [...x.children].map(txt) })),

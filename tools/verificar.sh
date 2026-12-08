@@ -4,6 +4,7 @@
 #   tools/verificar.sh rapido      Pruebas (node + python). ~1 s. Se corre en cada cambio.
 #   tools/verificar.sh completo    Rápido + la página por dentro (cortes, vistas, PDF de respaldo; página local)
 #                                  + lo que la tarea manda en su tarjeta (PDF de captura.py y HTML sin internet)
+#                                  + la página del Reporte HyCite contra su archivo de datos
 #                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite. Antes de publicar.
 #   tools/verificar.sh publicado   Lo mismo que completo, pero contra el link publicado. Después de publicar.
 #   tools/verificar.sh preparar    Instala lo necesario para los PDF (Playwright y PyMuPDF) en pruebas/.venv.
@@ -55,7 +56,7 @@ case "$NIVEL" in
     exit $? ;;
 
   completo|publicado) ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 
 EVID="$RAIZ/pruebas/evidencia/$(date +%Y-%m-%d_%H%M)-$NIVEL"
@@ -108,8 +109,35 @@ else
   ROJO=1
 fi
 
-# 4. Cuadre de tres fuentes
-nota ""; nota "## 4. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
+# 4. Reporte HyCite (p/crecimiento-hycite): la página contra su archivo de datos, y la base común
+nota ""; nota "## 4. Reporte HyCite: lo que enseña la página contra tools/hycite/data.json"
+DATOS_HYCITE="tools/hycite/data.json"
+if [ "$NIVEL" = publicado ]; then   # la página publicada se armó con el archivo que está en GitHub, no con el de este clon
+  if git fetch -q origin 2>/dev/null && git show origin/main:tools/hycite/data.json > "$EVID/hycite-data.json" 2>/dev/null; then
+    DATOS_HYCITE="$EVID/hycite-data.json"
+  else
+    rm -f "$EVID/hycite-data.json"
+    nota "AVISO · no pude leer el archivo de datos publicado; comparo contra el de este clon"; AVISOS=1
+  fi
+fi
+if [ -n "${PY:-}" ]; then
+  salida="$("$PY" tools/verificar/foto_hycite.py "${URL}p/crecimiento-hycite/" "$EVID/foto-hycite.json" --captura "$EVID" 2>&1)"; rc=$?
+  bloque "$(printf '%s' "$salida" | tail -2)"
+  [ $rc = 0 ] || ROJO=1
+  if [ -f "$EVID/foto-hycite.json" ]; then
+    salida="$(/usr/bin/python3 -I tools/verificar/revisar_hycite.py "$EVID/foto-hycite.json" "$DATOS_HYCITE" --pantalla "$EVID/pantalla-hycite.json" 2>&1)"; rc=$?
+    bloque "$salida"
+    [ $rc = 0 ] || ROJO=1
+  fi
+else
+  nota "FALLA · no hay Playwright para abrir la página. Corre: tools/verificar.sh preparar"; ROJO=1
+fi
+salida="$(/usr/bin/python3 -I tools/verificar/core_igual.py $([ "$NIVEL" = publicado ] && echo --publicado) 2>&1)"
+bloque "$salida"
+printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
+
+# 5. Cuadre de tres fuentes
+nota ""; nota "## 5. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
 if curl -sf --max-time 40 -o "$EVID/portal-latest.json" "$PORTAL"; then
   ARG_PORTAL=(--portal "$EVID/portal-latest.json")
 else
