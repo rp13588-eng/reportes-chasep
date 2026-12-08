@@ -25,6 +25,7 @@
 
   const conMov = d => Math.abs(d.a) >= 0.005;   // tuvo movimiento (incluye notas de crédito negativas)
   const esNuevo = d => !!d.nv && !d.bj;         // una baja nunca es "nuevo"
+  const compro = d => d.a > 0.005;              // actividad: compra o venta positiva en el periodo
 
   // Agrega sucursal, nivel y sponsor a cada fila del corte: primero la hoja oficial (data/compras/estructura.json),
   // luego la estructura del portal (bajas que ya no están en la hoja). No toca montos ni `nv` (nuevo).
@@ -51,18 +52,23 @@
   // (sin base no existe porcentaje: nunca se pinta azul ni rojo).
   const SEMAFORO_BASE = Object.freeze({ azul: 0, rojo: -10 });
   const COLORES_SEM = ['azul', 'plata', 'rojo', 'sinbase'];
-  const TIENE_BASE = b => Math.abs(b) > 0.005;
+  // Hay base solo si es positiva: contra un año pasado en cero o en negativo (más devoluciones que compras)
+  // no existe porcentaje.
+  const TIENE_BASE = b => b > 0.005;
   function normalizarSemaforo(cfg) {
     const num = (v, base) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? base : Number(v));
     const azul = num(cfg && cfg.azul, SEMAFORO_BASE.azul);
     const rojo = num(cfg && cfg.rojo, SEMAFORO_BASE.rojo);
     return { azul, rojo: Math.min(rojo, azul) };
   }
-  function semaforo(a, b, cfg) {
-    if (!TIENE_BASE(b)) return 'sinbase';
+  // Color de un porcentaje ya calculado (null = sin base).
+  function semaforoPct(pct, cfg) {
+    if (pct === null || pct === undefined || !Number.isFinite(pct)) return 'sinbase';
     const c = normalizarSemaforo(cfg);
-    const pct = (a - b) / b * 100;
     return pct >= c.azul ? 'azul' : pct < c.rojo ? 'rojo' : 'plata';
+  }
+  function semaforo(a, b, cfg) {
+    return TIENE_BASE(b) ? semaforoPct((a - b) / b * 100, cfg) : 'sinbase';
   }
   function conteoSemaforo(items, cfg) {
     const c = normalizarSemaforo(cfg);
@@ -92,7 +98,7 @@
   function totales(filas) {
     let a = 0, b = 0, mov = 0, bajas = 0;
     for (const d of filas) { a += d.a; b += d.b; if (conMov(d)) mov++; if (d.bj) bajas++; }
-    return { a, b, n: filas.length, conMov: mov, bajas, varPct: Math.abs(b) > 0.005 ? (a - b) / b * 100 : null };
+    return { a, b, n: filas.length, conMov: mov, bajas, varPct: TIENE_BASE(b) ? (a - b) / b * 100 : null };
   }
 
   const alFinal = v => (v === SIN_SUC || v === SIN_NIV || v === 'SIN CLASIFICAR' ? 1 : 0);
@@ -144,12 +150,43 @@
     const m = new Map();
     for (const d of filas) {
       const k = valor(d);
-      const g = m.get(k) || { k, a: 0, b: 0, n: 0 };
+      const g = m.get(k) || { k, a: 0, b: 0, n: 0, vig: 0, act: 0 };
       g.a += d.a; g.b += d.b; g.n++;
+      if (!d.bj) { g.vig++; if (compro(d)) g.act++; }
       m.set(k, g);
     }
     return [...m.values()].sort((x, y) => y.a - x.a);
   }
+
+  // Activos = vigentes (no bajas) con compra o venta positiva en el periodo. Una nota de crédito sola no es
+  // actividad. El promedio es el total del grupo entre sus activos (así lo enseña CHASEP interno).
+  function actividad(filas) {
+    let vigentes = 0, activos = 0, a = 0;
+    for (const d of filas) { a += d.a; if (!d.bj) { vigentes++; if (compro(d)) activos++; } }
+    return { vigentes, activos, promedio: activos ? a / activos : 0 };
+  }
+
+  // Concepto de compras: 'MP' (mercancía + premiums, como viene) o 'M' (solo mercancía: a = am, b = bm).
+  // Las filas que no traen la mercancía aparte (ventas, cortes viejos) quedan igual. No toca las originales.
+  function conConcepto(filas, concepto) {
+    if (concepto !== 'M') return filas;
+    return filas.map(d => (d.am !== undefined && d.bm !== undefined ? { ...d, a: d.am, b: d.bm } : d));
+  }
+
+  // ---- Formato de números, igual en todos los dashboards
+  const numero = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  function usd(v, dec) {
+    const n = numero(v), d = dec || 0;
+    const t = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (n < 0 && Number(t.replace(/,/g, '')) !== 0 ? '-' : '') + '$' + t;
+  }
+  function usdCorto(v) {
+    const n = numero(v), a = Math.abs(n), s = n < 0 ? '-' : '';
+    return s + '$' + (a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(0) + 'k' : String(Math.round(a)));
+  }
+  const variacion = (a, b) => (TIENE_BASE(b) ? (a - b) / b * 100 : null);
+  const pctTexto = (p, sinBase) => (p === null || p === undefined || !Number.isFinite(p)
+    ? (sinBase === undefined ? '—' : sinBase) : (p > 0 ? '+' : '') + p.toFixed(1) + '%');
 
   // ---- Rankings. Elementos comparables de un nivel: [{ k: clave, t: texto, a, b, n }] de mayor a menor compra.
   // nivel = 'ids' (distribuidor) | 'cias' | 'subs' | 'sucs' | 'nivs' | 'red'
@@ -226,6 +263,25 @@
   const diaMes = f => { const p = partes(f); return p ? p.d + ' ' + MESES[p.m - 1] : String(f || ''); };
   const fechaCorta = f => { const p = partes(f); return p ? diaMes(f) + ' ' + p.y : String(f || ''); };
 
+  // Filas de HyCite ("Mexico Purchase Growth by Territory Director"): CHASEP es la 13588 y MEJAB la 29365.
+  // Antes de 2026 HyCite reportaba una sola fila, la 13588, con MEJAB dentro: esa fila es CHASEP Global.
+  const HYCITE = Object.freeze({ CHASEP: RAIZ_CHASEP, MEJAB: RAIZ_MEJAB });
+  const nombreRed = red => (REDES.find(r => r[0] === red) || [])[1] || red;
+  const filasHycite = red => (red === 'CHASEP' ? [RAIZ_CHASEP] : red === 'MEJAB' ? [RAIZ_MEJAB] : [RAIZ_CHASEP, RAIZ_MEJAB]);
+  // Qué red es una selección de filas de HyCite en un año dado (idsDelAnio = filas que trae ese año), o null.
+  function redHycite(ids, idsDelAnio) {
+    const sel = new Set((ids || []).map(String));
+    const hayMejab = (idsDelAnio || []).map(String).includes(RAIZ_MEJAB);
+    if (!sel.size || [...sel].some(i => i !== RAIZ_CHASEP && i !== RAIZ_MEJAB)) return null;
+    const red = r => ({ red: r, nombre: nombreRed(r), nota: '' });
+    if (!hayMejab) {
+      return sel.has(RAIZ_CHASEP)
+        ? { red: '', nombre: nombreRed(''), nota: 'Ese año HyCite reportaba una sola fila, la 13588, con MEJAB dentro.' }
+        : null;
+    }
+    return sel.has(RAIZ_CHASEP) && sel.has(RAIZ_MEJAB) ? red('') : sel.has(RAIZ_CHASEP) ? red('CHASEP') : red('MEJAB');
+  }
+
   function premierPorCadena(id, D, campo) {
     const vistos = new Set();
     let cur = id;
@@ -265,8 +321,8 @@
 
   // Meses que trae un corte: los cerrados (compras.meses) y el mes del corte (compras.MTD), que va parcial
   // salvo en el corte de cierre.
-  function mesesDisponibles(portal) {
-    const C = (portal && portal.compras) || {};
+  function mesesDisponibles(portal, reporte) {
+    const C = (portal && portal[reporte === 'ventas' ? 'ventas' : 'compras']) || {};
     const lista = Object.keys(C.meses || {}).filter(esAAAAMM).map(k => ({ k, anio: +k.slice(0, 4), mes: +k.slice(4), parcial: false }));
     const M = C.MTD;
     if (M && M.filas) {
@@ -300,14 +356,16 @@
     return txt + ' ' + (sel[0].anio + d) + cola;
   }
 
-  function acumular(listas, signo, mapa) {
+  // Ventas: cada fila es [id, V, pV] (volumen del periodo y del año anterior); va en am/bm y no hay premiums.
+  function acumular(listas, signo, mapa, ventas) {
     const m = mapa || new Map();
     const s = signo || 1;
     for (const filas of listas) {
       for (const r of filas || []) {
         const id = String(r[0]);
         const x = m.get(id) || { am: 0, ap: 0, bm: 0, bp: 0 };
-        x.am += s * (r[1] || 0); x.ap += s * (r[2] || 0); x.bm += s * (r[4] || 0); x.bp += s * (r[5] || 0);
+        if (ventas) { x.am += s * (r[1] || 0); x.bm += s * (r[2] || 0); }
+        else { x.am += s * (r[1] || 0); x.ap += s * (r[2] || 0); x.bm += s * (r[4] || 0); x.bp += s * (r[5] || 0); }
         m.set(id, x);
       }
     }
@@ -315,8 +373,8 @@
   }
 
   // Año al que corresponde el acumulado (YTD) de un corte: el del periodo si es cierre, si no el de la fecha.
-  function anioYTD(portal) {
-    const per = ((portal.compras || {}).YTD || {}).periodo;
+  function anioYTD(portal, rep) {
+    const per = ((portal[rep || 'compras'] || {}).YTD || {}).periodo;
     if (esAAAAMM(per)) return { y: +per.slice(0, 4), m: +per.slice(4), cerrado: true };
     const p = partes(portal.fecha_corte);
     return p ? { y: p.y, m: p.m, cerrado: false } : null;
@@ -324,8 +382,9 @@
 
   // Filas con el formato del corte: una por distribuidor con compras en el periodo, más los vigentes en cero.
   // Una baja sin compras en ningún año del periodo no aparece. "Nuevo" se decide con el año a la fecha.
-  function armarFilas(mapa, portal, hoja) {
-    const baseAnual = new Map((portal.compras.YTD.filas || []).map(r => [String(r[0]), (r[4] || 0) + (r[5] || 0)]));
+  function armarFilas(mapa, portal, hoja, ventas) {
+    const baseAnual = new Map((portal[ventas ? 'ventas' : 'compras'].YTD.filas || [])
+      .map(r => [String(r[0]), ventas ? (r[2] || 0) : (r[4] || 0) + (r[5] || 0)]));
     const ids = new Set(mapa.keys());
     for (const src of [hoja, portal]) for (const id of Object.keys((src && src.distribuidores) || {})) ids.add(id);
     const dist = [];
@@ -336,42 +395,47 @@
       const m = x || { am: 0, ap: 0, bm: 0, bp: 0 };
       const a = r2(m.am + m.ap), b = r2(m.bm + m.bp);
       if (a === 0 && b === 0 && c.bj) continue;
-      dist.push({ id, nm: c.nm, st: c.st, co: c.co, pr: c.pr, ld: c.ld, bj: c.bj, a, b, am: r2(m.am), bm: r2(m.bm),
-                  nv: c.est === 'nuevo' || ((baseAnual.get(id) || 0) === 0 && !c.bj) });
+      const fila = { id, nm: c.nm, st: c.st, co: c.co, pr: c.pr, ld: c.ld, bj: c.bj, a, b };
+      if (!ventas) { fila.am = r2(m.am); fila.bm = r2(m.bm); }
+      fila.nv = c.est === 'nuevo' || ((baseAnual.get(id) || 0) === 0 && !c.bj);
+      dist.push(fila);
     }
     return dist.sort((x, y) => y.a - x.a);
   }
 
   // sel = { tipo: 'ytd' } | { tipo: 'meses', meses: ['AAAAMM', …] } | { tipo: 'semana' } (necesita el corte anterior).
   // Devuelve un corte con el mismo formato que data/compras/<id>.json, o { error } si no se puede armar.
-  function periodoPortal(portal, sel, hoja, anterior) {
-    const C = portal && portal.compras;
-    if (!C || !C.YTD || !C.YTD.filas || !portal.distribuidores) return { error: 'El corte del portal no trae compras.' };
+  // op = { reporte: 'compras' (por omisión) | 'ventas' }.
+  function periodoPortal(portal, sel, hoja, anterior, op) {
+    const rep = op && op.reporte === 'ventas' ? 'ventas' : 'compras';
+    const ventas = rep === 'ventas';
+    const C = portal && portal[rep];
+    if (!C || !C.YTD || !C.YTD.filas || !portal.distribuidores) return { error: 'El corte del portal no trae ' + rep + '.' };
     const corte = 'portal Hycite · corte del ' + fechaCorta(portal.fecha_corte) + (portal.tipo_corte === 'cierre' ? ' (cierre de mes)' : '');
     let mapa, periodo, comparativo, fuente = corte;
     if (sel.tipo === 'ytd') {
-      const y = anioYTD(portal);
+      const y = anioYTD(portal, rep);
       if (!y) return { error: 'El corte del portal no trae fecha.' };
       const tramo = (y.m === 1 ? MESES[0] : MESES[0] + '-' + MESES[y.m - 1]);
       const cola = y.cerrado ? '' : ' (al ' + diaMes(portal.fecha_corte) + ')';
-      mapa = acumular([C.YTD.filas]);
+      mapa = acumular([C.YTD.filas], 1, null, ventas);
       periodo = tramo + ' ' + y.y + cola;
       comparativo = tramo + ' ' + (y.y - 1) + cola;
     } else if (sel.tipo === 'meses') {
-      const lista = mesesDisponibles(portal);
+      const lista = mesesDisponibles(portal, rep);
       const claves = (sel.meses || []).filter(k => lista.some(x => x.k === k));
       if (!claves.length) return { error: 'Elige al menos un mes.' };
-      mapa = acumular(claves.map(k => (lista.find(x => x.k === k).mtd ? C.MTD.filas : C.meses[k])));
+      mapa = acumular(claves.map(k => (lista.find(x => x.k === k).mtd ? C.MTD.filas : C.meses[k])), 1, null, ventas);
       periodo = etiquetaMeses(lista, claves);
       comparativo = etiquetaMeses(lista, claves, -1);
     } else if (sel.tipo === 'semana') {
-      const yA = anioYTD(portal);
-      const yB = anterior && anterior.compras && anterior.compras.YTD && anioYTD(anterior);
+      const yA = anioYTD(portal, rep);
+      const yB = anterior && anterior[rep] && anterior[rep].YTD && anioYTD(anterior, rep);
       if (!yA || !yB) return { error: 'Falta el corte anterior para calcular la semana.' };
       if (yA.y === yB.y) {
-        mapa = acumular([anterior.compras.YTD.filas], -1, acumular([C.YTD.filas]));
+        mapa = acumular([anterior[rep].YTD.filas], -1, acumular([C.YTD.filas], 1, null, ventas), ventas);
       } else if (yA.y === yB.y + 1 && yB.cerrado && yB.m === 12) {
-        mapa = acumular([C.YTD.filas]);   // el corte anterior cerró el año: lo acumulado del año nuevo es la semana
+        mapa = acumular([C.YTD.filas], 1, null, ventas);   // el corte anterior cerró el año: lo acumulado del año nuevo es la semana
       } else {
         return { error: 'El corte anterior (' + fechaCorta(anterior.fecha_corte) + ') es de otro año: la semana no se puede calcular.' };
       }
@@ -383,7 +447,8 @@
       return { error: 'Periodo no reconocido.' };
     }
     return { periodo, periodo_comparativo: comparativo, generado: portal.fecha_corte, fuente,
-             conceptos: { MP: 'Mercancía + premiums', M: 'Solo mercancía' }, dist: armarFilas(mapa, portal, hoja) };
+             conceptos: ventas ? { V: 'Ventas' } : { MP: 'Mercancía + premiums', M: 'Solo mercancía' },
+             dist: armarFilas(mapa, portal, hoja, ventas) };
   }
 
   // Pares de cortes consecutivos del historial del portal: [{ actual, anterior, dias, etq }], el más reciente primero.
@@ -684,5 +749,6 @@
            agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo,
            clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes,
            SEMAFORO_BASE, COLORES_SEM, normalizarSemaforo, semaforo, conteoSemaforo, elementos, ranking,
-           periodoPrevio, contraAnterior };
+           periodoPrevio, contraAnterior,
+           actividad, conConcepto, usd, usdCorto, pctTexto, variacion, semaforoPct, HYCITE, filasHycite, redHycite };
 });

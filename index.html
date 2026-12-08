@@ -565,7 +565,7 @@ footer {
 
 <footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
-<script src="assets/compras/core.js?v=20261208b"></script>
+<script src="assets/compras/core.js?v=20261208c"></script>
 <script>
 const REPO_BASE = '.';
 const Core = window.ComprasCore;
@@ -574,10 +574,11 @@ let RAW = null;     // corte tal cual viene del JSON
 let manifest = null;
 let sortState = { key: 'a', dir: 'desc' };
 
-const fmtUSD = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
-const fmtPct = n => (n > 0 ? '+' : '') + Number(n).toFixed(1) + '%';
-// Variación sobre base 0 no existe: se muestra "—" (nunca 0.0%)
-const pctOrDash = (act, ant) => ant ? fmtPct((act - ant) / ant * 100) : '—';
+// Formato de números: el de la base común (assets/compras/core.js), igual en todos los dashboards
+const fmtUSD = n => Core.usd(n);
+const fmtPct = n => Core.pctTexto(Number(n));
+// Sin base (año pasado en cero o en negativo) no existe variación: se muestra "—" (nunca 0.0%)
+const pctOrDash = (act, ant) => Core.pctTexto(Core.variacion(act, ant));
 const isNuevo = Core.esNuevo;   // una baja nunca es "nuevo"
 // "Con actividad" = tuvo movimiento en el periodo (incluye notas de crédito negativas), así el total cuadra con el KPI
 const conMov = Core.conMov;
@@ -589,12 +590,7 @@ if (window.Chart) {
   Chart.defaults.font.family = "'Outfit', system-ui, sans-serif";
   Chart.defaults.color = F.muted;
 }
-const fmtShort = v => {
-  const a = Math.abs(v);
-  if (a >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
-  if (a >= 1e3) return '$' + (v / 1e3).toFixed(0) + 'k';
-  return '$' + Math.round(v);
-};
+const fmtShort = Core.usdCorto;
 // Etiqueta de valor encima de las barras del periodo actual
 const barValuePlugin = {
   id: 'fBarValues',
