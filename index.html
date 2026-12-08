@@ -87,6 +87,9 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
   white-space: nowrap;
 }
 .filters .btn:hover { background: var(--band); border-color: var(--band); color: #fff; }
+.filters .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Compartir la vista: link con los filtros y PDF (etapa 4) */
+.compartir { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Selección múltiple (subterritorio, compañía, sucursal, nivel, distribuidor) */
 .filters .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -131,6 +134,25 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .mes-pill:focus-visible, .filters select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* PDF de la tarea: el ranking empieza en hoja nueva, con su encabezado junto a las filas */
 #cardRanking { break-before: page; }
+/* Al imprimir o sacar PDF la tabla va completa, sin caja con scroll. La clase "imprime" la pone la página al recibir
+   beforeprint, que también llega con el PDF de la tarea (ese PDF usa medio "screen": @media print no le aplica). */
+tr { break-inside: avoid; }
+thead { break-inside: avoid; }   /* así el navegador repite los títulos de columna en cada hoja */
+html.imprime .tablewrap { max-height: none; overflow: visible; }
+html.imprime thead th { position: static; }
+/* "PDF de esta vista": resumen + tabla completa, sin controles. En una sola hoja del alto del contenido cuando cabe
+   (el alto lo mide la página y lo pone en @page); si no, en hojas carta. */
+html.pdf-una-hoja body { width: 1280px; }
+html.pdf-vista .filters .btn, html.pdf-vista .compartir, html.pdf-vista .ms-pop, html.pdf-vista .cardtools,
+html.pdf-vista .semcfg, html.pdf-vista #notaLink { display: none !important; }
+html.pdf-vista .chip::after { content: none; }
+html.pdf-vista .panel, html.pdf-vista .kpi { box-shadow: none; }
+html.pdf-vista .card .chart-wrap { height: 300px; }
+html.pdf-una-hoja #cardRanking { break-before: auto; }
+/* Al imprimir, el navegador evalúa los anchos (@media, vw) con la hoja carta y no con la hoja propia: aquí se fijan
+   los valores de escritorio para que lo que se mide en pantalla sea lo que sale en el PDF. */
+html.pdf-una-hoja .rk-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+html.pdf-una-hoja .kpi.hero .value { font-size: 68px; }
 /* Rankings y alertas (etapa 3): semáforo azul / plateado / rojo — nunca dorado */
 #cardAlertas { break-inside: avoid; }
 .semrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 10px; }
@@ -150,7 +172,7 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .semcfg .linkbtn { border: 0; background: none; padding: 6px 2px; font: 600 12.5px var(--body); color: var(--brand); cursor: pointer; text-decoration: underline; }
 .rk-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
 .rk { background: var(--hover); border-radius: 16px; padding: 14px 14px 8px; min-width: 0; }
-.rk h4 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rk h3 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
 .rk .rk-sub { margin: 0 0 8px; font-size: 12px; color: var(--ink2); }
 .rk ol { list-style: none; margin: 0; padding: 0; }
 .rk li { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
@@ -194,10 +216,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* Gráficas */
 .grid-2 { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 16px; }
-.card h3 { margin: 0 0 14px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.card h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 .card .chart-wrap { position: relative; height: 320px; }
 .cardhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.cardhead h3 { margin: 0; }
+.cardhead h2 { margin: 0; }
 .cardtools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
 .cardtools select { border: 0; border-radius: 10px; padding: 6px 10px; font: 600 12.5px var(--body); background: var(--chip); color: var(--ink); margin-left: 4px; }
 .cardtools .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
@@ -275,7 +297,8 @@ footer {
   header.top .badges { width: 100%; }
   .filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); padding: 16px; }
   .filters .field { min-width: 0; }
-  .filters .wide, .filters .concepto, .filters .search, .filters .btn, .filters .chips, .filters .nota { grid-column: 1 / -1; }
+  .filters .wide, .filters .concepto, .filters .search, .filters .btn, .filters .chips, .filters .nota, .filters .compartir { grid-column: 1 / -1; }
+  .compartir .btn { flex: 1 1 0; min-height: 44px; }
   .ms { min-width: 0; }
   .ms-btn { max-width: none; }
   .ms-pop { max-width: calc(100vw - 56px); }
@@ -287,14 +310,14 @@ footer {
   .kpi:last-child { grid-column: 1 / -1; }
   .panel { padding: 16px; border-radius: 22px; }
   .card .chart-wrap { height: 270px; }
-  .card h3 { font-size: 16px; }
+  .card h2 { font-size: 16px; }
   table { font-size: 13px; }
 }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: letter landscape; margin: 8mm; }
   body { background: var(--bg); }
-  .filters .btn, .filters input[type=text]::placeholder, .ms-pop, .cardtools { display: none !important; }
+  .filters .btn, .compartir, #notaLink, .filters input[type=text]::placeholder, .ms-pop, .cardtools { display: none !important; }
   .chip::after { content: none; }
   .panel, .kpi { break-inside: avoid; box-shadow: none; }
   .kpis { grid-template-columns: repeat(5, minmax(0,1fr)); }
@@ -302,8 +325,8 @@ footer {
   .grid-2 { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
   .card .chart-wrap { height: 300px; }
   thead th { position: static; }
-  .tablewrap { max-height: 533px; overflow: hidden; } /* misma ventana de la tabla que en pantalla, cortada en fila completa */
-  tr { break-inside: avoid; }
+  .tablewrap { max-height: none; overflow: visible; } /* la tabla va completa, aunque el navegador no avise con beforeprint */
+  #cardRanking { break-inside: auto; }
 }
 </style>
 </head>
@@ -395,7 +418,12 @@ footer {
       <input type="text" id="fBuscar" placeholder="Nombre o número de distribuidor...">
     </div>
     <button class="btn" id="btnReset" type="button">Limpiar filtros</button>
+    <div class="compartir">
+      <button class="btn" id="btnLink" type="button">Copiar link</button>
+      <button class="btn" id="btnPdf" type="button">PDF de esta vista</button>
+    </div>
     <div class="chips" id="chips" hidden></div>
+    <p class="nota" id="notaLink" role="status" hidden></p>
     <p class="nota" id="notaEstructura" hidden></p>
     <p class="nota" id="notaPeriodo" hidden></p>
   </div>
@@ -405,7 +433,7 @@ footer {
   <div class="grid-2">
     <div class="panel card">
       <div class="cardhead">
-        <h3 id="chartTitle">Compras por subterritorio — actual vs año anterior</h3>
+        <h2 id="chartTitle">Compras por subterritorio — actual vs año anterior</h2>
         <div class="cardtools">
           <label>Ver por
             <select id="fVerPor">
@@ -422,14 +450,14 @@ footer {
       <div class="chart-wrap"><canvas id="chartSub"></canvas></div>
     </div>
     <div class="panel card">
-      <h3 id="chartPremierTitle">Participación CHASEP vs MEJAB</h3>
+      <h2 id="chartPremierTitle">Participación CHASEP vs MEJAB</h2>
       <div class="chart-wrap"><canvas id="chartPremier"></canvas></div>
     </div>
   </div>
 
   <div class="panel card" id="cardAlertas">
     <div class="cardhead">
-      <h3>Rankings y alertas</h3>
+      <h2>Rankings y alertas</h2>
       <div class="cardtools">
         <label>Nivel
           <select id="fRkNivel">
@@ -465,7 +493,7 @@ footer {
   </div>
 
   <div class="panel card" id="cardRanking">
-    <h3>Ranking de distribuidores</h3>
+    <h2>Ranking de distribuidores</h2>
     <div class="count-pill" id="countPill"></div>
     <div class="tablewrap">
       <table id="tblDist">
@@ -490,7 +518,7 @@ footer {
 
 <footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
-<script src="assets/compras/core.js?v=20261208a"></script>
+<script src="assets/compras/core.js?v=20261208b"></script>
 <script>
 const REPO_BASE = '.';
 const Core = window.ComprasCore;
@@ -659,7 +687,10 @@ async function loadEstructura() {
 // Cortes publicados (data/compras/<id>.json, los genera la tarea) y periodos leídos del corte del portal:
 // semana, mes, varios meses, rango de mes a mes y año a la fecha. Los montos salen tal cual de la fuente.
 const MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const PER = { meses: [], lista: [], indice: null, cortes: {}, turno: 0 };
+const PER = { meses: [], lista: [], indice: null, cortes: {}, turno: 0, semPedida: '', semFalto: false };
+// "Semana" es el único periodo que lee el historial de cortes del portal en el momento: sin conexión no se puede armar
+const NECESITA_INTERNET = 'El periodo "Semana" necesita internet: lee el historial de cortes del portal. Mes, varios meses, rango y año a la fecha sí funcionan sin conexión.';
+const SIN_HISTORIAL = 'No pude leer el historial de cortes del portal. ' + NECESITA_INTERNET;
 const CAMPOS_PERIODO = { semana: ['fieldSemana', 'fieldContra'], mes: ['fieldMes', 'fieldContra'], meses: ['fieldMeses', 'fieldContra'],
                          rango: ['fieldDesde', 'fieldHasta', 'fieldContra'], ytd: [] };
 
@@ -770,12 +801,16 @@ async function loadPortalPeriod(tipo, turno) {
       const pares = Core.semanas(PER.indice || []);
       fSem.innerHTML = pares.map(x => `<option value="${x.actual}|${x.anterior}">${esc(x.etq)}</option>`).join('');
     }
-    if (!fSem.value) { PER.indice = null; return sinDatos('No pude leer el historial de cortes del portal: la semana no está disponible.'); }
+    if (PER.semPedida) {   // semana que pide el link
+      if ([...fSem.options].some(o => o.value === PER.semPedida)) fSem.value = PER.semPedida; else PER.semFalto = true;
+      PER.semPedida = '';
+    }
+    if (!fSem.value) { PER.indice = null; return sinDatos(SIN_HISTORIAL); }
     const [fa, fb] = fSem.value.split('|');
     notaPeriodo('Leyendo los cortes del ' + fechaCorta(fb) + ' y del ' + fechaCorta(fa) + '…');
     [corte, anterior] = await Promise.all([leerCortePortal(fa), leerCortePortal(fb)]);
     if (turno !== PER.turno) return;
-    if (!corte || !anterior) return sinDatos('No pude leer uno de los dos cortes del portal (' + fechaCorta(fb) + ' / ' + fechaCorta(fa) + ').');
+    if (!corte || !anterior) return sinDatos('No pude leer uno de los dos cortes del portal (' + fechaCorta(fb) + ' / ' + fechaCorta(fa) + '). ' + NECESITA_INTERNET);
     sel = { tipo: 'semana' };
     nota = 'Semana = acumulado del año al corte del ' + fechaCorta(fa) + ' menos el acumulado al corte del ' + fechaCorta(fb) + '.';
   } else if (tipo === 'ytd') {
@@ -1157,7 +1192,7 @@ function renderAlertas(filtered) {
       </li>`;
     }).join('');
     const vacio = tipo === 'subieron' ? 'Nadie subió con estos filtros.' : tipo === 'bajaron' ? 'Nadie bajó con estos filtros.' : 'Sin compras con estos filtros.';
-    return `<div class="rk"><h4>${esc(titulo)}</h4><p class="rk-sub">${esc(sub)}</p>${filas ? '<ol>' + filas + '</ol>' : '<p class="vacio">' + vacio + '</p>'}</div>`;
+    return `<div class="rk"><h3>${esc(titulo)}</h3><p class="rk-sub">${esc(sub)}</p>${filas ? '<ol>' + filas + '</ol>' : '<p class="vacio">' + vacio + '</p>'}</div>`;
   }).join('');
 }
 
@@ -1179,6 +1214,14 @@ function applyFilters() {
   renderCharts(filtered);
   renderAlertas(filtered);
   renderTable(filtered);
+  sincronizarLink();
+}
+
+function marcarOrden() {
+  document.querySelectorAll('#tblDist thead th').forEach(t => {
+    t.classList.remove('sorted-asc', 'sorted-desc');
+    if (t.dataset.key === sortState.key) t.classList.add(sortState.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+  });
 }
 
 document.querySelectorAll('#tblDist thead th').forEach(th => {
@@ -1189,8 +1232,7 @@ document.querySelectorAll('#tblDist thead th').forEach(th => {
     } else {
       sortState = { key, dir: ['nm', 'st', 'co', 'suc', 'niv'].includes(key) ? 'asc' : 'desc' };
     }
-    document.querySelectorAll('#tblDist thead th').forEach(t => t.classList.remove('sorted-asc', 'sorted-desc'));
-    th.classList.add(sortState.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    marcarOrden();
     applyFilters();
   });
 });
@@ -1240,10 +1282,187 @@ document.getElementById('btnReset').addEventListener('click', () => {
   applyFilters();
 });
 
-// Redibuja las gráficas al tamaño de impresión (PDF)
-window.addEventListener('beforeprint', () => {
-  [chartSubInstance, chartPremierInstance].forEach(c => { if (c) c.resize(); });
+// ------------------------------------------------------------------ la vista en el link (etapa 4)
+// Periodo, filtros, rankings y orden viajan después del # del link (Core.vistaATexto / Core.textoAVista).
+// Sin # la página abre en la vista general, como siempre: así la usa la tarea del lunes.
+const LINK_PUBLICO = 'https://rp13588-eng.github.io/reportes-chasep/';
+const VISTA = { inicial: '', lista: false };
+const val = id => document.getElementById(id).value;
+
+function notaLink(txt, aviso) {
+  const n = document.getElementById('notaLink');
+  n.textContent = txt || '';
+  n.hidden = !txt;
+  n.classList.toggle('aviso', !!aviso);
+}
+
+function vistaActual() {
+  const per = val('fPeriodo');
+  const campos = CAMPOS_PERIODO[per.startsWith('portal:') ? per.slice(7) : ''] || [];
+  const usa = c => campos.includes(c);
+  return {
+    per,
+    sem: usa('fieldSemana') ? val('fSemana') : '',
+    mes: usa('fieldMes') ? val('fMes') : '',
+    meses: usa('fieldMeses') ? [...PER.meses].sort() : [],
+    desde: usa('fieldDesde') ? val('fDesde') : '',
+    hasta: usa('fieldHasta') ? val('fHasta') : '',
+    contra: usa('fieldContra') ? val('fContra') : 'anio',
+    red: val('fRed'), subs: FILTRO.subs, cias: FILTRO.cias, sucs: FILTRO.sucs, nivs: FILTRO.nivs, ids: FILTRO.ids,
+    estado: val('fEstado'), buscar: val('fBuscar').trim(), color: FILTRO.sem,
+    concepto: document.getElementById('fieldConcepto').hidden ? 'MP' : val('fConcepto'),
+    ver: val('fVerPor'), grupo: document.getElementById('fGrupo').checked && !document.getElementById('grupoWrap').hidden,
+    nivel: val('fRkNivel'), n: Number(val('fRkN')), por: val('fRkPor'),
+    orden: sortState.key, dir: sortState.dir, azul: SEM.azul, rojo: SEM.rojo,
+  };
+}
+
+// Link para compartir: siempre lleva el periodo (queda fijo aunque después se publique otro corte) y, si hay un
+// filtro por color del semáforo, también los umbrales con que se calculó.
+function linkDeLaVista() {
+  const txt = Core.vistaATexto(vistaActual(), FILTRO.sem.length ? { azul: null, rojo: null } : undefined);
+  const pagina = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : LINK_PUBLICO;
+  return pagina + (txt ? '#' + txt : '');
+}
+
+// La barra de direcciones sigue a la vista: en la vista general queda limpia; lo demás se escribe después del #
+function sincronizarLink() {
+  if (!VISTA.lista) return;
+  const txt = Core.vistaATexto(vistaActual(), { per: VISTA.inicial, ...Core.normalizarSemaforo(leerLocal(SEM_KEY)) });
+  if (location.hash.replace(/^#/, '') === txt) return;
+  try { history.replaceState(null, '', txt ? '#' + txt : location.pathname + location.search); } catch (e) { /* archivo local: se queda como está */ }
+}
+
+async function aplicarVista(texto) {
+  const v = Core.textoAVista(texto);
+  const avisos = [];
+  const hay = (id, valor) => [...document.getElementById(id).options].some(o => o.value === valor && !o.disabled);
+  const poner = (id, valor, queEs) => {
+    if (!valor) return;
+    if (hay(id, valor)) document.getElementById(id).value = valor;
+    else avisos.push(queEs + ' del link ya no está disponible');
+  };
+  document.getElementById('fPeriodo').value = VISTA.inicial;
+  poner('fPeriodo', v.per, 'el periodo');
+  poner('fMes', v.mes, 'el mes');
+  poner('fDesde', v.desde, 'el mes inicial');
+  poner('fHasta', v.hasta, 'el mes final');
+  if (v.meses.length) {
+    const validos = v.meses.filter(k => PER.lista.some(x => x.k === k));
+    if (validos.length) PER.meses = validos;
+    if (validos.length < v.meses.length) avisos.push('algún mes del link ya no está disponible');
+    document.querySelectorAll('#mesesPills .mes-pill').forEach(b => b.setAttribute('aria-pressed', String(PER.meses.includes(b.dataset.k))));
+  }
+  PER.semPedida = v.sem;
+  PER.semFalto = false;
+  document.getElementById('fContra').value = v.contra;
+  document.getElementById('fRed').value = v.red;
+  document.getElementById('fEstado').value = v.estado;
+  document.getElementById('fBuscar').value = v.buscar;
+  document.getElementById('fConcepto').value = v.concepto;
+  document.getElementById('fVerPor').value = v.ver;
+  document.getElementById('fGrupo').checked = v.grupo;
+  document.getElementById('fRkNivel').value = v.nivel;
+  document.getElementById('fRkN').value = String(v.n);
+  document.getElementById('fRkPor').value = v.por;
+  Object.assign(FILTRO, { red: v.red, subs: [...v.subs], cias: [...v.cias], sucs: [...v.sucs], nivs: [...v.nivs], ids: [...v.ids], sem: [...v.color] });
+  sortState = { key: v.orden, dir: v.dir };
+  marcarOrden();
+  // Umbrales del semáforo: los del link valen solo para esta visita (no pisan los guardados en este equipo)
+  SEM = /(^|[#?&])(azul|rojo)=/.test(String(texto)) ? { azul: v.azul, rojo: v.rojo } : Core.normalizarSemaforo(leerLocal(SEM_KEY));
+  FILTRO.semCfg = SEM;
+  const pedidos = MS_DIMS.reduce((n, d) => n + v[d].length, 0);
+  await loadPeriodData(val('fPeriodo'));
+  if (PER.semFalto) avisos.push('la semana del link ya no está en el historial');
+  const quedaron = MS_DIMS.reduce((n, d) => n + FILTRO[d].length, 0);
+  if (quedaron < pedidos) avisos.push((pedidos - quedaron) + (pedidos - quedaron === 1 ? ' filtro del link no existe' : ' filtros del link no existen') + ' en este periodo');
+  notaLink(avisos.length ? 'Aviso del link: ' + avisos.join('; ') + '. Se muestra lo más cercano.' : '', true);
+}
+
+async function copiarTexto(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) { /* sin permiso o sin https: plan B */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+document.getElementById('btnLink').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  const link = linkDeLaVista();
+  if (await copiarTexto(link)) {
+    notaLink('Link de esta vista copiado: ábrelo en el iPhone o en la Mac y verás lo mismo.');
+    b.textContent = 'Link copiado';
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { b.textContent = 'Copiar link'; }, 2500);
+  } else {
+    notaLink('No pude copiarlo solo. Este es el link de la vista: ' + link);
+  }
 });
+window.addEventListener('hashchange', () => { if (VISTA.lista) aplicarVista(location.hash); });
+// Cualquier cambio a mano en los filtros quita el aviso del link
+document.getElementById('filtros').addEventListener('change', () => notaLink(''));
+
+// ------------------------------------------------------------------ impresión y PDF
+const PDF = { estilo: null, titulo: '' };
+const PDF_ANCHO = 1280, PDF_ALTO_MAX = 18000;   // px; más alto que eso ya no cabe en una hoja de PDF: va en hojas carta
+const redibujarGraficas = () => [chartSubInstance, chartPremierInstance].forEach(c => { if (c) c.resize(); });
+const dosCuadros = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+// Deja la página lista para el "PDF de esta vista": resumen + tabla completa, sin controles.
+// Devuelve 'una-hoja' (hoja del tamaño del contenido) u 'hojas' (carta, en pantallas angostas o tablas enormes).
+async function prepararPdfVista() {
+  const html = document.documentElement;
+  // Se decide ANTES de tocar la página: en el celular, al soltar la tabla, el navegador reporta un ancho mayor
+  const pantallaAncha = window.matchMedia('(min-width: 901px)').matches;
+  html.classList.add('imprime', 'pdf-vista');
+  if (!PDF.titulo) PDF.titulo = document.title;
+  if (DATA) document.title = 'Compras CHASEP · ' + DATA.periodo + (FILTRO.red ? ' · ' + FILTRO.red : '');
+  let modo = 'hojas';
+  if (pantallaAncha) {
+    html.classList.add('pdf-una-hoja');
+    redibujarGraficas();
+    await dosCuadros();
+    const alto = Math.ceil(Math.max(document.body.scrollHeight, document.body.getBoundingClientRect().height)) + 2;
+    if (alto <= PDF_ALTO_MAX) {
+      if (PDF.estilo) PDF.estilo.remove();
+      PDF.estilo = document.createElement('style');
+      PDF.estilo.textContent = '@page { size: ' + PDF_ANCHO + 'px ' + alto + 'px; margin: 0; }';
+      document.head.appendChild(PDF.estilo);
+      modo = 'una-hoja';
+    } else {
+      html.classList.remove('pdf-una-hoja');
+    }
+  }
+  redibujarGraficas();
+  await dosCuadros();
+  return modo;
+}
+
+function terminarPdfVista() {
+  document.documentElement.classList.remove('imprime', 'pdf-vista', 'pdf-una-hoja');
+  if (PDF.estilo) { PDF.estilo.remove(); PDF.estilo = null; }
+  if (PDF.titulo) { document.title = PDF.titulo; PDF.titulo = ''; }
+  redibujarGraficas();
+}
+
+document.getElementById('btnPdf').addEventListener('click', async () => {
+  await prepararPdfVista();
+  window.print();
+});
+// Cualquier impresión (el botón, ⌘P o el PDF de la tarea): la tabla sale completa y las gráficas al tamaño del papel
+window.addEventListener('beforeprint', () => {
+  document.documentElement.classList.add('imprime');
+  redibujarGraficas();
+});
+window.addEventListener('afterprint', terminarPdfVista);
 
 (async function init() {
   await Promise.all([loadManifest(), loadEstructura()]);
@@ -1252,7 +1471,12 @@ window.addEventListener('beforeprint', () => {
     ? manifest.periodos[0].archivo
     : 'data/compras/2026-S1.json';
   document.getElementById('fPeriodo').value = initial;
-  await loadPeriodData(initial);
+  VISTA.inicial = initial;
+  // Con una vista en el link (después del #) se abre esa vista; sin ella, la vista general de siempre
+  if (location.hash.length > 1) await aplicarVista(location.hash);
+  else await loadPeriodData(initial);
+  VISTA.lista = true;
+  sincronizarLink();
 })();
 </script>
 </body>

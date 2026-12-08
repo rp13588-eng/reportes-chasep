@@ -53,8 +53,15 @@ LEER_TARJETAS = """() => ({
     titulo: k.querySelector('.label').textContent.trim(),
     valor: k.querySelector('.value').textContent.trim(),
     sub: k.querySelector('.sub').textContent.trim()})),
-  filas: document.querySelectorAll('#cardRanking tbody tr').length
+  filas: document.querySelectorAll('#cardRanking tbody tr').length,
+  ids: [...document.querySelectorAll('#tblBody tr:not(.total) td:first-child')].map(td => td.textContent.trim()).filter(Boolean)
 })"""
+
+
+def faltan_en_pdf(ids, texto):
+    """Distribuidores de la tabla en pantalla cuyo número no aparece en el texto del PDF."""
+    palabras = set(re.findall(r"\d+", texto))
+    return [i for i in ids if i not in palabras]
 
 
 async def pdf_de_la_tarea(navegador, url, archivo, out, errores):
@@ -98,6 +105,71 @@ async def mes_en_pantalla(navegador, url, errores):
     t = visto["tarjetas"]
     return {"url": url, "mes": cerrado, "a": dolares(t[0]["valor"]), "b": dolares(t[1]["valor"]),
             "titulo": t[0]["titulo"], "periodo": visto["badge"]}
+
+
+async def vista_por_link(navegador, url, mes, carpeta, errores):
+    """Etapa 4: la misma vista (mes cerrado + Red CHASEP) abierta desde un link, su link de vuelta y su PDF."""
+    link = f"{url}#per=portal%3Ames&mes={mes['mes']}&red=CHASEP&n=10"
+    pg = await navegador.new_page(viewport={"width": 1280, "height": 900})
+    pg.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    await pg.goto(link, wait_until="networkidle")
+    await pg.wait_for_function("document.querySelectorAll('#kpiCards .kpi').length>0")
+    await pg.wait_for_timeout(1500)
+    visto = await pg.evaluate(LEER_TARJETAS)
+    t = visto["tarjetas"]
+    a, b = dolares(t[0]["valor"]), dolares(t[1]["valor"])
+    if visto["periodo"] != "portal:mes" or a != mes["a"] or b != mes["b"]:
+        falla(f"link de la vista: abrió periodo {visto['periodo']} con ${a} (${b}); a mano la misma vista da ${mes['a']:,} (${mes['b']:,})")
+    else:
+        ok(f"link de la vista: {link.split('#')[1]} abre el mismo mes y la misma red que a mano: ${a:,} (${b:,})")
+    estado = await pg.evaluate("""() => ({
+      red: document.getElementById('fRed').value, n: document.getElementById('fRkN').value,
+      barra: location.hash,
+      copiar: typeof linkDeLaVista === 'function' ? linkDeLaVista() : null,
+      boton: !!document.getElementById('btnLink') && !!document.getElementById('btnPdf')})""")
+    if estado["red"] != "CHASEP" or estado["n"] != "10":
+        falla(f"link de la vista: los filtros no quedaron como pide el link (Red {estado['red']!r}, Mostrar {estado['n']!r})")
+    if not estado["boton"] or not estado["copiar"]:
+        falla("link de la vista: faltan los botones \"Copiar link\" y \"PDF de esta vista\"")
+    else:
+        vuelta = estado["copiar"].split("#", 1)[1] if "#" in estado["copiar"] else ""
+        if not all(p in vuelta.split("&") for p in ("per=portal%3Ames", f"mes={mes['mes']}", "red=CHASEP", "n=10")):
+            falla(f"link de la vista: \"Copiar link\" no devuelve la misma vista ({vuelta})")
+        else:
+            ok(f"\"Copiar link\" devuelve la misma vista: #{vuelta}")
+    # PDF de la vista: resumen + tabla completa en una sola hoja del tamaño del contenido
+    out = os.path.join(carpeta, "Compras_CHASEP_vista_mes-CHASEP.pdf")
+    try:
+        modo = await pg.evaluate("prepararPdfVista()")
+        await pg.pdf(path=out, prefer_css_page_size=True, print_background=True)
+        await pg.evaluate("terminarPdfVista()")
+    except Exception as e:
+        falla(f"PDF de la vista: no se pudo generar ({type(e).__name__}: {str(e)[:120]})")
+        await pg.close()
+        return
+    despues = await pg.evaluate("document.documentElement.className")
+    if "pdf-vista" in despues or "imprime" in despues:
+        falla("PDF de la vista: la página no volvió a su vista normal después de imprimir")
+    if fitz is None:
+        aviso("PDF de la vista: sin PyMuPDF no revisé su contenido (sí se generó)")
+    else:
+        doc = fitz.open(out)
+        texto = " ".join(" ".join(pag.get_text().split()) for pag in doc)
+        faltan = faltan_en_pdf(visto["ids"], texto)
+        ancho, alto = (round(v / 72, 1) for v in doc[0].rect[2:])
+        if faltan:
+            falla(f"PDF de la vista: faltan {len(faltan)} de {len(visto['ids'])} distribuidores en la tabla")
+        if t[0]["valor"] not in texto:
+            falla(f"PDF de la vista: no trae el total {t[0]['valor']}")
+        if modo == "una-hoja" and len(doc) != 1:
+            falla(f"PDF de la vista: debía salir en una sola hoja y salió en {len(doc)}")
+        doc[0].get_pixmap(dpi=60).save(os.path.join(carpeta, "Compras_CHASEP_vista_mes-CHASEP.png"))
+        if not faltan:
+            ok(f"PDF de la vista ({modo}): {len(doc)} hoja(s) de {ancho} × {alto} pulgadas, con los {len(visto['ids'])} distribuidores "
+               f"y el total {t[0]['valor']} → {os.path.basename(out)}")
+        doc.close()
+    await pg.close()
 
 
 async def main(url, carpeta):
@@ -146,8 +218,20 @@ async def main(url, carpeta):
                                          ("Ranking de distribuidores", "el ranking"), ("Compras por subterritorio", "la gráfica por subterritorio")):
                     if esperado and esperado not in texto:
                         (aviso if nombre.startswith("la gráfica") else falla)(f"corte {pid}: el PDF no trae {nombre} (\"{esperado}\")")
+                faltan = faltan_en_pdf(visto["ids"], texto)
+                if faltan:
+                    falla(f"corte {pid}: la tabla del PDF no va completa: faltan {len(faltan)} de {len(visto['ids'])} distribuidores "
+                          f"(por ejemplo {', '.join(faltan[:3])})")
+                # cada hoja que trae filas de la tabla debe traer también los títulos de columna
+                propios = set(visto["ids"])
+                sin_titulos = [i for i, pag in enumerate(doc, 1)
+                               if len(propios & set(re.findall(r"\d+", pag.get_text()))) >= 2
+                               and "SUBTERRITORIO" not in pag.get_text().upper()]
+                if sin_titulos:
+                    falla(f"corte {pid}: en el PDF, las hojas {sin_titulos[:6]} traen filas de la tabla sin los títulos de columna")
                 for i, pag in enumerate(doc, 1):
-                    pag.get_pixmap(dpi=70).save(os.path.join(carpeta, f"Compras_CHASEP_{pid}_guion-tarea_h{i}.png"))
+                    if i <= 4 or i == len(doc):   # las primeras hojas y la última bastan para verlo sin abrir el PDF
+                        pag.get_pixmap(dpi=70).save(os.path.join(carpeta, f"Compras_CHASEP_{pid}_guion-tarea_h{i}.png"))
                 doc.close()
             ok(f"corte {pid}: PDF de {hojas} hoja(s) · periodo \"{corte['periodo']}\" · total {tarjeta['valor']} "
                f"(el corte suma ${total:,.2f}) · {visto['filas']} filas en el ranking → {os.path.basename(out)}")
@@ -157,6 +241,7 @@ async def main(url, carpeta):
             if mes and mes["a"] is not None:
                 json.dump(mes, open(os.path.join(carpeta, "pantalla.json"), "w"), ensure_ascii=False)
                 ok(f"en pantalla, mes {mes['mes']} con Red CHASEP: ${mes['a']:,} (año anterior ${mes['b']:,})")
+                await vista_por_link(nav, url, mes, carpeta, errores)
             else:
                 aviso("la página no ofreció un mes cerrado del portal (¿sin conexión al corte del portal?)")
             if errores:

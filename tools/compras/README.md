@@ -64,8 +64,19 @@ python3 -I tools/compras/build.py --estructura
   se cambian en pantalla y se guardan en el navegador); `filtrar` acepta `sem` para ver solo un color.
   "Comparar contra: periodo anterior" (`periodoPrevio` + `contraAnterior`) cambia la base del año pasado al tramo
   anterior (mes anterior, rango anterior del mismo largo o semana anterior); solo con periodos del portal ya cerrados.
+- Compartir la vista (etapa 4): el periodo, los filtros, los rankings y el orden viajan después del `#` del link
+  (`Core.vistaATexto` / `Core.textoAVista`; solo lo que cambió, p. ej. `#per=portal%3Ames&mes=202611&red=CHASEP`).
+  Sin `#` la página abre en la vista general. "Copiar link" fija siempre el periodo. Al abrir un link, lo que no tiene
+  la forma esperada se descarta y lo que ya no existe se avisa; el periodo solo puede ser un corte publicado o uno del
+  portal. Los umbrales del semáforo que vengan en el link valen solo para esa visita.
+- PDF: al imprimir (el botón, ⌘P o el PDF de la tarea) la tabla del ranking sale completa, con los títulos de columna
+  en cada hoja; la página lo hace al recibir `beforeprint`, que también llega con el guion de la tarea. "PDF de esta
+  vista" = resumen + tabla completa sin controles, en una sola hoja del alto del contenido (`prepararPdfVista` mide y
+  pone `@page`); en pantallas angostas o tablas de más de 18,000 px sale en hojas carta.
+- "Semana" es el único periodo que necesita internet (lee `hycite-reportes/data/historial/`); sin conexión lo avisa.
 - Verificación: `tools/verificar.sh rapido | completo | publicado` (ver `CLAUDE.md`). `completo` saca el PDF con el
-  mismo guion que la tarea y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite.
+  mismo guion que la tarea (tabla completa y títulos en cada hoja), abre una vista desde su link, saca el PDF de esa
+  vista y cuadra CHASEP sin MEJAB entre tablero, portal y HyCite.
 - Pruebas: `node --test tools/compras/tests/` y `python3 -I -m unittest discover -s tools/compras/tests`.
   `tests/fixtures/` guarda dos cortes reales del portal (cierre de noviembre y semanal del 7-dic-2026), reducidos a
   compras y estructura, para comprobar que el año a la fecha del cierre es idéntico al corte oficial `2026-11`.

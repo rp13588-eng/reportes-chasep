@@ -466,7 +466,88 @@
     return avisos;
   }
 
+  // ------------------------------------------------------------------ la vista en el link (etapa 4)
+  // Periodo + filtros + rankings viajan como texto después del # del link: "red=CHASEP&subs=HLC,HEALTHY".
+  // Solo viaja lo que cambió; cada valor va codificado, así que una coma o un & dentro de un nombre no parten nada.
+  // Al leer, lo que no tiene la forma esperada se descarta (el periodo solo puede ser un corte publicado o uno del portal).
+  const VISTA_BASE = Object.freeze({
+    per: '', sem: '', mes: '', meses: Object.freeze([]), desde: '', hasta: '', contra: 'anio',
+    red: '', subs: Object.freeze([]), cias: Object.freeze([]), sucs: Object.freeze([]), nivs: Object.freeze([]), ids: Object.freeze([]),
+    estado: '', buscar: '', color: Object.freeze([]),
+    concepto: 'MP', ver: 'subs', grupo: false, nivel: 'ids', n: 5, por: 'usd', orden: 'a', dir: 'desc',
+    azul: SEMAFORO_BASE.azul, rojo: SEMAFORO_BASE.rojo,
+  });
+  const MAX_LISTA = 500, MAX_TEXTO = 120, MAX_BUSCAR = 80;
+  const RE_PERIODO = /^(data\/compras\/[A-Za-z0-9_-]+\.json|portal:(semana|mes|meses|rango|ytd))$/;
+  const RE_SEMANA = /^\d{4}-\d{2}-\d{2}\|\d{4}-\d{2}-\d{2}$/;
+  const de = (...ops) => v => (ops.includes(v) ? v : null);
+  const lista = filtro => vs => {
+    const out = [];
+    for (const v of vs) {
+      const t = String(v).trim().slice(0, MAX_TEXTO);
+      if (t && (!filtro || filtro(t)) && !out.includes(t)) out.push(t);
+      if (out.length >= MAX_LISTA) break;
+    }
+    return out;
+  };
+  const uno = f => vs => (vs.length ? f(vs[0]) : null);
+  // clave → cómo se lee (recibe la lista de valores ya decodificados; null = se queda el de fábrica)
+  const LEER_VISTA = {
+    per: uno(v => (RE_PERIODO.test(v) ? v : null)),
+    sem: uno(v => (RE_SEMANA.test(v) ? v : null)),
+    mes: uno(v => (esAAAAMM(v) ? v : null)),
+    meses: lista(esAAAAMM),
+    desde: uno(v => (esAAAAMM(v) ? v : null)),
+    hasta: uno(v => (esAAAAMM(v) ? v : null)),
+    contra: uno(de('anio', 'anterior')),
+    red: uno(de('CHASEP', 'MEJAB')),
+    subs: lista(), cias: lista(), sucs: lista(), nivs: lista(), ids: lista(),
+    estado: uno(de('vigentes', 'con_actividad', 'sin_actividad', 'nuevo', 'baja')),
+    buscar: uno(v => String(v).trim().slice(0, MAX_BUSCAR)),
+    color: lista(v => COLORES_SEM.includes(v)),
+    concepto: uno(de('MP', 'M')),
+    ver: uno(de('subs', 'cias', 'sucs', 'nivs', 'red')),
+    grupo: uno(v => v === '1'),
+    nivel: uno(de('ids', 'cias', 'subs', 'sucs', 'nivs')),
+    n: uno(v => (['5', '10', '20'].includes(v) ? Number(v) : null)),
+    por: uno(de('usd', 'pct')),
+    orden: uno(de('id', 'nm', 'st', 'co', 'suc', 'niv', 'a', 'b', 'var_pct')),
+    dir: uno(de('asc', 'desc')),
+    azul: uno(v => v), rojo: uno(v => v),   // se normalizan juntos al final
+  };
+  const copiaVista = v => Object.fromEntries(Object.keys(VISTA_BASE).map(k => [k, Array.isArray(VISTA_BASE[k]) ? [...(v[k] || [])] : v[k]]));
+
+  function textoAVista(texto) {
+    const v = copiaVista(VISTA_BASE);
+    if (typeof texto !== 'string') return v;
+    for (const par of texto.replace(/^[#?]/, '').split('&')) {
+      const i = par.indexOf('=');
+      const k = i < 0 ? '' : par.slice(0, i);
+      if (!Object.prototype.hasOwnProperty.call(LEER_VISTA, k)) continue;
+      let valores;
+      try { valores = par.slice(i + 1).split(',').map(decodeURIComponent); } catch (e) { continue; }
+      const leido = LEER_VISTA[k](valores);
+      if (leido !== null && leido !== undefined) v[k] = leido;
+    }
+    return { ...v, ...normalizarSemaforo(v) };
+  }
+
+  // base = valores que no hace falta escribir (de fábrica; la página le pasa además su corte inicial)
+  function vistaATexto(vista, base) {
+    const b = { ...VISTA_BASE, ...(base || {}) };
+    const v = { ...VISTA_BASE, ...(vista || {}) };
+    const igual = (x, y) => (Array.isArray(x) ? x.length === (y || []).length && x.every((e, i) => e === y[i]) : x === y);
+    const partes = [];
+    for (const k of Object.keys(VISTA_BASE)) {
+      if (igual(v[k], b[k])) continue;
+      const valores = Array.isArray(v[k]) ? v[k] : [v[k] === true ? '1' : v[k]];
+      partes.push(k + '=' + valores.map(x => encodeURIComponent(String(x))).join(','));
+    }
+    return partes.join('&');
+  }
+
   return { SIN_SUC, SIN_NIV, REDES, RANGO, DIMS, MESES, conMov, esNuevo, enriquecer, filtrar, totales, opciones, podar,
+           VISTA_BASE, textoAVista, vistaATexto,
            agrupar, agruparConGrupo, etiquetaGrupo, grupoActivo,
            clasificar, mesesDisponibles, rangoMeses, etiquetaMeses, periodoPortal, semanas, validarPortal, fechaCorta, diaMes,
            SEMAFORO_BASE, COLORES_SEM, normalizarSemaforo, semaforo, conteoSemaforo, elementos, ranking,
