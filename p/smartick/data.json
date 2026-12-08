@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-06 21:40",
- "corte": "2026-12-06",
+ "generado": "2026-12-07 21:41",
+ "corte": "2026-12-07",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -62,10 +62,65 @@
   },
   {
    "fecha": "2026-11-26",
+   "nina": "antonella",
+   "estado": "incompleta",
+   "rendimiento": "",
+   "inicio": "4:53",
+   "fin": "",
+   "minutos": null,
+   "velocidad": "Lenta",
+   "efectividad": 38,
+   "ejercicios": 16,
+   "temas": [
+    {
+     "tema": "Jerarquía de las operaciones",
+     "ok": 0,
+     "total": 2
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 2,
+     "total": 6
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 1,
+     "total": 3
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Figuras planas",
+     "ok": 0,
+     "total": 1
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Sesión no terminada. Smartick reporta 16 ejercicios, pero los temas suman 14.",
+   "msg": 47152
+  },
+  {
+   "fecha": "2026-11-26",
    "nina": "luciana",
    "estado": "sin_sesion",
    "nota": "Aviso de Smartick: sesión no realizada.",
    "msg": 47151
+  },
+  {
+   "fecha": "2026-11-27",
+   "nina": "antonella",
+   "estado": "sin_reporte",
+   "nota": "Smartick no mandó correo de sesión ni de aviso.",
+   "msg": null
   },
   {
    "fecha": "2026-11-27",
@@ -76,10 +131,98 @@
   },
   {
    "fecha": "2026-11-28",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "20:40",
+   "fin": "21:02",
+   "minutos": 22,
+   "velocidad": "Correcta",
+   "efectividad": 65,
+   "ejercicios": 40,
+   "temas": [
+    {
+     "tema": "Fracciones como números",
+     "ok": 0,
+     "total": 4
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 0,
+     "total": 2
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 6,
+     "total": 11
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 13,
+     "total": 15
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 6,
+     "total": 7
+    },
+    {
+     "tema": "Medición, tiempo, volumen y masa",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": 47275
+  },
+  {
+   "fecha": "2026-11-28",
    "nina": "luciana",
    "estado": "sin_sesion",
    "nota": "Aviso de Smartick: sesión no realizada.",
    "msg": 47357
+  },
+  {
+   "fecha": "2026-11-29",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "10:30",
+   "fin": "11:08",
+   "minutos": 38,
+   "velocidad": "Correcta",
+   "efectividad": 68,
+   "ejercicios": 25,
+   "temas": [
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 14,
+     "total": 22
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [
+    "Identificación de ángulos"
+   ],
+   "logros": [],
+   "nota": "",
+   "msg": 47362
   },
   {
    "fecha": "2026-11-29",
@@ -131,245 +274,6 @@
   },
   {
    "fecha": "2026-11-30",
-   "nina": "luciana",
-   "estado": "completa",
-   "rendimiento": "BUENO",
-   "inicio": "17:16",
-   "fin": "17:42",
-   "minutos": 26,
-   "velocidad": "Lenta",
-   "efectividad": 74,
-   "ejercicios": 43,
-   "temas": [
-    {
-     "tema": "Doble, mitad y conteo a saltos",
-     "ok": 0,
-     "total": 1
-    },
-    {
-     "tema": "Sumas y restas",
-     "ok": 0,
-     "total": 2
-    },
-    {
-     "tema": "Plano de coordenadas",
-     "ok": 14,
-     "total": 15
-    },
-    {
-     "tema": "Descomponer y completar sumas y restas",
-     "ok": 16,
-     "total": 23
-    },
-    {
-     "tema": "Problemas con apoyo visual",
-     "ok": 2,
-     "total": 2
-    }
-   ],
-   "tutoriales": [],
-   "logros": [
-    "Diploma de Bienvenida"
-   ],
-   "nota": "",
-   "msg": 47413
-  },
-  {
-   "fecha": "2026-12-01",
-   "nina": "luciana",
-   "estado": "completa",
-   "rendimiento": "MEJORABLE",
-   "inicio": "19:04",
-   "fin": "19:25",
-   "minutos": 21,
-   "velocidad": "Lenta",
-   "efectividad": 60,
-   "ejercicios": 57,
-   "temas": [
-    {
-     "tema": "Conversión de medidas",
-     "ok": 23,
-     "total": 33
-    },
-    {
-     "tema": "Plano de coordenadas",
-     "ok": 1,
-     "total": 1
-    },
-    {
-     "tema": "Descomponer y completar sumas y restas",
-     "ok": 6,
-     "total": 16
-    },
-    {
-     "tema": "Doble, mitad y conteo a saltos",
-     "ok": 0,
-     "total": 1
-    },
-    {
-     "tema": "Problemas con apoyo visual",
-     "ok": 4,
-     "total": 6
-    }
-   ],
-   "tutoriales": [],
-   "logros": [],
-   "nota": "",
-   "msg": null,
-   "gmail": "1a2345b804425b43"
-  },
-  {
-   "fecha": "2026-12-02",
-   "nina": "luciana",
-   "estado": "sin_reporte",
-   "nota": "",
-   "msg": null
-  },
-  {
-   "fecha": "2026-11-26",
-   "nina": "antonella",
-   "estado": "incompleta",
-   "rendimiento": "",
-   "inicio": "4:53",
-   "fin": "",
-   "minutos": null,
-   "velocidad": "Lenta",
-   "efectividad": 38,
-   "ejercicios": 16,
-   "temas": [
-    {
-     "tema": "Jerarquía de las operaciones",
-     "ok": 0,
-     "total": 2
-    },
-    {
-     "tema": "Tablas de multiplicar y dividir",
-     "ok": 2,
-     "total": 6
-    },
-    {
-     "tema": "Probabilidad",
-     "ok": 1,
-     "total": 3
-    },
-    {
-     "tema": "Doble, mitad y conteo a saltos",
-     "ok": 1,
-     "total": 1
-    },
-    {
-     "tema": "Figuras planas",
-     "ok": 0,
-     "total": 1
-    },
-    {
-     "tema": "Rectas y ángulos",
-     "ok": 1,
-     "total": 1
-    }
-   ],
-   "tutoriales": [],
-   "logros": [],
-   "nota": "Sesión no terminada. Smartick reporta 16 ejercicios, pero los temas suman 14.",
-   "msg": 47152
-  },
-  {
-   "fecha": "2026-11-27",
-   "nina": "antonella",
-   "estado": "sin_reporte",
-   "nota": "Smartick no mandó correo de sesión ni de aviso.",
-   "msg": null
-  },
-  {
-   "fecha": "2026-11-28",
-   "nina": "antonella",
-   "estado": "completa",
-   "rendimiento": "BUENO",
-   "inicio": "20:40",
-   "fin": "21:02",
-   "minutos": 22,
-   "velocidad": "Correcta",
-   "efectividad": 65,
-   "ejercicios": 40,
-   "temas": [
-    {
-     "tema": "Fracciones como números",
-     "ok": 0,
-     "total": 4
-    },
-    {
-     "tema": "Tablas de multiplicar y dividir",
-     "ok": 0,
-     "total": 2
-    },
-    {
-     "tema": "Rectas y ángulos",
-     "ok": 6,
-     "total": 11
-    },
-    {
-     "tema": "Plano de coordenadas",
-     "ok": 13,
-     "total": 15
-    },
-    {
-     "tema": "Pensamiento relacional",
-     "ok": 6,
-     "total": 7
-    },
-    {
-     "tema": "Medición, tiempo, volumen y masa",
-     "ok": 1,
-     "total": 1
-    }
-   ],
-   "tutoriales": [],
-   "logros": [],
-   "nota": "",
-   "msg": 47275
-  },
-  {
-   "fecha": "2026-11-29",
-   "nina": "antonella",
-   "estado": "completa",
-   "rendimiento": "BUENO",
-   "inicio": "10:30",
-   "fin": "11:08",
-   "minutos": 38,
-   "velocidad": "Correcta",
-   "efectividad": 68,
-   "ejercicios": 25,
-   "temas": [
-    {
-     "tema": "Rectas y ángulos",
-     "ok": 14,
-     "total": 22
-    },
-    {
-     "tema": "Probabilidad",
-     "ok": 1,
-     "total": 1
-    },
-    {
-     "tema": "Pensamiento relacional",
-     "ok": 1,
-     "total": 1
-    },
-    {
-     "tema": "Tablas de multiplicar y dividir",
-     "ok": 1,
-     "total": 1
-    }
-   ],
-   "tutoriales": [
-    "Identificación de ángulos"
-   ],
-   "logros": [],
-   "nota": "",
-   "msg": 47362
-  },
-  {
-   "fecha": "2026-11-30",
    "nina": "antonella",
    "estado": "completa",
    "rendimiento": "BUENO",
@@ -417,6 +321,51 @@
    "gmail": "1a22f41c41e2cfd0"
   },
   {
+   "fecha": "2026-11-30",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "17:16",
+   "fin": "17:42",
+   "minutos": 26,
+   "velocidad": "Lenta",
+   "efectividad": 74,
+   "ejercicios": 43,
+   "temas": [
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 1
+    },
+    {
+     "tema": "Sumas y restas",
+     "ok": 0,
+     "total": 2
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 14,
+     "total": 15
+    },
+    {
+     "tema": "Descomponer y completar sumas y restas",
+     "ok": 16,
+     "total": 23
+    },
+    {
+     "tema": "Problemas con apoyo visual",
+     "ok": 2,
+     "total": 2
+    }
+   ],
+   "tutoriales": [],
+   "logros": [
+    "Diploma de Bienvenida"
+   ],
+   "nota": "",
+   "msg": 47413
+  },
+  {
    "fecha": "2026-12-01",
    "nina": "antonella",
    "estado": "completa",
@@ -456,8 +405,59 @@
    "gmail": "1a234565ab1cef44"
   },
   {
+   "fecha": "2026-12-01",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "19:04",
+   "fin": "19:25",
+   "minutos": 21,
+   "velocidad": "Lenta",
+   "efectividad": 60,
+   "ejercicios": 57,
+   "temas": [
+    {
+     "tema": "Conversión de medidas",
+     "ok": 23,
+     "total": 33
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Descomponer y completar sumas y restas",
+     "ok": 6,
+     "total": 16
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 1
+    },
+    {
+     "tema": "Problemas con apoyo visual",
+     "ok": 4,
+     "total": 6
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a2345b804425b43"
+  },
+  {
    "fecha": "2026-12-02",
    "nina": "antonella",
+   "estado": "sin_reporte",
+   "nota": "",
+   "msg": null
+  },
+  {
+   "fecha": "2026-12-02",
+   "nina": "luciana",
    "estado": "sin_reporte",
    "nota": "",
    "msg": null
@@ -616,12 +616,27 @@
   {
    "fecha": "2026-12-06",
    "nina": "antonella",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "msg": null,
+   "gmail": "1a250d0f25191f9d"
+  },
+  {
+   "fecha": "2026-12-06",
+   "nina": "luciana",
+   "estado": "sin_reporte",
+   "msg": null,
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-07",
+   "nina": "antonella",
    "estado": "pendiente",
    "msg": null,
    "nota": ""
   },
   {
-   "fecha": "2026-12-06",
+   "fecha": "2026-12-07",
    "nina": "luciana",
    "estado": "pendiente",
    "msg": null,
@@ -646,6 +661,7 @@
   "1a247e886586ac9e",
   "1a24baaa828b48e0",
   "1a23ec1fd679890a",
-  "1a23d4b2503f8f6e"
+  "1a23d4b2503f8f6e",
+  "1a250d0f25191f9d"
  ]
 }
