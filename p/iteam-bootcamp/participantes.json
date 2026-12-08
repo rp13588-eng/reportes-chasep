@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30",
+ "actualizado": "2026-12-07",
  "participantes": [
   {
    "id": "75887",
@@ -141,19 +141,6 @@
    "sponsor": "29511",
    "pareja": false,
    "boletos_part": 1,
-   "pareja_nombre": false,
-   "anfitrion": false
-  },
-  {
-   "id": "92318",
-   "nombre": "Jose Antonio Terrazas",
-   "titular": null,
-   "sub": "DAMARO",
-   "nivel": "DJ",
-   "tipo": "DJ",
-   "sponsor": "76816",
-   "pareja": false,
-   "boletos_part": 0,
    "pareja_nombre": false,
    "anfitrion": false
   },
