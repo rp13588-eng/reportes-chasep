@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-07 21:41",
- "corte": "2026-12-07",
+ "generado": "2026-12-08 21:42",
+ "corte": "2026-12-08",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -631,16 +631,60 @@
   {
    "fecha": "2026-12-07",
    "nina": "antonella",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "msg": null,
+   "gmail": "1a255f7358f8aee3"
+  },
+  {
+   "fecha": "2026-12-07",
+   "nina": "luciana",
+   "estado": "sin_reporte",
+   "msg": null,
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-08",
+   "nina": "antonella",
    "estado": "pendiente",
    "msg": null,
    "nota": ""
   },
   {
-   "fecha": "2026-12-07",
+   "fecha": "2026-12-08",
    "nina": "luciana",
-   "estado": "pendiente",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "18:57",
+   "fin": "19:21",
+   "minutos": 24,
+   "velocidad": "Lenta",
+   "efectividad": 55,
+   "ejercicios": 20,
+   "temas": [
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 0,
+     "total": 7
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 10,
+     "total": 11
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 1,
+     "total": 2
+    }
+   ],
+   "tutoriales": [
+    "Suma con objetos"
+   ],
+   "logros": [],
+   "nota": "",
    "msg": null,
-   "nota": ""
+   "gmail": "1a25863eabe312ec"
   }
  ],
  "procesados_gmail": [
@@ -662,6 +706,8 @@
   "1a24baaa828b48e0",
   "1a23ec1fd679890a",
   "1a23d4b2503f8f6e",
-  "1a250d0f25191f9d"
+  "1a250d0f25191f9d",
+  "1a255f7358f8aee3",
+  "1a25863eabe312ec"
  ]
 }
