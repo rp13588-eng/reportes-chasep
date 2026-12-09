@@ -208,7 +208,7 @@ def _pct_linea(a, b):
 def linea_redes(salida):
     """Las tres redes del corte (campo `pr`), año a la fecha contra el año anterior.
     -> (redes {nombre: {actual, anterior, variacion_pct}}, línea para el indicador y el pie de la tarjeta, aviso).
-    Si CHASEP + MEJAB no da CHASEP Global (compras sin red), no hay línea y el aviso dice cuánto falta."""
+    Si las redes no suman CHASEP Global (compras sin red), no hay línea y el aviso dice cuánto falta."""
     t = {n: [0.0, 0.0] for n in REDES}
     for d in salida:
         for n in ("CHASEP Global", d["pr"]):
@@ -218,8 +218,8 @@ def linea_redes(salida):
              for n, (a, b) in t.items()}
     falta = [t["CHASEP Global"][k] - t["CHASEP"][k] - t["MEJAB"][k] for k in (0, 1)]
     if max(abs(x) for x in falta) > 1:
-        return redes, None, (f"CHASEP + MEJAB no da CHASEP Global: hay ${falta[0]:,.0f} de este año y ${falta[1]:,.0f} "
-                             "del año anterior sin red (CHASEP o MEJAB).")
+        return redes, None, (f"Las redes no suman CHASEP Global: hay ${falta[0]:,.0f} de este año y ${falta[1]:,.0f} "
+                             "del año anterior sin red (ni CHASEP ni MEJAB).")
     return redes, " · ".join(f"{n}: ${round(t[n][0]):,} ({_pct_linea(*t[n])})" for n in REDES), None
 
 

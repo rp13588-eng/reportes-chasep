@@ -34,7 +34,7 @@ class LineaRedes(unittest.TestCase):
         redes, linea, aviso = build.linea_redes([fila("CHASEP", 100, 200), fila("MEJAB", 50, 50),
                                                  fila("SIN CLASIFICAR", 30, 0)])
         self.assertIsNone(linea)
-        self.assertIn("CHASEP + MEJAB no da CHASEP Global", aviso)
+        self.assertIn("Las redes no suman CHASEP Global", aviso)
         self.assertIn("$30", aviso)
         self.assertEqual(redes["CHASEP Global"]["actual"], 180)
 

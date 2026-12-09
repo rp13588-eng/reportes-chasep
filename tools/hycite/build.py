@@ -165,7 +165,7 @@ def linea_redes(d):
                   sum(by[i]['a'][k] for i in ids for k in range(last + 1))) for n, ids in REDES}
     for k in (0, 1):   # CHASEP + MEJAB = CHASEP Global
         if abs(cifras['CHASEP'][k] + cifras['MEJAB'][k] - cifras['CHASEP Global'][k]) > 1:
-            raise ValueError('CHASEP + MEJAB no da CHASEP Global')
+            raise ValueError('Las redes no suman CHASEP Global')
     partes = []
     for n, _ in REDES:
         b, a = cifras[n]
