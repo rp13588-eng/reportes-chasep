@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(AQUI, ".."))
 import build  # noqa: E402
 
 SEMANAL = os.path.join(AQUI, "fixtures", "portal-semanal-2026-12-07.json")
+CIERRE = os.path.join(AQUI, "fixtures", "portal-cierre-2026-12-01.json")
 
 
 def fila(pr, a, b):
@@ -21,6 +22,13 @@ class LineaRedes(unittest.TestCase):
         self.assertIsNone(aviso)
         self.assertEqual(redes["CHASEP Global"], {"actual": 3950.8, "anterior": 3900.4, "variacion_pct": 1.3})
         self.assertEqual(redes["MEJAB"]["variacion_pct"], 5.6)
+
+    def test_lo_grande_lleva_el_periodo(self):
+        filas = [fila("CHASEP", 100, 200), fila("MEJAB", 50, 50)]
+        self.assertEqual(build.linea_redes(filas, "al 7 dic")[1],
+                         "CHASEP Global al 7 dic: $150 (-40.0%) · CHASEP: $100 (-50.0%) · MEJAB: $50 (0.0%)")
+        self.assertEqual(build.linea_redes(filas, "ene-nov")[1],
+                         "CHASEP Global ene-nov: $150 (-40.0%) · CHASEP: $100 (-50.0%) · MEJAB: $50 (0.0%)")
 
     def test_caida_lleva_guion_normal(self):
         _, linea, _ = build.linea_redes([fila("CHASEP", 100, 200), fila("MEJAB", 50, 50)])
@@ -51,14 +59,22 @@ class EnElCorte(unittest.TestCase):
 
     def test_el_resumen_del_corte_trae_la_linea(self):
         self.assertRegex(self.res["linea_redes"],
-                         r"^CHASEP Global: \$[\d,]+ \([+-]?\d+\.\d%\) · CHASEP: \$[\d,]+ \([+-]?\d+\.\d%\) · MEJAB: \$[\d,]+ \([+-]?\d+\.\d%\)$")
+                         r"^CHASEP Global al 7 dic: \$[\d,]+ \([+-]?\d+\.\d%\) · CHASEP: \$[\d,]+ \([+-]?\d+\.\d%\) · MEJAB: \$[\d,]+ \([+-]?\d+\.\d%\)$")
+
+    def test_el_cierre_de_mes_dice_de_que_meses_es(self):
+        P = json.load(open(CIERRE, encoding="utf-8"))
+        res = build.armar_portal(P, "2026-11", "2026-12-01")[2]
+        self.assertRegex(res["linea_redes"], r"^CHASEP Global ene-nov: \$[\d,]+ \([+-]?\d+\.\d%\) · CHASEP: ")
+        r = res["redes"]
+        for k in ("actual", "anterior"):
+            self.assertAlmostEqual(r["CHASEP"][k] + r["MEJAB"][k], r["CHASEP Global"][k], places=1)
 
     def test_global_es_el_total_del_corte(self):
         g = self.res["redes"]["CHASEP Global"]
         self.assertEqual(g["actual"], self.res["total_actual"])
         self.assertEqual(g["anterior"], self.res["total_anterior"])
         self.assertEqual(g["variacion_pct"], self.res["variacion_pct"])
-        self.assertIn(f"CHASEP Global: ${round(self.res['total_actual']):,} ", self.res["linea_redes"])
+        self.assertIn(f"CHASEP Global al 7 dic: ${round(self.res['total_actual']):,} ", self.res["linea_redes"])
 
     def test_chasep_mas_mejab_es_global(self):
         r = self.res["redes"]

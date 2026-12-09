@@ -205,8 +205,9 @@ def _pct_linea(a, b):
     return ("+" if r > 0 else "-" if r < 0 else "") + f"{abs(r):.1f}%"
 
 
-def linea_redes(salida):
-    """Las tres redes del corte (campo `pr`), año a la fecha contra el año anterior.
+def linea_redes(salida, etiqueta=""):
+    """Las tres redes del corte (campo `pr`), año a la fecha contra el año anterior. `etiqueta` es el periodo que
+    va junto a lo grande ("al 7 dic" en un corte semanal, "ene-nov" en un cierre de mes).
     -> (redes {nombre: {actual, anterior, variacion_pct}}, línea para el indicador y el pie de la tarjeta, aviso).
     Si las redes no suman CHASEP Global (compras sin red), no hay línea y el aviso dice cuánto falta."""
     t = {n: [0.0, 0.0] for n in REDES}
@@ -220,7 +221,8 @@ def linea_redes(salida):
     if max(abs(x) for x in falta) > 1:
         return redes, None, (f"Las redes no suman CHASEP Global: hay ${falta[0]:,.0f} de este año y ${falta[1]:,.0f} "
                              "del año anterior sin red (ni CHASEP ni MEJAB).")
-    return redes, " · ".join(f"{n}: ${round(t[n][0]):,} ({_pct_linea(*t[n])})" for n in REDES), None
+    nombre = lambda n: f"{n} {etiqueta}" if etiqueta and n == REDES[0] else n
+    return redes, " · ".join(f"{nombre(n)}: ${round(t[n][0]):,} ({_pct_linea(*t[n])})" for n in REDES), None
 
 
 def periodo_portal(P):
@@ -313,7 +315,7 @@ def armar_portal(P, pid, fecha):
            "solo_mercancia": [round(sum(d["am"] for d in salida), 2), round(sum(d["bm"] for d in salida), 2)],
            "por_premier": resumen_premier(salida), "sin_clasificar": sin, "premier_sin_resolver": sin_pr,
            "avisos": avisos, "archivo": f"data/compras/{pid}.json"}
-    res["redes"], res["linea_redes"], aviso = linea_redes(salida)
+    res["redes"], res["linea_redes"], aviso = linea_redes(salida, tramo if cierre else f"al {dia} {MESES[m-1]}")
     if aviso:
         avisos.append(aviso)
     return data, label, res

@@ -166,12 +166,12 @@ def linea_redes(d):
     for k in (0, 1):   # CHASEP + MEJAB = CHASEP Global
         if abs(cifras['CHASEP'][k] + cifras['MEJAB'][k] - cifras['CHASEP Global'][k]) > 1:
             raise ValueError('Las redes no suman CHASEP Global')
+    tramo = 'ene' if last == 0 else f"ene-{MESES[last][:3]}"     # va junto a lo grande: "CHASEP Global ene-nov: $…"
     partes = []
     for n, _ in REDES:
         b, a = cifras[n]
-        partes.append(f"{n}: ${round(b):,} ({_pct_linea((b / a - 1) * 100) if a else '—'})")
-    periodo = ('ene' if last == 0 else f"ene–{MESES[last][:3]}") + f" {d['year']} vs {d['year'] - 1}"
-    return {'linea': ' · '.join(partes), 'periodo': periodo, 'cifras': cifras}
+        partes.append(f"{n + ' ' + tramo if n == REDES[0][0] else n}: ${round(b):,} ({_pct_linea((b / a - 1) * 100) if a else '—'})")
+    return {'linea': ' · '.join(partes), 'periodo': f"{tramo} {d['year']} vs {d['year'] - 1}", 'cifras': cifras}
 
 def texto_resumen(d):
     """El texto del resumen (va en la tarjeta de la app). Redes con el mismo nombre que la página y el PDF."""
@@ -216,7 +216,7 @@ def linea():
         sys.exit(f'ERROR: no hay línea de redes: {e}')
 
 def periodo():
-    """Imprime de qué meses es la línea de las tres redes (ej. "ene–nov 2026 vs 2025")."""
+    """Imprime de qué meses es la línea de las tres redes (ej. "ene-nov 2026 vs 2025")."""
     try:
         print(linea_redes(load())['periodo'])
     except ValueError as e:

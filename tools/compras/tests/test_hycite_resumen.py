@@ -33,15 +33,15 @@ class LineaRedes(unittest.TestCase):
     def test_tres_redes_con_dolares_enteros_y_variacion_contra_el_anio_anterior(self):
         r = build.linea_redes(CERRADO)
         # Global: 900.2+2100+500+450.6 = 3950.8 vs 1000.4+2000+400+500 = 3900.4 → +1.3 %
-        self.assertEqual(r['linea'], 'CHASEP Global: $3,951 (+1.3%) · CHASEP: $3,000 (-0.0%) · MEJAB: $951 (+5.6%)'
+        self.assertEqual(r['linea'], 'CHASEP Global ene-feb: $3,951 (+1.3%) · CHASEP: $3,000 (-0.0%) · MEJAB: $951 (+5.6%)'
                          .replace('(-0.0%)', '(0.0%)'))
 
     def test_dice_de_que_meses_es(self):
-        self.assertEqual(build.linea_redes(CERRADO)['periodo'], 'ene–feb 2026 vs 2025')
+        self.assertEqual(build.linea_redes(CERRADO)['periodo'], 'ene-feb 2026 vs 2025')
 
     def test_con_el_mes_abierto_solo_cuenta_los_meses_cerrados(self):
         r = build.linea_redes(ABIERTO)
-        self.assertEqual(r['periodo'], 'ene–feb 2026 vs 2025')
+        self.assertEqual(r['periodo'], 'ene-feb 2026 vs 2025')
         self.assertEqual(r['linea'], build.linea_redes(CERRADO)['linea'])
 
     def test_chasep_mas_mejab_es_global(self):
@@ -59,6 +59,11 @@ class LineaRedes(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.linea_redes(datos(0, 10, '2026-01-10'))
 
+    def test_con_solo_enero_cerrado_no_dice_ene_ene(self):
+        r = build.linea_redes(datos(0, 1, '2026-02-01'))
+        self.assertEqual(r['periodo'], 'ene 2026 vs 2025')
+        self.assertTrue(r['linea'].startswith('CHASEP Global ene: $'))
+
     def test_caida_lleva_guion_normal(self):
         d = datos(1, 1, '2026-03-01')
         d['T'][0]['b'] = [100.0, 100.0] + [0] * 10
@@ -66,7 +71,7 @@ class LineaRedes(unittest.TestCase):
 
     def test_con_el_archivo_real_sale_una_linea_con_las_tres_redes(self):
         r = build.linea_redes(build.load())
-        self.assertRegex(r['linea'], r'^CHASEP Global: \$[\d,]+ \([+-]?\d+\.\d%\) · CHASEP: \$[\d,]+ \([+-]?\d+\.\d%\) · MEJAB: \$[\d,]+ \([+-]?\d+\.\d%\)$')
+        self.assertRegex(r['linea'], r'^CHASEP Global ene(-[a-z]{3})?: \$[\d,]+ \([+-]?\d+\.\d%\) · CHASEP: \$[\d,]+ \([+-]?\d+\.\d%\) · MEJAB: \$[\d,]+ \([+-]?\d+\.\d%\)$')
 
 
 class Resumen(unittest.TestCase):
