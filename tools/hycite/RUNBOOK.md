@@ -30,6 +30,10 @@ Archivos en el Project (carpeta claude/hycite/): data.json, build.py, template.h
 - `build.py pages` y `build.py render` meten dentro del HTML la base común `assets/compras/core.js` (filtros, redes,
   variación, link de la vista y vistas guardadas): hay que correrlos dentro del repo. La página abre sin internet.
 - El link de la página lleva la vista (`#…`): año, filas, periodo y orden. "Copiar link" lo da.
+- `build.py summary` es el resumen de texto de la tarjeta (mismos nombres de red). `build.py linea` imprime solo la
+  línea de las tres redes que va en el indicador y en el pie ("CHASEP Global: $… (±x%) · CHASEP: … · MEJAB: …":
+  meses cerrados del año contra los mismos del año anterior) y `build.py periodo` dice de qué meses es. Si las filas
+  13588 y 29365 no vienen, `linea` termina con ERROR y la tarjeta sale sin esa línea.
 
 ## Reglas de cálculo
 - Crecimiento sobre meses cerrados; el mes en curso se compara con su cierre proyectado
