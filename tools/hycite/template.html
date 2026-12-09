@@ -62,6 +62,9 @@ main{display:flex;flex-direction:column;gap:16px;padding-block:16px 48px}
 .btn{font:600 13px var(--body);border:0;background:var(--chip);color:var(--ink);border-radius:12px;padding:8px 13px;cursor:pointer}
 .btn:hover{background:var(--line)}
 .btn.on{background:var(--ink);color:#fff}
+.ms-quitar{border:1.5px solid var(--brand);background:var(--surface);color:var(--brand);font:600 13px var(--body);border-radius:12px;padding:6.5px 13px;white-space:nowrap;cursor:pointer}
+.ms-quitar:hover{background:var(--sel)}
+.ms-quitar:disabled{border-color:var(--line);color:var(--ink2);background:var(--surface);cursor:default}
 .seg{display:inline-flex;background:var(--chip);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{font:600 13px var(--body);border:0;background:transparent;color:var(--ink2);border-radius:9px;padding:7px 12px;cursor:pointer}
 .seg button.on{background:var(--ink);color:#fff}
@@ -156,7 +159,7 @@ details li{margin:4px 0}
         <button class="btn" data-p="c">CHASEP</button>
         <button class="btn" data-p="m">MEJAB</button>
         <button class="btn" data-p="all">México completo</button>
-        <button class="btn" data-p="none">Limpiar</button>
+        <span id="quitarT"></span>
       </div>
     </div>
     <div>
@@ -342,6 +345,7 @@ function renderFilters(){
   document.getElementById('chips').innerHTML=(!list.length?'<span class="note">Sin territorios. Elige un atajo o toca filas en la tabla.</span>':list.length>8?`<span class="note">${list.length} territorios. Ajusta en la tabla.</span>`:
     list.map(t=>`<span class="chip">${tag(t)}<span>${nomT(t)}</span><button aria-label="Quitar ${t.n}" data-x="${t.id}">×</button></span>`).join(''))+
     (list.length<=8?avisos(missing):'');
+  document.getElementById('quitarT').innerHTML=Core.botonQuitarTodos('Territorios',list.length+missing.length);
   const rs=st.all?null:redDe([...sel]);const P={cm:'',c:'CHASEP',m:'MEJAB'};
   document.querySelectorAll('[data-p]').forEach(b=>{const p=b.dataset.p;b.classList.toggle('on',p==='all'?st.all:!!rs&&P[p]===rs.red)});
   document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===st.mode);b.disabled=ANN&&b.dataset.mode!=='ytd'});
@@ -508,7 +512,8 @@ document.addEventListener('scroll',hide,{passive:true});
 function render(){const R=range();const list=present();const c=calc(list,R);
   renderYears();renderFilters();renderKpis(list,R,c);renderSplit(list,R,c);renderPie(list,R);renderMonthly(list,R);renderCum(list,R);renderHist();renderTable(R);renderCtx();save();ponerLink()}
 document.getElementById('years').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){setYear(+b.dataset.y);render()}});
-document.getElementById('presets').addEventListener('click',e=>{const p=e.target.dataset?.p;if(!p)return;st.all=false;sel=p==='cm'?new Set(['13588','29365']):p==='c'?new Set(['13588']):p==='m'?new Set(['29365']):new Set();st.all=p==='all';render()});
+document.getElementById('presets').addEventListener('click',e=>{if(e.target.closest('.ms-quitar')){st.all=false;sel=new Set();render();return}
+  const p=e.target.dataset?.p;if(!p)return;st.all=false;sel=p==='cm'?new Set(['13588','29365']):p==='c'?new Set(['13588']):p==='m'?new Set(['29365']):new Set();st.all=p==='all';render()});
 document.getElementById('seg').addEventListener('click',e=>{const m=e.target.dataset?.mode;if(!m||e.target.disabled)return;st.mode=m;render()});
 document.getElementById('prow').addEventListener('change',e=>{const v=Math.max(0,Math.min(CUR,+e.target.value));if(e.target.id==='selM')st.m=v;if(e.target.id==='selS'){st.s=v;if(st.e<v)st.e=v}if(e.target.id==='selE'){st.e=v;if(st.s>v)st.s=v}render()});
 document.getElementById('chips').addEventListener('click',e=>{const x=e.target.dataset?.x;if(x){if(st.all){sel=new Set(T.map(t=>t.id));st.all=false}sel.delete(x);render()}});

@@ -125,7 +125,10 @@ main { display: flex; flex-direction: column; gap: 16px; padding-top: 18px; padd
 .ms-pop.right { left: auto; right: 0; }
 .ms-pop .ms-q { margin-bottom: 8px; }
 .ms-acts { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; font-size: 12px; color: var(--ink2); }
-.ms-acts button { border: 0; background: none; color: var(--brand); font: 600 12.5px var(--body); cursor: pointer; padding: 4px 2px; }
+.ms-quitar { border: 1.5px solid var(--brand); background: var(--panel); color: var(--brand); font: 600 12.5px var(--body); border-radius: 999px; padding: 6px 12px; min-height: 32px; white-space: nowrap; cursor: pointer; }
+.ms-quitar:hover { background: var(--sel); }
+.ms-quitar:disabled { border-color: var(--line); color: var(--ink2); background: var(--panel); cursor: default; }
+.semrow .ms-quitar { align-self: center; }
 .ms-list { max-height: 280px; overflow: auto; display: flex; flex-direction: column; }
 .filters .ms-opt { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
 .filters .ms-opt:hover { background: var(--hover); }
@@ -159,7 +162,7 @@ html.imprime thead th { position: static; }
    (el alto lo mide la página y lo pone en @page); si no, en hojas carta. */
 html.pdf-una-hoja body { width: 1280px; }
 html.pdf-vista .filters .btn, html.pdf-vista .compartir, html.pdf-vista .vistas, html.pdf-vista .ms-pop, html.pdf-vista .cardtools,
-html.pdf-vista .semcfg, html.pdf-vista #notaLink { display: none !important; }
+html.pdf-vista .semcfg, html.pdf-vista #notaLink, html.pdf-vista .ms-quitar { display: none !important; }
 html.pdf-vista .chip::after { content: none; }
 html.pdf-vista .panel, html.pdf-vista .kpi { box-shadow: none; }
 html.pdf-vista .card .chart-wrap { height: 300px; }
@@ -321,6 +324,7 @@ footer {
   .ms-btn { max-width: none; }
   .ms-pop { max-width: calc(100vw - 56px); }
   .filters .ms-opt { padding: 10px 8px; }
+  .ms-quitar { min-height: 40px; padding: 8px 14px; }
   .kpi { padding: 16px; border-radius: 20px; }
   .kpi .value { font-size: 22px; }
   .kpi.hero { padding: 20px; }
@@ -335,7 +339,7 @@ footer {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: letter landscape; margin: 8mm; }
   body { background: var(--bg); }
-  .filters .btn, .compartir, .vistas, #notaLink, .filters input[type=text]::placeholder, .ms-pop, .cardtools { display: none !important; }
+  .filters .btn, .compartir, .vistas, #notaLink, .filters input[type=text]::placeholder, .ms-pop, .cardtools, .ms-quitar { display: none !important; }
   .chip::after { content: none; }
   .panel, .kpi { break-inside: avoid; box-shadow: none; }
   .kpis { grid-template-columns: repeat(5, minmax(0,1fr)); }
@@ -565,7 +569,7 @@ footer {
 
 <footer id="footerNote">Fuente: corte de compras · CHASEP Enterprise · Territorio 13588</footer>
 
-<script src="assets/compras/core.js?v=20261208c"></script>
+<script src="assets/compras/core.js?v=20261208e"></script>
 <script>
 const REPO_BASE = '.';
 const Core = window.ComprasCore;
@@ -925,12 +929,13 @@ function buildMS() {
       <button type="button" class="ms-btn" id="b-${dim}" aria-haspopup="true" aria-expanded="false" aria-labelledby="l-${dim} b-${dim}"></button>
       <div class="ms-pop" hidden>
         <input type="text" class="ms-q" placeholder="Buscar…" aria-label="Buscar en ${el.dataset.label}">
-        <div class="ms-acts"><span class="ms-cnt"></span><button type="button" data-act="none">Quitar selección</button></div>
+        <div class="ms-acts"><span class="ms-cnt"></span>${Core.botonQuitarTodos(el.dataset.label, 0)}</div>
         <div class="ms-list" role="group" aria-labelledby="l-${dim}"></div>
       </div>`;
     const m = MS[dim] = {
       el, btn: el.querySelector('.ms-btn'), pop: el.querySelector('.ms-pop'), list: el.querySelector('.ms-list'),
-      q: el.querySelector('.ms-q'), cnt: el.querySelector('.ms-cnt'), label: el.dataset.label, todos: el.dataset.todos,
+      q: el.querySelector('.ms-q'), cnt: el.querySelector('.ms-cnt'), quitar: el.querySelector('.ms-quitar'),
+      label: el.dataset.label, todos: el.dataset.todos,
     };
     m.btn.addEventListener('click', () => (m.pop.hidden ? abrirMS(dim) : cerrarMS(dim)));
     m.q.addEventListener('input', () => filtrarListaMS(dim));
@@ -940,11 +945,12 @@ function buildMS() {
       refreshMS(dim);
       applyFilters();
     });
-    el.querySelector('[data-act=none]').addEventListener('click', () => {
-      FILTRO[dim] = [];
+    m.quitar.addEventListener('click', () => {
+      Object.assign(FILTRO, Core.quitarTodos(FILTRO, dim));
       podarFiltro();
       refreshMS();
       applyFilters();
+      (m.q.hidden ? m.btn : m.q).focus();   // el botón quedó apagado: el foco se queda en la lista para que Escape la cierre
     });
     el.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !m.pop.hidden) { cerrarMS(dim); m.btn.focus(); }
@@ -1006,6 +1012,7 @@ function refreshMS(enUso) {
     }
     m.btn.textContent = !sel.length ? m.todos : (sel.length === 1 ? textoDe(dim, sel[0]) : sel.length + ' · ' + Core.etiquetaGrupo(sel.map(v => textoDe(dim, v))));
     m.el.classList.toggle('on', sel.length > 0);
+    m.quitar.disabled = !Core.hayElegidos(FILTRO, dim);
   });
   renderChips();
 }
@@ -1212,7 +1219,7 @@ function renderAlertas(filtered) {
   document.getElementById('semRow').innerHTML = Core.COLORES_SEM.map(c =>
     `<button type="button" class="sem ${c}" data-sem="${c}" aria-pressed="${FILTRO.sem.includes(c)}" title="Ver solo los distribuidores en ${esc(SEM_TXT[c].toLowerCase())}">
        <span>${SEM_TXT[c]}<small>${esc(semRango(c))}</small></span><b>${cnt[c]}</b>
-     </button>`).join('');
+     </button>`).join('') + Core.botonQuitarTodos('Semáforo', FILTRO.sem.length);
   document.getElementById('semAzul').value = SEM.azul;
   document.getElementById('semRojo').value = SEM.rojo;
 
@@ -1297,6 +1304,13 @@ document.getElementById('fEstado').addEventListener('change', applyFilters);
 ['fVerPor', 'fGrupo', 'fRkNivel', 'fRkN', 'fRkPor'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
 document.getElementById('fContra').addEventListener('change', recargarPeriodo);
 document.getElementById('semRow').addEventListener('click', e => {
+  if (e.target.closest('.ms-quitar')) {
+    Object.assign(FILTRO, Core.quitarTodos(FILTRO, 'sem'));
+    applyFilters();
+    const primero = document.querySelector('#semRow .sem');   // el botón quedó apagado: el foco pasa al primer color
+    if (primero) primero.focus();
+    return;
+  }
   const b = e.target.closest('.sem');
   if (!b) return;
   const c = b.dataset.sem;

@@ -140,6 +140,21 @@ salida="$(/usr/bin/python3 -I tools/verificar/core_igual.py $([ "$NIVEL" = publi
 bloque "$salida"
 printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
 
+# 4 bis. "Quitar todos" en cada filtro de selección múltiple (Compras y Reporte HyCite)
+nota ""; nota "## 4 bis. Botón \"Quitar todos\" en los filtros de selección múltiple"
+if [ -n "${PY:-}" ]; then
+  salida="$("$PY" tools/verificar/quitar_todos.py listas "$URL" "$EVID" quitar-todos-compras 2>&1)"; rc=$?
+  bloque "Compras
+$salida"
+  [ $rc = 0 ] || ROJO=1
+  salida="$("$PY" tools/verificar/quitar_todos.py territorios "${URL}p/crecimiento-hycite/" "$EVID" quitar-todos-hycite 2>&1)"; rc=$?
+  bloque "Reporte HyCite
+$salida"
+  [ $rc = 0 ] || ROJO=1
+else
+  nota "FALLA · no hay Playwright para abrir la página. Corre: tools/verificar.sh preparar"; ROJO=1
+fi
+
 # 5. Cuadre de tres fuentes
 nota ""; nota "## 5. Cuadre CHASEP sin MEJAB: tablero vs portal vs HyCite"
 if curl -sf --max-time 40 -o "$EVID/portal-latest.json" "$PORTAL"; then
