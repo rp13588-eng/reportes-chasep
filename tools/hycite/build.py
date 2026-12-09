@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 P = lambda f: os.path.join(HERE, f)
 MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER']
 
-def load_all(): return json.load(open(P('data.json')))
+def load_all():
+    with open(P('data.json')) as f: return json.load(f)
 def save_all(A): open(P('data.json'), 'w').write(json.dumps(A, separators=(',', ':'), ensure_ascii=False))
 def load():
     A = load_all(); d = A['years'][str(A['current'])]; d['year'] = A['current']; return d
@@ -143,30 +144,84 @@ def _calc(d, L, s, e):
         res['g'] = (b / a - 1) * 100 if a else None
     return res
 
-def summary():
-    """Imprime el mensaje de WhatsApp para el grupo."""
-    d = load(); cur = d['cur']; opn = d['cutDay'] != 1; Y = d['year']
+REDES = [('CHASEP Global', ['13588', '29365']), ('CHASEP', ['13588']), ('MEJAB', ['29365'])]
+
+def _pct_linea(v):
+    r = round(v, 1)
+    return ('+' if r > 0 else '-' if r < 0 else '') + f"{abs(r):.1f}%"
+
+def linea_redes(d):
+    """La línea del indicador y del pie de la tarjeta: compras de los meses CERRADOS del año, por red, contra los
+    mismos meses del año anterior. Cifras tal cual de las filas 13588 y 29365; CHASEP Global es su suma.
+    → {'linea', 'periodo', 'cifras': {red: (año, año anterior)}}. ValueError si no se puede armar."""
+    last = d['cur'] - 1 if d['cutDay'] != 1 else d['cur']
+    if last < 0:
+        raise ValueError('todavía no hay ningún mes cerrado en el año')
+    by = {t['id']: t for t in d['T']}
+    falta = [i for i in ('13588', '29365') if i not in by]
+    if falta:
+        raise ValueError('el reporte no trae la fila ' + ' ni la '.join(falta))
+    cifras = {n: (sum(by[i]['b'][k] for i in ids for k in range(last + 1)),
+                  sum(by[i]['a'][k] for i in ids for k in range(last + 1))) for n, ids in REDES}
+    for k in (0, 1):   # CHASEP + MEJAB = CHASEP Global
+        if abs(cifras['CHASEP'][k] + cifras['MEJAB'][k] - cifras['CHASEP Global'][k]) > 1:
+            raise ValueError('CHASEP + MEJAB no da CHASEP Global')
+    partes = []
+    for n, _ in REDES:
+        b, a = cifras[n]
+        partes.append(f"{n}: ${round(b):,} ({_pct_linea((b / a - 1) * 100) if a else '—'})")
+    periodo = ('ene' if last == 0 else f"ene–{MESES[last][:3]}") + f" {d['year']} vs {d['year'] - 1}"
+    return {'linea': ' · '.join(partes), 'periodo': periodo, 'cifras': cifras}
+
+def texto_resumen(d):
+    """El texto del resumen (va en la tarjeta de la app). Redes con el mismo nombre que la página y el PDF."""
+    cur = d['cur']; opn = d['cutDay'] != 1; Y = d['year']
     fp = lambda v: '—' if v is None else ('+' if v > 0 else '−' if v < 0 else '') + f"{abs(v):.1f}%"
     def fm(v):
         a = abs(v); return ('−' if v < 0 else '') + (f"US${a/1e6:.2f} M" if a >= 1e6 else f"US${a/1e3:.1f} K")
     by = {t['id']: t for t in d['T']}
-    groups = [('CHASEP 13588', ['13588']), ('MEJAB 29365', ['29365']), ('CHASEP + MEJAB', ['13588', '29365']), ('México', [t['id'] for t in d['T']])]
+    groups = [('CHASEP Global', 'Global', ['13588', '29365']), ('CHASEP (fila 13588)', 'CHASEP', ['13588']),
+              ('MEJAB (fila 29365)', 'MEJAB', ['29365']), ('México', 'México', [t['id'] for t in d['T']])]
     dd, mm, yy = d['cutDate'][8:10].lstrip('0'), MESES[int(d['cutDate'][5:7]) - 1], d['cutDate'][:4]
     lines = [f"📊 *Crecimiento de compras HyCite México* · corte {dd} {mm[:3]} {yy}", 'Compras en USD', '']
     last = cur - 1 if opn else cur
     lines.append(f"*Año a la fecha (ene–{MESES[cur][:3]}{', con ' + MESES[cur] + ' proyectado' if opn else ''})*")
-    for name, ids in groups:
+    for name, _, ids in groups:
         L = [by[i] for i in ids if i in by]
         if L: lines.append(f"• {name}: {fp(_calc(d, L, 0, cur)['g'])}")
     if opn and last >= 0:
         lines += ['', f"*Meses cerrados (ene–{MESES[last][:3]})*",
-                  ' · '.join(f"{n.split(' ')[0] if n!='CHASEP + MEJAB' else 'Juntos'} {fp(_calc(d, [by[i] for i in ids if i in by], 0, last)['g'])}" for n, ids in groups)]
+                  ' · '.join(f"{corto} {fp(_calc(d, [by[i] for i in ids if i in by], 0, last)['g'])}" for _, corto, ids in groups)]
         r = _calc(d, [by[i] for i in ('13588', '29365') if i in by], cur, cur)
         if r.get('proj'):
-            lines += ['', f"*{MESES[cur].capitalize()} al día {d['cutDay']} (CHASEP + MEJAB)*",
+            lines += ['', f"*{MESES[cur].capitalize()} al día {d['cutDay']} (CHASEP Global)*",
                       f"{fm(r['cur26'])}, {round(r['cur26']/r['cur25']*100) if r['cur25'] else 0}% de {MESES[cur]} {Y-1} → cierre proyectado {fm(r['proj'])} ({fp((r['proj']/r['cur25']-1)*100 if r['cur25'] else None)})"]
+    try:
+        r = linea_redes(d)
+        lines += ['', f"*Compras {r['periodo']}*", r['linea']]
+    except ValueError:
+        pass
     lines += ['', 'Dashboard con filtros por año, mes y territorio:', PAGE_URL]
-    print('\n'.join(lines))
+    return '\n'.join(lines)
+
+def summary():
+    """Imprime el resumen de texto de la tarjeta."""
+    print(texto_resumen(load()))
+
+def linea():
+    """Imprime solo la línea de las tres redes (indicador y pie de la tarjeta). Sale con 1 si no se puede armar."""
+    try:
+        print(linea_redes(load())['linea'])
+    except ValueError as e:
+        sys.exit(f'ERROR: no hay línea de redes: {e}')
+
+def periodo():
+    """Imprime de qué meses es la línea de las tres redes (ej. "ene–nov 2026 vs 2025")."""
+    try:
+        print(linea_redes(load())['periodo'])
+    except ValueError as e:
+        sys.exit(f'ERROR: no hay línea de redes: {e}')
 
 if __name__ == '__main__':
-    {'apply': lambda: apply(sys.argv[2]), 'render': render, 'check': check, 'pages': pages, 'summary': summary}[sys.argv[1]]()
+    {'apply': lambda: apply(sys.argv[2]), 'render': render, 'check': check, 'pages': pages, 'summary': summary,
+     'linea': linea, 'periodo': periodo}[sys.argv[1]]()

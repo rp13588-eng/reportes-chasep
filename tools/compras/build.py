@@ -197,6 +197,32 @@ def resumen_premier(salida):
     return {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in sorted(r.items())}
 
 
+REDES = ("CHASEP Global", "CHASEP", "MEJAB")
+def _pct_linea(a, b):
+    if not b:
+        return "—"
+    r = round((a / b - 1) * 100, 1)
+    return ("+" if r > 0 else "-" if r < 0 else "") + f"{abs(r):.1f}%"
+
+
+def linea_redes(salida):
+    """Las tres redes del corte (campo `pr`), año a la fecha contra el año anterior.
+    -> (redes {nombre: {actual, anterior, variacion_pct}}, línea para el indicador y el pie de la tarjeta, aviso).
+    Si CHASEP + MEJAB no da CHASEP Global (compras sin red), no hay línea y el aviso dice cuánto falta."""
+    t = {n: [0.0, 0.0] for n in REDES}
+    for d in salida:
+        for n in ("CHASEP Global", d["pr"]):
+            if n in t:
+                t[n][0] += d["a"]; t[n][1] += d["b"]
+    redes = {n: {"actual": round(a, 2), "anterior": round(b, 2), "variacion_pct": round((a / b - 1) * 100, 1) if b else None}
+             for n, (a, b) in t.items()}
+    falta = [t["CHASEP Global"][k] - t["CHASEP"][k] - t["MEJAB"][k] for k in (0, 1)]
+    if max(abs(x) for x in falta) > 1:
+        return redes, None, (f"CHASEP + MEJAB no da CHASEP Global: hay ${falta[0]:,.0f} de este año y ${falta[1]:,.0f} "
+                             "del año anterior sin red (CHASEP o MEJAB).")
+    return redes, " · ".join(f"{n}: ${round(t[n][0]):,} ({_pct_linea(*t[n])})" for n in REDES), None
+
+
 def periodo_portal(P):
     """-> (año, mes, cierre, día). El cierre de mes trae compras.YTD.periodo = AAAAMM; el corte semanal trae
     "CURRENT" y su mes es el de fecha_corte (el portal compara contra el mismo tramo, al mismo día, del año anterior)."""
@@ -287,6 +313,9 @@ def armar_portal(P, pid, fecha):
            "solo_mercancia": [round(sum(d["am"] for d in salida), 2), round(sum(d["bm"] for d in salida), 2)],
            "por_premier": resumen_premier(salida), "sin_clasificar": sin, "premier_sin_resolver": sin_pr,
            "avisos": avisos, "archivo": f"data/compras/{pid}.json"}
+    res["redes"], res["linea_redes"], aviso = linea_redes(salida)
+    if aviso:
+        avisos.append(aviso)
     return data, label, res
 
 
