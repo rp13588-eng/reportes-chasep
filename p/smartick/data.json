@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-10 21:42",
- "corte": "2026-12-10",
+ "generado": "2026-12-11 21:37",
+ "corte": "2026-12-11",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -705,12 +705,27 @@
   {
    "fecha": "2026-12-10",
    "nina": "antonella",
-   "estado": "pendiente",
+   "estado": "sin_reporte",
    "msg": null,
    "nota": ""
   },
   {
    "fecha": "2026-12-10",
+   "nina": "luciana",
+   "estado": "sin_sesion",
+   "msg": null,
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "gmail": "1a2656a4230f5fe2"
+  },
+  {
+   "fecha": "2026-12-11",
+   "nina": "antonella",
+   "estado": "pendiente",
+   "msg": null,
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-11",
    "nina": "luciana",
    "estado": "pendiente",
    "msg": null,
@@ -740,6 +755,7 @@
   "1a255f7358f8aee3",
   "1a25863eabe312ec",
   "1a25b1d8fc83ebad",
-  "1a26043eb199a475"
+  "1a26043eb199a475",
+  "1a2656a4230f5fe2"
  ]
 }
