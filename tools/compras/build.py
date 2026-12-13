@@ -79,7 +79,9 @@ MESES_L = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOS
 
 # ---------------------------------------------------------------- estructura del portal (hycite-reportes)
 RAIZ_CHASEP, RAIZ_MEJAB = "13588", "29365"
-PORTAL_URL = "https://raw.githubusercontent.com/rp13588-eng/hycite-reportes/main/data/latest.json"
+# Copia de Cloudflare de hycite-reportes (se actualiza sola desde GitHub). raw.githubusercontent deja de servir
+# cuando el repo se vuelve privado.
+PORTAL_URL = "https://hycite-reportes.chasep13588.workers.dev/data/latest.json"
 
 
 def cargar_portal(ruta):
