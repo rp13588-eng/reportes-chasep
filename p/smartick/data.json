@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-12 21:37",
- "corte": "2026-12-12",
+ "generado": "2026-12-13 21:40",
+ "corte": "2026-12-13",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -733,18 +733,113 @@
    "gmail": "1a26a90be604fcce"
   },
   {
-   "estado": "pendiente",
    "fecha": "2026-12-12",
-   "msg": null,
    "nina": "antonella",
-   "nota": ""
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "20:32",
+   "fin": "21:49",
+   "minutos": 77,
+   "velocidad": "Lenta",
+   "efectividad": 71,
+   "ejercicios": 22,
+   "temas": [
+    {
+     "tema": "Mentalidad de crecimiento",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 8,
+     "total": 10
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 2,
+     "total": 2
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 3,
+     "total": 5
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 1,
+     "total": 2
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Incluyó una actividad de Mentalidad de crecimiento. Smartick reporta 71% de efectividad; los temas dan 16/22 (73%).",
+   "msg": null,
+   "gmail": "1a26d857cd142575"
   },
   {
-   "estado": "pendiente",
+   "estado": "sin_reporte",
    "fecha": "2026-12-12",
    "msg": null,
    "nina": "luciana",
    "nota": ""
+  },
+  {
+   "fecha": "2026-12-13",
+   "nina": "antonella",
+   "estado": "pendiente",
+   "msg": null,
+   "nota": ""
+  },
+  {
+   "fecha": "2026-12-13",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "09:18",
+   "fin": "09:47",
+   "minutos": 29,
+   "velocidad": "Correcta",
+   "efectividad": 50,
+   "ejercicios": 32,
+   "temas": [
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 3,
+     "total": 3
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 10,
+     "total": 22
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 0,
+     "total": 4
+    },
+    {
+     "tema": "Descomponer y completar sumas y restas",
+     "ok": 2,
+     "total": 2
+    }
+   ],
+   "tutoriales": [
+    "Suma sin objetos"
+   ],
+   "logros": [],
+   "nota": "Smartick reporta 32 ejercicios, pero los temas suman 31.",
+   "msg": null,
+   "gmail": "1a2701695ccf9981"
   }
  ],
  "procesados_gmail": [
@@ -772,6 +867,8 @@
   "1a25b1d8fc83ebad",
   "1a26043eb199a475",
   "1a2656a4230f5fe2",
-  "1a26a90be604fcce"
+  "1a26a90be604fcce",
+  "1a26d857cd142575",
+  "1a2701695ccf9981"
  ]
 }
