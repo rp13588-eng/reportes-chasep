@@ -6,8 +6,11 @@
 #                                  + lo que la tarea manda en su tarjeta (PDF de captura.py y HTML sin internet)
 #                                  + la página del Reporte HyCite contra su archivo de datos
 #                                  + cuadre de CHASEP sin MEJAB: tablero vs portal vs HyCite
-#                                  + cuadre entre páginas: Compras, Reporte HyCite y CHASEP interno. Antes de publicar.
+#                                  + cuadre entre páginas: Compras, Reporte HyCite y CHASEP interno
+#                                  + copias de Cloudflare: lo mismo que github.io y con permiso de lectura. Antes de publicar.
 #   tools/verificar.sh publicado   Lo mismo que completo, pero contra el link publicado. Después de publicar.
+#                                  Para revisar la copia de Cloudflare completa:
+#                                  VERIFICAR_URL=https://reportes-chasep.chasep13588.workers.dev/ tools/verificar.sh publicado
 #   tools/verificar.sh preparar    Instala lo necesario para los PDF (Playwright y PyMuPDF) en pruebas/.venv.
 #
 # Evidencia (no se sube al repo): pruebas/evidencia/<fecha-hora>-<nivel>/resumen.md, PDF e imágenes.
@@ -17,7 +20,7 @@ cd "$(dirname "$0")/.." || exit 1
 RAIZ="$PWD"
 NIVEL="${1:-rapido}"
 PUBLICADO="${VERIFICAR_URL:-https://rp13588-eng.github.io/reportes-chasep/}"
-PORTAL="${VERIFICAR_PORTAL:-https://rp13588-eng.github.io/hycite-reportes/data/latest.json}"
+PORTAL="${VERIFICAR_PORTAL:-https://hycite-reportes.chasep13588.workers.dev/data/latest.json}"   # la copia que lee Compras
 PUERTO="${VERIFICAR_PUERTO:-8766}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
@@ -177,6 +180,13 @@ salida="$(/usr/bin/python3 -I tools/verificar/cuadre_pantallas.py --compras "$EV
 bloque "$salida"
 [ $rc = 0 ] || ROJO=1
 printf '%s' "$salida" | grep -q 'VERDE CON AVISOS' && AVISOS=1
+
+# 7. Copias de Cloudflare (siguen sirviendo cuando los repos sean privados; Compras ya lee los cortes de una)
+nota ""; nota "## 7. Copias de Cloudflare contra github.io"
+salida="$(/usr/bin/python3 -I tools/verificar/copias.py --espera "${VERIFICAR_ESPERA_COPIAS:-180}" 2>&1)"; rc=$?
+bloque "$salida"
+[ $rc = 0 ] || ROJO=1
+printf '%s' "$salida" | grep -q '^AVISO' && AVISOS=1
 
 nota ""; nota "## Resultado"
 if [ $ROJO = 1 ]; then nota "**ROJO — no publicar.**"

@@ -22,6 +22,14 @@ class SinRawGithub(unittest.TestCase):
         self.assertIn("const PORTAL_BASE = '" + COPIA_HYCITE + "data/';", html)
         self.assertNotIn("rp13588-eng.github.io/hycite-reportes/data", html)
 
+    def test_la_verificacion_cuadra_contra_la_misma_copia_que_lee_compras(self):
+        sh = open(os.path.join(build.ROOT, "tools", "verificar.sh"), encoding="utf-8").read()
+        self.assertIn('PORTAL="${VERIFICAR_PORTAL:-' + COPIA_HYCITE + 'data/latest.json}"', sh)
+
+    def test_la_verificacion_revisa_las_copias_de_cloudflare(self):
+        sh = open(os.path.join(build.ROOT, "tools", "verificar.sh"), encoding="utf-8").read()
+        self.assertIn("tools/verificar/copias.py", sh)
+
     def test_ninguna_herramienta_del_repo_baja_de_raw(self):
         r = subprocess.run(["git", "grep", "-lI", "raw.githubusercontent.com/rp13588-eng", "--", "tools", "p",
                             ":!tools/compras/tests/test_sin_raw_github.py"],
