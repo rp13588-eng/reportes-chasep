@@ -15,6 +15,13 @@ class SinRawGithub(unittest.TestCase):
         self.assertTrue(build.PORTAL_URL.startswith(COPIA_HYCITE), build.PORTAL_URL)
         self.assertTrue(build.PORTAL_URL.endswith("/data/latest.json"), build.PORTAL_URL)
 
+    def test_cortes_del_portal_salen_de_la_copia_de_cloudflare(self):
+        # La tarea del lunes (build.py) y la página de Compras (index.html) leen los cortes del portal de la misma copia.
+        self.assertEqual(build.PORTAL_BASE.rstrip("/"), COPIA_HYCITE + "data")
+        html = open(os.path.join(build.ROOT, "index.html"), encoding="utf-8").read()
+        self.assertIn("const PORTAL_BASE = '" + COPIA_HYCITE + "data/';", html)
+        self.assertNotIn("rp13588-eng.github.io/hycite-reportes/data", html)
+
     def test_ninguna_herramienta_del_repo_baja_de_raw(self):
         r = subprocess.run(["git", "grep", "-lI", "raw.githubusercontent.com/rp13588-eng", "--", "tools", "p",
                             ":!tools/compras/tests/test_sin_raw_github.py"],

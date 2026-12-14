@@ -329,7 +329,7 @@ def main_portal(ruta, pid, fecha):
     print(json.dumps({"ok": True, "fuente": "portal", **res}, ensure_ascii=False))
 
 
-PORTAL_BASE = "https://rp13588-eng.github.io/hycite-reportes/data"
+PORTAL_BASE = "https://hycite-reportes.chasep13588.workers.dev/data"  # copia de Cloudflare de hycite-reportes
 DIAS_SEMANAL, DIAS_CIERRE = 6, 31
 
 

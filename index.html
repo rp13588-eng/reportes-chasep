@@ -678,7 +678,7 @@ async function loadManifest() {
 // ------------------------------------------------------------------ estructura oficial (sucursal y nivel)
 // 1) data/compras/estructura.json = hoja DISTRUBUCIONES CHASEP & MEJAB (la exporta build.py --estructura).
 // 2) estructura del corte del portal (hycite-reportes): para las bajas que ya no están en la hoja.
-const PORTAL_BASE = 'https://rp13588-eng.github.io/hycite-reportes/data/';
+const PORTAL_BASE = 'https://hycite-reportes.chasep13588.workers.dev/data/';  // copia de Cloudflare (se actualiza sola desde GitHub; permite la lectura desde otras páginas)
 const PORTAL_URL = PORTAL_BASE + 'latest.json';
 let ESTRUCTURA = null;
 let PORTAL = null;

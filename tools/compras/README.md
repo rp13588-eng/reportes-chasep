@@ -47,7 +47,7 @@ python3 -I tools/compras/build.py --corte-portal            # hoy = fecha de CDM
 python3 -I tools/compras/build.py --corte-portal <base> --hoy 2026-12-14    # <base> = URL o carpeta con latest.json e historial/
 ```
 - Fuente: lo que ya publicó la tarea "CHASEP interno" (9:28) o el cierre de mes en
-  `https://rp13588-eng.github.io/hycite-reportes/data/` (`latest.json`, `historial/index.json`, `historial/<fecha>.json`).
+  `https://hycite-reportes.chasep13588.workers.dev/data/` (copia de Cloudflare de hycite-reportes) (`latest.json`, `historial/index.json`, `historial/<fecha>.json`).
   No abre el portal ni pide sesión: usa la misma entrada de Alejandro de la mañana.
 - Publica lo que falte en `data/compras/`: el corte semanal más reciente de esta semana (hoy y los 6 días anteriores;
   id = `AAAA-MM-DD` del corte) y los cierres de mes de los últimos 31 días (id = `AAAA-MM`, el mes que cierra).
