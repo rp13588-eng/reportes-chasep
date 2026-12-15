@@ -50,7 +50,7 @@ lines.append(f"⚠️ {res['alertas']} alertas" + (f" ({at.get('Morosidad total'
 if res['sin_clasificar']:
     lines.append('🔎 Sin clasificar en tu archivo de distribuciones: ' + ', '.join(f"{n.title()} ({i})" for i, n in res['sin_clasificar']))
 lines.append('')
-lines.append('👉 https://rp13588-eng.github.io/reportes-chasep/p/radiografia/')
+lines.append('👉 https://reportes-chasep.chasep13588.workers.dev/p/radiografia/')
 lines.append('Histórico en Sheets: https://docs.google.com/spreadsheets/d/1Ktd5ux1TyOiEmkCKDTWH90A8tkvhMVqK_X2Ib87m6I0/edit')
 outp = os.path.join(OUT, f'sheet_{corte}_{pnl}.json')
 json.dump(dict(corte=corte, pnl=pnl, estructura=est, alertas=rd('alertas.csv'), historico=hist, mensual=men,

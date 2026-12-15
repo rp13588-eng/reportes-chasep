@@ -495,7 +495,7 @@ function buildPDF(){const L=scopeL();const doc=new JSPDF({orientation:'p',unit:'
   const idx=MES.map((_,k)=>D.meses.indexOf(yy+'-'+String(k+1).padStart(2,'0')));const up=idx.filter(i=>i>=0&&i<=S.mes);
   const row=(n,G)=>{const X=G.filter(d=>up.some(j=>has(d,j)));const Yy=X.length?X:G;const a=aggR(Yy,m,up),b=X.length?aggPrev(X,m,up):aggR(Yy,m,up.map(i=>i-12).filter(i=>i>=0));return[n,...idx.map(i=>i<0?'-':pm(m,agg(G,m,i))),pm(m,a),pm(m,b),pv(vr(b,a))]};
   const G=Object.entries(groupBy(L,'sub'));tbl(['Subterritorio',...MES,'YTD '+yy,'YTD '+(yy-1),'Var'],[...G.map(([n,g])=>row(n,g)),row('Total',L)],[15],{fs:6.5,bold:r=>r==G.length})}
- const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();doc.setFontSize(7);doc.setTextColor(91,104,128);doc.text(T(`Radiografía CHASEP · ${title} · página ${i} de ${n}`),M,ph-16);doc.text('rp13588-eng.github.io/reportes-chasep/p/radiografia',pw-M,ph-16,{align:'right'})}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();doc.setFontSize(7);doc.setTextColor(91,104,128);doc.text(T(`Radiografía CHASEP · ${title} · página ${i} de ${n}`),M,ph-16);doc.text('reportes-chasep.chasep13588.workers.dev/p/radiografia',pw-M,ph-16,{align:'right'})}
  const fn=('Radiografia_'+title+'_'+D.meses[S.mes]+'_'+S.cmp).replace(/[^\wÁÉÍÓÚÑáéíóúñ-]+/g,'-').replace(/-+/g,'-')+'.pdf';
  return{blob:doc.output('blob'),fn}}
 async function sendPDF(share){const msg=$('#pfmsg');if(!PSEL.size){msg.textContent='Elige al menos una sección.';return}
