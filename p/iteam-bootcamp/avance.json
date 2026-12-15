@@ -1,54 +1,54 @@
 {
- "corte": "2026-12-07",
- "corte_texto": "7 dic 2026",
- "dias_restantes": 24,
- "ritmo_sub": 12131,
- "ritmo_pareja": 21836,
- "fuente": "Reporte de Operaciones CHASEP del 1 nov al 7 dic 2026 (acumulado, USD; compras = mercancía sin premiums). Compras de noviembre = cierre del portal Hycite; diciembre = acumulado menos noviembre.",
+ "corte": "2026-12-14",
+ "corte_texto": "14 dic 2026",
+ "dias_restantes": 17,
+ "ritmo_sub": 14426,
+ "ritmo_pareja": 25967,
+ "fuente": "Reporte de Operaciones CHASEP del 1 nov al 14 dic 2026 (acumulado, USD; compras = mercancía sin premiums). Compras de noviembre = cierre del portal Hycite; diciembre = acumulado menos noviembre.",
  "subterritorios": [
   {
    "sub": "FORZA",
    "meta": 40000,
    "compras_nov": 17348.06,
-   "compras_dic": 4494.98,
-   "ventas": 41205.55,
+   "compras_dic": 11720.32,
+   "ventas": 43915.83,
    "calificados": 0
   },
   {
    "sub": "DAMARO",
    "meta": 40000,
    "compras_nov": 23895.9,
-   "compras_dic": 5344.7,
-   "ventas": 83305.25,
+   "compras_dic": 14805.16,
+   "ventas": 112408.68,
    "calificados": 0
   },
   {
    "sub": "HENKEM",
    "meta": 40000,
    "compras_nov": 22609.11,
-   "compras_dic": 4296.96,
-   "ventas": 83054.33,
+   "compras_dic": 7445.35,
+   "ventas": 85471.44,
    "calificados": 0
   },
   {
    "sub": "ARLISSA",
    "meta": 25000,
    "compras_nov": 13658.12,
-   "compras_dic": 1890.49,
+   "compras_dic": 2272.8,
    "ventas": 15810.36,
    "calificados": 0
   }
  ],
  "top": {
   "dj": [
-   "92798",
    "82382",
+   "92798",
    "92817"
   ],
   "dist": [
    "73073",
-   "87488",
-   "72772"
+   "78368",
+   "87488"
   ],
   "sub": [
    "DAMARO",
@@ -62,8 +62,20 @@
    "nombre": "Mauro Daniel Perea Chavez",
    "sub": "HENKEM",
    "tipo": "Distribuidor",
-   "ventas": 24393.91,
-   "compras": 8204.83,
+   "ventas": 26098.78,
+   "compras": 8888.49,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "recluta",
+   "pareja": false
+  },
+  {
+   "id": "82382",
+   "nombre": "Mariela Mayte Parra Resendiz",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 23098.65,
+   "compras": 7588.46,
    "recluta": false,
    "estatus": "amarillo",
    "falta": "recluta",
@@ -82,15 +94,27 @@
    "pareja": false
   },
   {
-   "id": "82382",
-   "nombre": "Mariela Mayte Parra Resendiz",
+   "id": "78368",
+   "nombre": "Cesar Armando Maldonado",
    "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 16271.11,
-   "compras": 5489.65,
+   "tipo": "Distribuidor",
+   "ventas": 17906.0,
+   "compras": 5270.53,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "3,729 V · 1,010 C · recluta",
+   "falta": "2,094 V · 1,229 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "92817",
+   "nombre": "Aldo Barragan Blasco",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 16241.67,
+   "compras": 5970.75,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "3,758 V · 529 C · recluta",
    "pareja": false
   },
   {
@@ -106,52 +130,40 @@
    "pareja": false
   },
   {
-   "id": "90765",
-   "nombre": "Analaura Escalante Garciadiego",
-   "sub": "HENKEM",
-   "tipo": "DJ",
-   "ventas": 14357.53,
-   "compras": 4028.27,
-   "recluta": false,
-   "estatus": "amarillo",
-   "falta": "5,642 V · 2,472 C · recluta",
-   "pareja": false
-  },
-  {
    "id": "72772",
    "nombre": "Emmanuel Fabela & Fernanda Cervantes",
    "sub": "FORZA",
    "tipo": "Distribuidor",
-   "ventas": 14326.05,
-   "compras": 4488.42,
+   "ventas": 15724.93,
+   "compras": 5490.57,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "5,674 V · 2,012 C · recluta",
+   "falta": "4,275 V · 1,009 C · recluta",
    "pareja": false
   },
   {
-   "id": "92817",
-   "nombre": "Aldo Barragan Blasco",
-   "sub": "DAMARO",
+   "id": "90765",
+   "nombre": "Analaura Escalante Garciadiego",
+   "sub": "HENKEM",
    "tipo": "DJ",
-   "ventas": 14182.57,
-   "compras": 4772.7,
+   "ventas": 15069.77,
+   "compras": 4180.18,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "5,817 V · 1,727 C · recluta",
+   "falta": "4,930 V · 2,320 C · recluta",
    "pareja": false
   },
   {
-   "id": "78368",
-   "nombre": "Cesar Armando Maldonado",
+   "id": "81410",
+   "nombre": "Carlos Juarez & Fabiola Delgado",
    "sub": "DAMARO",
    "tipo": "Distribuidor",
-   "ventas": 11038.71,
-   "compras": 3496.94,
+   "ventas": 11602.46,
+   "compras": 3962.95,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "8,961 V · 3,003 C · recluta",
-   "pareja": false
+   "falta": "24,398 V · 8,037 C · recluta",
+   "pareja": true
   },
   {
    "id": "89974",
@@ -166,27 +178,39 @@
    "pareja": false
   },
   {
-   "id": "81410",
-   "nombre": "Carlos Juarez & Fabiola Delgado",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 8369.66,
-   "compras": 3149.96,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "27,630 V · 8,850 C · recluta",
-   "pareja": true
-  },
-  {
    "id": "87586",
    "nombre": "Maria Teresa Larios & Mario Gonzalez",
    "sub": "FORZA",
    "tipo": "Distribuidor",
-   "ventas": 8136.08,
-   "compras": 2670.84,
+   "ventas": 9447.48,
+   "compras": 3794.31,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "11,864 V · 3,829 C · recluta",
+   "falta": "10,553 V · 2,706 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "77948",
+   "nombre": "Andre Gutierrez Varela",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 8998.65,
+   "compras": 3290.3,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "11,001 V · 3,210 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "76816",
+   "nombre": "Miguel Angel Serrano",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 7483.79,
+   "compras": 2705.38,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "12,516 V · 3,795 C · recluta",
    "pareja": false
   },
   {
@@ -202,27 +226,15 @@
    "pareja": false
   },
   {
-   "id": "77948",
-   "nombre": "Andre Gutierrez Varela",
+   "id": "92954",
+   "nombre": "Karim Zavala Castro",
    "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 6812.91,
-   "compras": 2484.36,
+   "tipo": "DJ",
+   "ventas": 5955.24,
+   "compras": 2087.19,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "13,187 V · 4,016 C · recluta",
-   "pareja": false
-  },
-  {
-   "id": "76816",
-   "nombre": "Miguel Angel Serrano",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 5612.8,
-   "compras": 2079.2,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "14,387 V · 4,421 C · recluta",
+   "falta": "14,045 V · 4,413 C · recluta",
    "pareja": false
   },
   {
@@ -243,10 +255,22 @@
    "sub": "FORZA",
    "tipo": "Distribuidor",
    "ventas": 5314.96,
-   "compras": 1571.93,
+   "compras": 2091.63,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "14,685 V · 4,928 C · recluta",
+   "falta": "14,685 V · 4,408 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "29511",
+   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 4884.18,
+   "compras": 1636.92,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "15,116 V · 4,863 C · recluta",
    "pareja": false
   },
   {
@@ -286,18 +310,6 @@
    "pareja": false
   },
   {
-   "id": "92954",
-   "nombre": "Karim Zavala Castro",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 3988.07,
-   "compras": 1509.45,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "16,012 V · 4,991 C · recluta",
-   "pareja": false
-  },
-  {
    "id": "29522",
    "nombre": "Yerania Soto Barajas",
    "sub": "FORZA",
@@ -322,15 +334,15 @@
    "pareja": false
   },
   {
-   "id": "29511",
-   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
+   "id": "92768",
+   "nombre": "Frida Reus Muñoz",
    "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 2611.66,
-   "compras": 838.09,
+   "tipo": "DJ",
+   "ventas": 3556.35,
+   "compras": 1530.31,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "17,388 V · 5,662 C · recluta",
+   "falta": "16,444 V · 4,970 C · recluta",
    "pareja": false
   },
   {
@@ -358,18 +370,6 @@
    "pareja": false
   },
   {
-   "id": "92768",
-   "nombre": "Frida Reus Muñoz",
-   "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 1736.07,
-   "compras": 761.98,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "18,264 V · 5,738 C · recluta",
-   "pareja": false
-  },
-  {
    "id": "92832",
    "nombre": "Deysa Muñiz & Juan Monroy",
    "sub": "FORZA",
@@ -386,8 +386,8 @@
    "nombre": "Nicolle Velarde",
    "sub": "ARLISSA",
    "tipo": "DJ",
-   "ventas": 0.0,
-   "compras": 0.0,
+   "ventas": 0,
+   "compras": 0,
    "recluta": false,
    "estatus": "rojo",
    "falta": "20,000 V · 6,500 C · recluta",
