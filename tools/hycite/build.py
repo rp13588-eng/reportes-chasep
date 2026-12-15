@@ -117,7 +117,7 @@ def check():
     print('YTD 2026 oficial vs suma mensual (dif > $2):', bad or 'ninguna')
 
 MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
-PAGE_URL = 'https://rp13588-eng.github.io/reportes-chasep/p/crecimiento-hycite/'
+PAGE_URL = 'https://reportes-chasep.chasep13588.workers.dev/p/crecimiento-hycite/'
 
 def pages():
     """Escribe la versión GitHub Pages en ../../p/crecimiento-hycite/index.html"""
