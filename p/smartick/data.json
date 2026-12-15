@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-13 21:40",
- "corte": "2026-12-13",
+ "generado": "2026-12-14 21:35",
+ "corte": "2026-12-14",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -796,9 +796,26 @@
   {
    "fecha": "2026-12-13",
    "nina": "antonella",
-   "estado": "pendiente",
+   "estado": "incompleta",
+   "rendimiento": "",
+   "inicio": "12:51",
+   "fin": "",
+   "minutos": null,
+   "velocidad": "Lenta",
+   "efectividad": 25,
+   "ejercicios": 21,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 1,
+     "total": 4
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Sesión no terminada. Smartick reporta 21 ejercicios, pero los temas suman 4 (17 fueron de calentamiento, no evaluados).",
    "msg": null,
-   "nota": ""
+   "gmail": "1a274dd6d30e690c"
   },
   {
    "fecha": "2026-12-13",
@@ -840,6 +857,89 @@
    "nota": "Smartick reporta 32 ejercicios, pero los temas suman 31.",
    "msg": null,
    "gmail": "1a2701695ccf9981"
+  },
+  {
+   "fecha": "2026-12-14",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "17:07",
+   "fin": "17:28",
+   "minutos": 21,
+   "velocidad": "Correcta",
+   "efectividad": 78,
+   "ejercicios": 60,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 19,
+     "total": 26
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 23,
+     "total": 29
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 2,
+     "total": 2
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 2,
+     "total": 2
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Vio el ¿Sabías que...? «Abejas y distancia».",
+   "msg": null,
+   "gmail": "1a276e34fb3d4c6c"
+  },
+  {
+   "fecha": "2026-12-14",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "17:07",
+   "fin": "17:41",
+   "minutos": 34,
+   "velocidad": "Correcta",
+   "efectividad": 66,
+   "ejercicios": 45,
+   "temas": [
+    {
+     "tema": "Mentalidad de crecimiento",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 16,
+     "total": 20
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 12,
+     "total": 21
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 1,
+     "total": 3
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Incluyó una actividad de Mentalidad de crecimiento.",
+   "msg": null,
+   "gmail": "1a276eee45edd867"
   }
  ],
  "procesados_gmail": [
@@ -869,6 +969,9 @@
   "1a2656a4230f5fe2",
   "1a26a90be604fcce",
   "1a26d857cd142575",
-  "1a2701695ccf9981"
+  "1a2701695ccf9981",
+  "1a274dd6d30e690c",
+  "1a276e34fb3d4c6c",
+  "1a276eee45edd867"
  ]
 }
