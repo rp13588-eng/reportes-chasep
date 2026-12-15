@@ -108,7 +108,7 @@ table{{width:100%;border-collapse:collapse;margin:8px 0}}td{{padding:3px 0;borde
 p{{margin:4px 0}}.ach{{background:#fff7e6;border-radius:10px;padding:5px 8px;margin-top:4px}}.ft{{margin-top:14px;color:#6b6488;font-size:10px}}
 </style></head><body><div class='hd'><div class='lg'>∑</div><div><h1>Reporte Smartick · {fmt(corte)} {P(corte).year}</h1><div class='sub'>Antonella y Luciana · meta: sesión de lunes a viernes</div></div></div>
 <div class='g'>{''.join(card(k) for k in K)}</div>
-<div class='ft'>Fuente: correos diarios de Smartick. Dashboard interactivo: https://rp13588-eng.github.io/reportes-chasep/p/smartick/</div></body></html>"""
+<div class='ft'>Fuente: correos diarios de Smartick. Dashboard interactivo: https://reportes-chasep.chasep13588.workers.dev/p/smartick/</div></body></html>"""
 rep_path = OUT / f"Smartick_{corte}.html"
 rep_path.write_text(rep, encoding="utf-8")
 
