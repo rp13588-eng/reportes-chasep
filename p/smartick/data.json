@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-14 21:35",
- "corte": "2026-12-14",
+ "generado": "2026-12-15 21:35",
+ "corte": "2026-12-15",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -940,6 +940,57 @@
    "nota": "Incluyó una actividad de Mentalidad de crecimiento.",
    "msg": null,
    "gmail": "1a276eee45edd867"
+  },
+  {
+   "fecha": "2026-12-15",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "",
+   "inicio": "15:46",
+   "fin": "16:05",
+   "minutos": 19,
+   "velocidad": "—",
+   "efectividad": 67,
+   "ejercicios": 33,
+   "temas": [
+    {
+     "tema": "Razonamiento lógico",
+     "ok": 5,
+     "total": 10
+    },
+    {
+     "tema": "Actividades para estimular el talento matemático",
+     "ok": 4,
+     "total": 7
+    },
+    {
+     "tema": "Razonamiento espacio-temporal",
+     "ok": 3,
+     "total": 4
+    },
+    {
+     "tema": "Razonamiento numérico",
+     "ok": 6,
+     "total": 8
+    },
+    {
+     "tema": "Atención",
+     "ok": 4,
+     "total": 4
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Sesión especial de Lógica. Smartick no da rendimiento ni velocidad general en este tipo de sesión (por tema: 2 correctas y 3 lentas).",
+   "msg": null,
+   "gmail": "1a27bbd631ac4cad"
+  },
+  {
+   "fecha": "2026-12-15",
+   "nina": "luciana",
+   "estado": "pendiente",
+   "msg": null,
+   "nota": ""
   }
  ],
  "procesados_gmail": [
@@ -972,6 +1023,7 @@
   "1a2701695ccf9981",
   "1a274dd6d30e690c",
   "1a276e34fb3d4c6c",
-  "1a276eee45edd867"
+  "1a276eee45edd867",
+  "1a27bbd631ac4cad"
  ]
 }
