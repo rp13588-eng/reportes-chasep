@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-17 21:37",
- "corte": "2026-12-17",
+ "generado": "2026-12-18 21:38",
+ "corte": "2026-12-18",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1048,16 +1048,111 @@
   {
    "fecha": "2026-12-17",
    "nina": "antonella",
-   "estado": "pendiente",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
    "msg": null,
-   "nota": ""
+   "gmail": "1a28976d9180ab63"
   },
   {
    "fecha": "2026-12-17",
    "nina": "luciana",
-   "estado": "pendiente",
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
    "msg": null,
-   "nota": ""
+   "gmail": "1a28976d9180ab63"
+  },
+  {
+   "fecha": "2026-12-18",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "20:12",
+   "fin": "20:40",
+   "minutos": 28,
+   "velocidad": "Lenta",
+   "efectividad": 73,
+   "ejercicios": 45,
+   "temas": [
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 15,
+     "total": 18
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 0,
+     "total": 5
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 11,
+     "total": 11
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 2,
+     "total": 2
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 4,
+     "total": 4
+    },
+    {
+     "tema": "Unidades para medir el tiempo",
+     "ok": 1,
+     "total": 5
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a28c2c216bf27a3"
+  },
+  {
+   "fecha": "2026-12-18",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "20:14",
+   "fin": "20:54",
+   "minutos": 40,
+   "velocidad": "Correcta",
+   "efectividad": 70,
+   "ejercicios": 56,
+   "temas": [
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 11,
+     "total": 15
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 25,
+     "total": 34
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 1,
+     "total": 2
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 2,
+     "total": 4
+    },
+    {
+     "tema": "Figuras planas",
+     "ok": 0,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Vio el ¿Sabías que...? «El signo más».",
+   "msg": null,
+   "gmail": "1a28c38f4d03d2c3"
   }
  ],
  "procesados_gmail": [
@@ -1093,6 +1188,9 @@
   "1a276eee45edd867",
   "1a27bbd631ac4cad",
   "1a27f2a125cc7216",
-  "1a284507c651e4fb"
+  "1a284507c651e4fb",
+  "1a28976d9180ab63",
+  "1a28c2c216bf27a3",
+  "1a28c38f4d03d2c3"
  ]
 }
