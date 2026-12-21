@@ -1,9 +1,9 @@
 {
- "generado": "2026-12-07",
- "revisado": "2026-12-14",
+ "generado": "2026-12-21",
+ "revisado": "2026-12-21",
  "hoja": "DISTRUBUCIONES CHASEP & MEJAB",
  "fuente": "https://docs.google.com/spreadsheets/d/1Z0X2oGDuehvK660O_l5Y9CwYYbbWQmEIY-fi3GOQE6I",
- "activos": 122,
+ "activos": 123,
  "bajas": 18,
  "distribuidores": {
   "13588": {
@@ -1543,6 +1543,17 @@
    "nv": "DJ",
    "suc": "SANTA FE",
    "sp": "90829",
+   "est": "activo",
+   "fb": ""
+  },
+  "93353": {
+   "n": "SARAHY CRUZ DE ÁVILA",
+   "s": "MEJAB",
+   "pr": "MEJAB",
+   "c": "74003",
+   "nv": "DJ",
+   "suc": "GUSTAVO BAZ",
+   "sp": "92023",
    "est": "activo",
    "fb": ""
   }
