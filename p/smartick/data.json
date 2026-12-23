@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-21 21:35",
- "corte": "2026-12-21",
+ "generado": "2026-12-22 21:40",
+ "corte": "2026-12-22",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1189,14 +1189,86 @@
   {
    "fecha": "2026-12-21",
    "nina": "antonella",
-   "estado": "pendiente",
-   "msg": null
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "msg": null,
+   "gmail": "1a29e1042c768505"
   },
   {
    "fecha": "2026-12-21",
    "nina": "luciana",
-   "estado": "pendiente",
-   "msg": null
+   "estado": "sin_sesion",
+   "nota": "Aviso de Smartick: sesión no realizada.",
+   "msg": null,
+   "gmail": "1a29e1042c768505"
+  },
+  {
+   "fecha": "2026-12-22",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "10:51",
+   "fin": "11:56",
+   "minutos": 65,
+   "velocidad": "Lenta",
+   "efectividad": 73,
+   "ejercicios": 64,
+   "temas": [
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 26,
+     "total": 36
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 8,
+     "total": 9
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 13,
+     "total": 19
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a29ee5b4e8d5f61"
+  },
+  {
+   "fecha": "2026-12-22",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "09:29",
+   "fin": "10:42",
+   "minutos": 73,
+   "velocidad": "Lenta",
+   "efectividad": 71,
+   "ejercicios": 28,
+   "temas": [
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 3,
+     "total": 4
+    },
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 17,
+     "total": 22
+    },
+    {
+     "tema": "Estadística",
+     "ok": 0,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Smartick reporta 28 ejercicios, pero los temas suman 27.",
+   "msg": null,
+   "gmail": "1a29ea26ffe6ef85"
   }
  ],
  "procesados_gmail": [
@@ -1237,6 +1309,9 @@
   "1a28c2c216bf27a3",
   "1a28c38f4d03d2c3",
   "1a293c39f7c16051",
-  "1a298e9f40a1a2cb"
+  "1a298e9f40a1a2cb",
+  "1a29e1042c768505",
+  "1a29ee5b4e8d5f61",
+  "1a29ea26ffe6ef85"
  ]
 }
