@@ -1,40 +1,40 @@
 {
- "corte": "2026-12-14",
- "corte_texto": "14 dic 2026",
- "dias_restantes": 17,
- "ritmo_sub": 14426,
- "ritmo_pareja": 25967,
- "fuente": "Reporte de Operaciones CHASEP del 1 nov al 14 dic 2026 (acumulado, USD; compras = mercancía sin premiums). Compras de noviembre = cierre del portal Hycite; diciembre = acumulado menos noviembre.",
+ "corte": "2026-12-21",
+ "corte_texto": "21 dic 2026",
+ "dias_restantes": 10,
+ "ritmo_sub": 16721,
+ "ritmo_pareja": 30098,
+ "fuente": "Reporte de Operaciones CHASEP del 1 nov al 21 dic 2026 (acumulado, USD; compras = mercancía sin premiums). Compras de noviembre = cierre del portal Hycite; diciembre = acumulado menos noviembre.",
  "subterritorios": [
   {
    "sub": "FORZA",
    "meta": 40000,
    "compras_nov": 17348.06,
-   "compras_dic": 11720.32,
-   "ventas": 43915.83,
+   "compras_dic": 15180.98,
+   "ventas": 48969.26,
    "calificados": 0
   },
   {
    "sub": "DAMARO",
    "meta": 40000,
    "compras_nov": 23895.9,
-   "compras_dic": 14805.16,
-   "ventas": 112408.68,
+   "compras_dic": 22088.48,
+   "ventas": 135097.79,
    "calificados": 0
   },
   {
    "sub": "HENKEM",
    "meta": 40000,
    "compras_nov": 22609.11,
-   "compras_dic": 7445.35,
-   "ventas": 85471.44,
+   "compras_dic": 13011.2,
+   "ventas": 98356.95,
    "calificados": 0
   },
   {
    "sub": "ARLISSA",
    "meta": 25000,
    "compras_nov": 13658.12,
-   "compras_dic": 2272.8,
+   "compras_dic": 2604.98,
    "ventas": 15810.36,
    "calificados": 0
   }
@@ -48,7 +48,7 @@
   "dist": [
    "73073",
    "78368",
-   "87488"
+   "72772"
   ],
   "sub": [
    "DAMARO",
@@ -62,8 +62,8 @@
    "nombre": "Mauro Daniel Perea Chavez",
    "sub": "HENKEM",
    "tipo": "Distribuidor",
-   "ventas": 26098.78,
-   "compras": 8888.49,
+   "ventas": 30972.98,
+   "compras": 10683.56,
    "recluta": false,
    "estatus": "amarillo",
    "falta": "recluta",
@@ -74,8 +74,8 @@
    "nombre": "Mariela Mayte Parra Resendiz",
    "sub": "DAMARO",
    "tipo": "DJ",
-   "ventas": 23098.65,
-   "compras": 7588.46,
+   "ventas": 28327.82,
+   "compras": 9454.69,
    "recluta": false,
    "estatus": "amarillo",
    "falta": "recluta",
@@ -86,11 +86,11 @@
    "nombre": "Josue Saul Palacios Lopez",
    "sub": "HENKEM",
    "tipo": "DJ",
-   "ventas": 21018.99,
-   "compras": 6416.67,
+   "ventas": 26980.73,
+   "compras": 8175.53,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "83 C · recluta",
+   "falta": "recluta",
    "pareja": false
   },
   {
@@ -98,11 +98,23 @@
    "nombre": "Cesar Armando Maldonado",
    "sub": "DAMARO",
    "tipo": "Distribuidor",
-   "ventas": 17906.0,
-   "compras": 5270.53,
+   "ventas": 22705.47,
+   "compras": 6927.45,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "2,094 V · 1,229 C · recluta",
+   "falta": "recluta",
+   "pareja": false
+  },
+  {
+   "id": "72772",
+   "nombre": "Emmanuel Fabela & Fernanda Cervantes",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 17910.67,
+   "compras": 6611.84,
+   "recluta": false,
+   "estatus": "amarillo",
+   "falta": "2,089 V · recluta",
    "pareja": false
   },
   {
@@ -110,12 +122,24 @@
    "nombre": "Aldo Barragan Blasco",
    "sub": "DAMARO",
    "tipo": "DJ",
-   "ventas": 16241.67,
-   "compras": 5970.75,
+   "ventas": 17487.54,
+   "compras": 6318.27,
    "recluta": false,
    "estatus": "amarillo",
-   "falta": "3,758 V · 529 C · recluta",
+   "falta": "2,512 V · 182 C · recluta",
    "pareja": false
+  },
+  {
+   "id": "81410",
+   "nombre": "Carlos Juarez & Fabiola Delgado",
+   "sub": "DAMARO",
+   "tipo": "Distribuidor",
+   "ventas": 15951.94,
+   "compras": 5266.97,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "20,048 V · 6,733 C · recluta",
+   "pareja": true
   },
   {
    "id": "87488",
@@ -125,20 +149,8 @@
    "ventas": 15810.36,
    "compras": 5530.48,
    "recluta": false,
-   "estatus": "amarillo",
+   "estatus": "rojo",
    "falta": "4,190 V · 970 C · recluta",
-   "pareja": false
-  },
-  {
-   "id": "72772",
-   "nombre": "Emmanuel Fabela & Fernanda Cervantes",
-   "sub": "FORZA",
-   "tipo": "Distribuidor",
-   "ventas": 15724.93,
-   "compras": 5490.57,
-   "recluta": false,
-   "estatus": "amarillo",
-   "falta": "4,275 V · 1,009 C · recluta",
    "pareja": false
   },
   {
@@ -146,35 +158,35 @@
    "nombre": "Analaura Escalante Garciadiego",
    "sub": "HENKEM",
    "tipo": "DJ",
-   "ventas": 15069.77,
-   "compras": 4180.18,
-   "recluta": false,
-   "estatus": "amarillo",
-   "falta": "4,930 V · 2,320 C · recluta",
-   "pareja": false
-  },
-  {
-   "id": "81410",
-   "nombre": "Carlos Juarez & Fabiola Delgado",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 11602.46,
-   "compras": 3962.95,
+   "ventas": 15520.6,
+   "compras": 4354.95,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "24,398 V · 8,037 C · recluta",
-   "pareja": true
+   "falta": "4,479 V · 2,145 C · recluta",
+   "pareja": false
   },
   {
    "id": "89974",
    "nombre": "Maria Laura Gonzalez & Jesus Roberto",
    "sub": "HENKEM",
    "tipo": "DJ",
-   "ventas": 10768.11,
-   "compras": 2841.35,
+   "ventas": 11997.59,
+   "compras": 3340.7,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "9,232 V · 3,659 C · recluta",
+   "falta": "8,002 V · 3,159 C · recluta",
+   "pareja": false
+  },
+  {
+   "id": "92954",
+   "nombre": "Karim Zavala Castro",
+   "sub": "DAMARO",
+   "tipo": "DJ",
+   "ventas": 10961.26,
+   "compras": 3564.07,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "9,039 V · 2,936 C · recluta",
    "pareja": false
   },
   {
@@ -182,11 +194,11 @@
    "nombre": "Maria Teresa Larios & Mario Gonzalez",
    "sub": "FORZA",
    "tipo": "Distribuidor",
-   "ventas": 9447.48,
-   "compras": 3794.31,
+   "ventas": 10195.0,
+   "compras": 4297.4,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "10,553 V · 2,706 C · recluta",
+   "falta": "9,805 V · 2,203 C · recluta",
    "pareja": false
   },
   {
@@ -214,6 +226,18 @@
    "pareja": false
   },
   {
+   "id": "85865",
+   "nombre": "Victor Martinez & Alejandra Mejia",
+   "sub": "FORZA",
+   "tipo": "Distribuidor",
+   "ventas": 7435.13,
+   "compras": 2503.38,
+   "recluta": false,
+   "estatus": "rojo",
+   "falta": "12,565 V · 3,997 C · recluta",
+   "pareja": false
+  },
+  {
    "id": "91135",
    "nombre": "Daniel Carrasquedo",
    "sub": "DAMARO",
@@ -226,15 +250,15 @@
    "pareja": false
   },
   {
-   "id": "92954",
-   "nombre": "Karim Zavala Castro",
+   "id": "29511",
+   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
    "sub": "DAMARO",
-   "tipo": "DJ",
-   "ventas": 5955.24,
-   "compras": 2087.19,
+   "tipo": "Distribuidor",
+   "ventas": 6943.28,
+   "compras": 2268.67,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "14,045 V · 4,413 C · recluta",
+   "falta": "13,057 V · 4,231 C · recluta",
    "pareja": false
   },
   {
@@ -250,28 +274,16 @@
    "pareja": false
   },
   {
-   "id": "85865",
-   "nombre": "Victor Martinez & Alejandra Mejia",
-   "sub": "FORZA",
+   "id": "84692",
+   "nombre": "Alejandra Rojas & Jesus Chapina",
+   "sub": "HENKEM",
    "tipo": "Distribuidor",
-   "ventas": 5314.96,
-   "compras": 2091.63,
+   "ventas": 5062.2,
+   "compras": 2223.69,
    "recluta": false,
    "estatus": "rojo",
-   "falta": "14,685 V · 4,408 C · recluta",
-   "pareja": false
-  },
-  {
-   "id": "29511",
-   "nombre": "Rodrigo Carrasquedo & Dany Adarve",
-   "sub": "DAMARO",
-   "tipo": "Distribuidor",
-   "ventas": 4884.18,
-   "compras": 1636.92,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "15,116 V · 4,863 C · recluta",
-   "pareja": false
+   "falta": "30,938 V · 9,776 C · recluta",
+   "pareja": true
   },
   {
    "id": "92689",
@@ -284,18 +296,6 @@
    "estatus": "rojo",
    "falta": "15,121 V · 5,189 C · recluta",
    "pareja": false
-  },
-  {
-   "id": "84692",
-   "nombre": "Alejandra Rojas & Jesus Chapina",
-   "sub": "HENKEM",
-   "tipo": "Distribuidor",
-   "ventas": 4692.94,
-   "compras": 2115.87,
-   "recluta": false,
-   "estatus": "rojo",
-   "falta": "31,307 V · 9,884 C · recluta",
-   "pareja": true
   },
   {
    "id": "92583",
