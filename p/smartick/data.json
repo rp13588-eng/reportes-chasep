@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-22 21:40",
- "corte": "2026-12-22",
+ "generado": "2026-12-23 21:38",
+ "corte": "2026-12-23",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1269,6 +1269,89 @@
    "nota": "Smartick reporta 28 ejercicios, pero los temas suman 27.",
    "msg": null,
    "gmail": "1a29ea26ffe6ef85"
+  },
+  {
+   "fecha": "2026-12-23",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "12:19",
+   "fin": "12:42",
+   "minutos": 23,
+   "velocidad": "Correcta",
+   "efectividad": 68,
+   "ejercicios": 40,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 7,
+     "total": 12
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 12,
+     "total": 15
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 6,
+     "total": 10
+    },
+    {
+     "tema": "Probabilidad",
+     "ok": 1,
+     "total": 1
+    },
+    {
+     "tema": "Pensamiento relacional",
+     "ok": 1,
+     "total": 2
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a2a435faa479262"
+  },
+  {
+   "fecha": "2026-12-23",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "MEJORABLE",
+   "inicio": "12:39",
+   "fin": "14:01",
+   "minutos": 82,
+   "velocidad": "Lenta",
+   "efectividad": 68,
+   "ejercicios": 38,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 13,
+     "total": 15
+    },
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 2,
+     "total": 6
+    },
+    {
+     "tema": "Estadística",
+     "ok": 3,
+     "total": 6
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Smartick reporta 38 ejercicios, pero los temas suman 28 (10 fueron de calentamiento, no evaluados).",
+   "msg": null,
+   "gmail": "1a2a47e7ffa4b56b"
   }
  ],
  "procesados_gmail": [
@@ -1312,6 +1395,8 @@
   "1a298e9f40a1a2cb",
   "1a29e1042c768505",
   "1a29ee5b4e8d5f61",
-  "1a29ea26ffe6ef85"
+  "1a29ea26ffe6ef85",
+  "1a2a435faa479262",
+  "1a2a47e7ffa4b56b"
  ]
 }
