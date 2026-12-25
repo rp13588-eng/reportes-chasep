@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-23 21:38",
- "corte": "2026-12-23",
+ "generado": "2026-12-24 21:35",
+ "corte": "2026-12-24",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1352,6 +1352,86 @@
    "nota": "Smartick reporta 38 ejercicios, pero los temas suman 28 (10 fueron de calentamiento, no evaluados).",
    "msg": null,
    "gmail": "1a2a47e7ffa4b56b"
+  },
+  {
+   "fecha": "2026-12-24",
+   "nina": "antonella",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "08:28",
+   "fin": "09:10",
+   "minutos": 42,
+   "velocidad": "Lenta",
+   "efectividad": 74,
+   "ejercicios": 34,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 8,
+     "total": 11
+    },
+    {
+     "tema": "Rectas y ángulos",
+     "ok": 13,
+     "total": 16
+    },
+    {
+     "tema": "Tablas de multiplicar y dividir",
+     "ok": 4,
+     "total": 7
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "",
+   "msg": null,
+   "gmail": "1a2a89a24dd0dc3b"
+  },
+  {
+   "fecha": "2026-12-24",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "08:59",
+   "fin": "09:52",
+   "minutos": 53,
+   "velocidad": "Lenta",
+   "efectividad": 83,
+   "ejercicios": 30,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 12,
+     "total": 12
+    },
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 9,
+     "total": 10
+    },
+    {
+     "tema": "Estadística",
+     "ok": 3,
+     "total": 4
+    },
+    {
+     "tema": "Figuras planas",
+     "ok": 0,
+     "total": 1
+    },
+    {
+     "tema": "Doble, mitad y conteo a saltos",
+     "ok": 1,
+     "total": 3
+    }
+   ],
+   "tutoriales": [],
+   "logros": [
+    "20 aciertos seguidos en la sesión"
+   ],
+   "nota": "Vio el ¿Sabías que...? «Trípodes».",
+   "msg": null,
+   "gmail": "1a2a8c0eec550566"
   }
  ],
  "procesados_gmail": [
@@ -1397,6 +1477,8 @@
   "1a29ee5b4e8d5f61",
   "1a29ea26ffe6ef85",
   "1a2a435faa479262",
-  "1a2a47e7ffa4b56b"
+  "1a2a47e7ffa4b56b",
+  "1a2a89a24dd0dc3b",
+  "1a2a8c0eec550566"
  ]
 }
