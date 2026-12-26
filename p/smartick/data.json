@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-24 21:35",
- "corte": "2026-12-24",
+ "generado": "2026-12-25 21:38",
+ "corte": "2026-12-25",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1432,6 +1432,54 @@
    "nota": "Vio el ¿Sabías que...? «Trípodes».",
    "msg": null,
    "gmail": "1a2a8c0eec550566"
+  },
+  {
+   "fecha": "2026-12-25",
+   "nina": "antonella",
+   "estado": "pendiente",
+   "nota": "",
+   "msg": null
+  },
+  {
+   "fecha": "2026-12-25",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "11:55",
+   "fin": "12:34",
+   "minutos": 39,
+   "velocidad": "Lenta",
+   "efectividad": 74,
+   "ejercicios": 57,
+   "temas": [
+    {
+     "tema": "Plano de coordenadas",
+     "ok": 12,
+     "total": 12
+    },
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 6,
+     "total": 7
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 17,
+     "total": 27
+    },
+    {
+     "tema": "Estadística",
+     "ok": 0,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [
+    "20 aciertos seguidos en la sesión"
+   ],
+   "nota": "Smartick reporta 57 ejercicios, pero los temas suman 47 (10 fueron de calentamiento, no evaluados).",
+   "msg": null,
+   "gmail": "1a2ae7b704712311"
   }
  ],
  "procesados_gmail": [
@@ -1479,6 +1527,7 @@
   "1a2a435faa479262",
   "1a2a47e7ffa4b56b",
   "1a2a89a24dd0dc3b",
-  "1a2a8c0eec550566"
+  "1a2a8c0eec550566",
+  "1a2ae7b704712311"
  ]
 }
