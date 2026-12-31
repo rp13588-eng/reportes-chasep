@@ -1,0 +1,1 @@
+{"name": "Pronósticos deportivos", "short_name": "Pronósticos", "lang": "es-MX", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#3a0d1e", "theme_color": "#3a0d1e", "icons": [{"src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
