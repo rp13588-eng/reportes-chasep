@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-31 21:37",
- "corte": "2026-12-31",
+ "generado": "2027-01-01 21:35",
+ "corte": "2027-01-01",
  "fuente": "Gmail rp13588@gmail.com · latam@smartick.com",
  "ninas": [
   {
@@ -1635,16 +1635,62 @@
   {
    "fecha": "2026-12-31",
    "nina": "antonella",
-   "estado": "pendiente",
-   "nota": "",
+   "estado": "sin_reporte",
+   "nota": "Smartick no mandó correo de sesión ni de aviso.",
    "msg": null
   },
   {
    "fecha": "2026-12-31",
    "nina": "luciana",
+   "estado": "sin_reporte",
+   "nota": "Smartick no mandó correo de sesión ni de aviso.",
+   "msg": null
+  },
+  {
+   "fecha": "2027-01-01",
+   "nina": "antonella",
    "estado": "pendiente",
    "nota": "",
    "msg": null
+  },
+  {
+   "fecha": "2027-01-01",
+   "nina": "luciana",
+   "estado": "completa",
+   "rendimiento": "BUENO",
+   "inicio": "12:46",
+   "fin": "13:20",
+   "minutos": 34,
+   "velocidad": "Correcta",
+   "efectividad": 81,
+   "ejercicios": 57,
+   "temas": [
+    {
+     "tema": "Valor posicional",
+     "ok": 16,
+     "total": 20
+    },
+    {
+     "tema": "La suma como juntar y agregar y la resta como separar y quitar",
+     "ok": 13,
+     "total": 16
+    },
+    {
+     "tema": "Transformaciones geométricas",
+     "ok": 16,
+     "total": 20
+    },
+    {
+     "tema": "Estadística",
+     "ok": 1,
+     "total": 1
+    }
+   ],
+   "tutoriales": [],
+   "logros": [],
+   "nota": "Vio el ¿Sabías que...? «Manos y sistemas de numeración».",
+   "msg": null,
+   "gmail": "1a2d2e92d7f188fe"
   }
  ],
  "procesados_gmail": [
@@ -1698,6 +1744,7 @@
   "1a2b7d0149668fdc",
   "1a2c779e1b2f3ff0",
   "1a2c779e281a8285",
-  "1a2c9ee81f917167"
+  "1a2c9ee81f917167",
+  "1a2d2e92d7f188fe"
  ]
 }
